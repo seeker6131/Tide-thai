@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
     paths: ['*.html', 'sw.js', '.github/workflows/**']
   workflow_dispatch:
 permissions:
@@ -52,12 +52,25 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug || (sleep 90 && ./gradlew assembleDebug)
       - name: Publish APK
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: APK build ${{ github.run_number }}
           files: app/android/app/build/outputs/apk/debug/app-debug.apk
+      # Test branches: a pre-release that never becomes "latest", so users keep the real app.
+      - name: Publish test APK
+        if: github.ref != 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-${{ github.run_number }}
+          name: "ทดสอบ ${{ github.ref_name }} #${{ github.run_number }} (ห้ามแจก)"
+          prerelease: true
+          make_latest: false
+          target_commitish: ${{ github.sha }}
+          files: app/android/app/build/outputs/apk/debug/app-debug.apk
   web:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
