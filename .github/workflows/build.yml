@@ -2,7 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths: ['*.html', '.github/workflows/**']
+    paths: ['*.html', 'sw.js', '.github/workflows/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -83,10 +83,11 @@ jobs:
           open('site/index.html', 'w', encoding='utf8').write(h)
           name = re.search(r'<title>(.*?)</title>', h).group(1)
           json.dump({"name": name, "short_name": name, "start_url": ".", "display": "standalone",
-                     "background_color": "#F4F7F9", "theme_color": "#F4F7F9",
+                     "background_color": "#EEF5FA", "theme_color": "#DDEFFA",
                      "icons": [{"src": "icon.png", "sizes": "1024x1024", "type": "image/png"}]},
                     open('site/manifest.webmanifest', 'w'))
           PY
+          cp sw.js site/sw.js 2>/dev/null || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

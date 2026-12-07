@@ -1,0 +1,109 @@
+"""Assemble เช็คน้ำ เช็คลม v2.0 into one HTML file.
+
+Reuses the tested v1.3 code blocks (tide maths, harmonic prediction, fishing
+windows, sun and moon, Firebase reports and community spots, user count)
+and adds the new v2 interface around them.
+usage: build.py <v1.3 html> <out html>
+"""
+import re, sys, os
+D = os.path.dirname(os.path.abspath(__file__))
+SRC, OUT = sys.argv[1], sys.argv[2]
+src = open(SRC, encoding="utf8").read()
+L = src.split("\n")
+def lines(a, b): return "\n".join(L[a - 1:b])
+def find(pat):
+    m = re.search(pat, src, re.S); assert m, pat; return m.group(0)
+
+stations = find(r'const STATIONS = \[.*?\];')
+harm = find(r'const HARM = \{.*?\};')
+appicon = find(r'<link rel="icon" id="appicon" href="data:image/png;base64,[A-Za-z0-9+/=]+">')
+logo = re.search(r'<img class="logo" src="(data:image/png;base64,[A-Za-z0-9+/=]+)"', src).group(1)
+assets = "\n".join(re.findall(r'<!--ASSET:[^>]*-->', src))
+
+def check(block, first, last):
+    assert block.lstrip().startswith(first), (first, block[:60])
+    assert block.rstrip().endswith(last), (last, block[-60:])
+    return block
+harmf = check(lines(447, 485), "const T0_DAYS", "LAST_YEAR; }")
+maths = check(lines(506, 562), "/* ---------- tide maths", "}")
+fishv = check(lines(568, 569), "let fishMode", "catch (e) {}")
+fishf = check(lines(575, 610), "function fishInfo", "}")
+sunm = check(lines(612, 639), "/* ---------- sun and moon", "}")
+reports = check(lines(983, 1185), "/* ---------- reports", "}")
+spots = check(lines(1187, 1393), "/* ---------- fishing spots", "}")
+users = check(lines(1395, 1421), "/* ---------- how many devices", "setTimeout(usersCount, 1500);")
+users = users.replace("setTimeout(usersCount, 1500);", "")
+
+def rep(s, old, new, n=1):
+    assert s.count(old) == n, (s.count(old), old[:70])
+    return s.replace(old, new)
+
+# reports: no select element any more
+reports = rep(reports, """  const keep = sel.value;
+  try {
+    sel.value = best.id; setStation();""", """  const keep = station.id;
+  try {
+    setStation(best.id);""")
+reports = rep(reports, "} finally { sel.value = keep; setStation(); }", "} finally { setStation(keep); }")
+reports = rep(reports, 'try { $("rp-name").value = localStorage.getItem("rpname") || ""; } catch (e) {}\n', "")
+
+# spots: Leaflet is bundled, the map is shared with "my marks", pins live in their own layer
+spots = re.sub(r'const LEAF = .*?\n', '', spots)
+spots = re.sub(r'function spLeaflet\(\) \{.*?\n\}\n', '', spots, flags=re.S)
+spots = re.sub(r'async function spOpen\(\) \{.*?\n\}\n', '''async function spOpen() {
+  try { if (!$("sp-by").value) $("sp-by").value = localStorage.getItem("rpname") || ""; } catch (e) {}
+  try { mapInit(); await spLoad(Date.now() - sp.at > 60000); }
+  catch (e) { spMsg(navigator.onLine === false ? "หมายของน้าๆ ต้องต่อเน็ต หมายของฉันใช้ได้ตามปกติ" : rpErr(e), true); }
+}
+''', spots, flags=re.S)
+spots = rep(spots, ".addTo(sp.map).on(\"click\", ev => { if (ev.originalEvent) ev.originalEvent.stopPropagation(); if (!sp.adding) spSelect(p.id); });",
+            ".addTo(spLayer).on(\"click\", ev => { if (ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent); if (!sp.adding) spSelect(p.id); });")
+spots = rep(spots, 'if (!p || sp.adding) { $("sp-card").innerHTML = ""; return; }',
+            'if (!p || sp.adding) { $("sp-card").innerHTML = ""; $("sp-card").hidden = true; return; }\n  $("sp-card").hidden = false;')
+spots = rep(spots, """function spTide(id) { sel.value = id; setStation(); try { localStorage.setItem("station", id); } catch (e) {} dayOffset = 0; cursorX = null; show("tide"); }""",
+            """function spTide(id) { pickStation(id); show("tide"); }""")
+spots = rep(spots, '$("sp-fab").textContent = on ? "ย้ายหมุดมากลางจอ" : "กดเพื่อปักหมุด";',
+            '$("sp-fab").textContent = on ? "ย้ายหมุดมากลางจอ" : "ปักหมายให้น้าๆ เห็น";')
+spots = rep(spots, "function spMe() {", "function spMeOld() {")
+
+css_extra = """<style>
+  .strow { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+  .strow > button:first-child { flex: 1; border-bottom: 0; }
+  .stlist .star { flex: none; width: 44px; min-height: 44px; border: 0; background: transparent; padding: 0; justify-content: center; }
+  .mklabel { padding: 1px 6px; border: 0; border-radius: 6px; background: rgba(255,255,255,.9); box-shadow: none;
+             font: 600 12px var(--text); color: #0C2236; }
+  .mklabel::before { display: none; }
+  .day .v { display: inline-block; }
+</style>"""
+
+head = open(os.path.join(D, "head.html"), encoding="utf8").read()
+head = head.replace("@@APPICON@@", appicon)
+head = head.replace("@@LEAFLETCSS@@", open(os.path.join(D, "leaflet.css"), encoding="utf8").read())
+head = head.replace("</head>", css_extra + "\n</head>")
+body = open(os.path.join(D, "body.html"), encoding="utf8").read().replace("@@LOGOSRC@@", logo)
+body = rep(body, """        <button class="btn" onclick="pinByCoord()">ใส่พิกัดเอง</button>
+      </div>""", """        <button class="btn" onclick="pinByCoord()">ใส่พิกัดเอง</button>
+        <button class="btn" onclick="anchorWatch()">เฝ้าสมอ เตือนเรือลอย</button>
+      </div>""")
+coast = open(os.path.join(D, "coast.txt"), encoding="utf8").read().strip()
+leaflet_js = open(os.path.join(D, "leaflet.js"), encoding="utf8").read()
+assert "</script" not in leaflet_js
+
+js = "\n".join([
+    stations,
+    'const AL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";',
+    "const YEAR = 2026, HOURS = 8760, LAST_YEAR = 2030;",
+    harm,
+    "/* Thai coastline from Natural Earth 1:10m (public domain), simplified; x,y deltas in 1/1000 degree. */",
+    'const COAST = "' + coast + '";',
+    open(os.path.join(D, "app1.js"), encoding="utf8").read(),
+    harmf, maths, fishv, fishf, sunm,
+    open(os.path.join(D, "app2.js"), encoding="utf8").read(),
+    reports, spots, users,
+    open(os.path.join(D, "app3.js"), encoding="utf8").read(),
+])
+html = (head + body
+        + "<script>/* Leaflet 1.9.4, BSD-2-Clause, (c) Vladimir Agafonkin, CloudMade */\n" + leaflet_js + "\n</script>\n"
+        + "<script>\n" + js + "\n</script>\n" + assets + "\n</body>\n</html>\n")
+open(OUT, "w", encoding="utf8").write(html)
+print("ok", len(html))

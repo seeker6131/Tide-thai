@@ -1,0 +1,245 @@
+<body>
+
+<!-- ===================== น้ำ ===================== -->
+<section id="tide" class="page">
+  <div class="bar">
+    <button class="stbtn" onclick="openStations()" aria-label="เปลี่ยนสถานีน้ำ">
+      <div><b id="st-name">–</b><span id="st-sub">แตะเพื่อเปลี่ยนสถานี</span></div>
+      <svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <span class="offline" id="offpill" hidden>ออฟไลน์</span>
+    <button class="ibtn" id="favbtn" onclick="toggleFav()" aria-label="ปักดาวสถานีนี้" aria-pressed="false">
+      <svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
+    <button class="ibtn" onclick="nearMe()" aria-label="เลือกสถานีใกล้ฉัน">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  </div>
+  <div class="favs" id="favs"></div>
+
+  <div class="card hero" id="hero">
+    <div class="water" aria-hidden="true">
+      <svg class="back" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0 12 Q25 2 50 12 T100 12 T150 12 T200 12 T250 12 T300 12 T350 12 T400 12 V24 H0Z" fill="#7CC6EE"/></svg>
+      <svg viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0 14 Q25 4 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14 V24 H0Z" fill="#7CC6EE"/></svg>
+      <div class="body"></div>
+    </div>
+    <p class="when" id="h-when"></p>
+    <p class="lvl"><span id="h-lvl">–</span><small>ม.</small></p>
+    <span class="pill" id="h-state"></span>
+    <p class="next" id="h-next"></p>
+    <div class="wx" id="h-wx"></div>
+    <button class="backnow" id="backnow" hidden onclick="backToNow()">กลับมาตอนนี้</button>
+  </div>
+
+  <div class="card">
+    <div class="daynav">
+      <button class="ibtn" onclick="moveDay(-1)" aria-label="วันก่อนหน้า"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <label class="datepick"><span id="date"></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <input type="date" id="datein" aria-label="เลือกวันที่" onchange="pickDate(this.value)"></label>
+      <button class="ibtn" onclick="moveDay(1)" aria-label="วันถัดไป"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="chartbox"><canvas id="chart" aria-label="กราฟระดับน้ำ ลากซ้ายขวาเพื่อดูเวลาอื่น"></canvas></div>
+    <p class="muted small" style="margin:6px 0 0">ลากบนกราฟเพื่อดูระดับน้ำเวลาอื่น พื้นสีเหลืองคือกลางวัน</p>
+    <p class="note blue" id="pred" hidden></p>
+    <button class="switch" id="fishsw" role="switch" aria-checked="false" onclick="toggleFish()">
+      <span><b>เช็คช่วงปลากิน</b><br><span class="muted small">หัวน้ำ ท้ายน้ำ และช่วงน้ำตาย</span></span><i></i></button>
+    <div class="legend" id="legend" hidden>
+      <span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2l5 9H2z" fill="#0E9A57"/></svg>หัวน้ำ ปลากินดุ</span>
+      <span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2l5 9H2z" fill="#fff" stroke="#0E9A57" stroke-width="1.6"/></svg>ท้ายน้ำ ปลากินดี</span>
+      <span><svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="3" width="12" height="8" rx="2" fill="rgba(220,63,63,.18)"/></svg>น้ำตาย ปลาเงียบ</span>
+    </div>
+    <p class="note green" id="fishnote" hidden>ช่วงปลากินที่แสดงเป็นเพียงการคาดคะเนจากจังหวะน้ำขึ้นน้ำลงเท่านั้น
+      ปลาจะกินดีหรือไม่ยังขึ้นกับปัจจัยอื่นอีกมาก เช่น ลม คลื่น ความขุ่นของน้ำ อุณหภูมิ เหยื่อ และหมายที่ลง
+      ใช้เป็นแนวทางประกอบการวางแผนเท่านั้น</p>
+  </div>
+
+  <div class="card">
+    <h2>เวลาน้ำวันนี้</h2>
+    <ul class="rows" id="rows"></ul>
+    <button class="btn full" style="margin-top:10px" onclick="shareDay()">
+      <svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>แชร์ตารางน้ำให้เพื่อน</button>
+  </div>
+
+  <div class="card">
+    <h2>ดวงอาทิตย์ ดวงจันทร์</h2>
+    <div class="sky" id="sky"></div>
+  </div>
+
+  <div class="card">
+    <h2>15 วันข้างหน้า</h2>
+    <p class="sub">แถบยาว น้ำขึ้นลงมาก (น้ำเกิด) จุดสีคือสภาพทะเลจากพยากรณ์ แตะวันเพื่อดูกราฟ</p>
+    <div id="week"></div>
+  </div>
+
+  <div class="card install" id="installcard" hidden>
+    <img src="@@LOGOSRC@@" alt="">
+    <p><b>ติดตั้งลงหน้าจอโฮม</b>เปิดเร็วเหมือนแอป ใช้ได้แม้ไม่มีเน็ต</p>
+    <button class="btn main" onclick="installApp()">ติดตั้ง</button>
+  </div>
+
+  <p class="src">ระดับน้ำปี 2569 จากมาตราน้ำ กรมอุทกศาสตร์ กองทัพเรือ เป็นเมตรเหนือระดับน้ำลงต่ำสุด
+    ปีถัดไปแอปคำนวณต่อจากรูปแบบน้ำของตารางปี 2569 (55 ชุดคลื่น) เวลาน้ำขึ้นลงคลาดได้ราว 15 นาที
+    ระดับน้ำจริงเปลี่ยนตามลมและความกดอากาศ</p>
+  <div class="follow">
+    <a href="https://www.facebook.com/share/1F3fE6pDcE/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#1877F2"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.6-1.5h1.4V4.4c-.3 0-1.2-.2-2.2-.2-2.2 0-3.7 1.3-3.7 3.8v2.5H8v3h2.6V21z"/></svg>เพจ</a>
+    <a href="https://www.tiktok.com/@sfcth01" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.3 4.3 0 0 1 15.54 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.27 0 .53.04.77.11V9.74a5.7 5.7 0 1 0 4.93 5.66V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z"/></svg>TikTok</a>
+    <a href="https://youtube.com/@sfc-th" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#FF0033"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>YouTube</a>
+  </div>
+  <p class="credit"><img src="@@LOGOSRC@@" width="34" height="34" alt=""><span>สร้างโดย <b>Toey Seafishingclub</b></span></p>
+  <p class="foot" id="users" hidden></p>
+  <p class="foot">เวอร์ชัน 2.0</p>
+</section>
+
+<!-- ===================== ทะเล ===================== -->
+<section id="sea" class="page">
+  <h1 class="ptitle">ลม คลื่น ฝน</h1>
+  <p class="psub" id="sea-where">พยากรณ์รายชั่วโมง 7 วัน</p>
+  <div class="seg" role="group" aria-label="เลือกตำแหน่งพยากรณ์">
+    <button id="sl-st" onclick="seaUse('st')">ที่สถานีน้ำ</button>
+    <button id="sl-me" onclick="seaUse('me')">ตำแหน่งของฉัน</button>
+  </div>
+  <div class="card">
+    <div class="days" id="days"></div>
+    <p class="msg" id="sea-msg" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <h2 id="hours-title">รายชั่วโมง</h2>
+    <div class="hours" id="hours"></div>
+    <p class="muted small" style="margin:8px 0 0">ลูกศรชี้ทางที่ลมพัดไป ตัวเลขคือความเร็วลม กม./ชม. (ลมกระโชก) และความสูงคลื่น</p>
+  </div>
+  <p class="note">เกณฑ์ <b style="color:var(--good)">เหมาะออกเรือ</b> ลมไม่เกิน 20 กม./ชม. คลื่นต่ำกว่า 1 ม.
+    <b style="color:#8A5A00">ระวัง</b> ลมถึง 30 หรือคลื่นถึง 1.5 ม. เกินกว่านั้น <b style="color:var(--bad)">ไม่ควรออก</b>
+    สำหรับเรือเล็ก ใช้ประกอบการตัดสินใจ และติดตามประกาศกรมอุตุนิยมวิทยาเสมอ</p>
+  <div class="card" style="margin-top:12px">
+    <button class="switch" id="windysw" role="switch" aria-checked="false" onclick="toggleWindy()">
+      <span><b>แผนที่ลมฝนสด (Windy)</b><br><span class="muted small">ต้องต่อเน็ต</span></span><i></i></button>
+    <div id="windybox" hidden>
+      <div class="seg" role="group" aria-label="เลือกชั้นข้อมูล">
+        <button id="o-wind" onclick="setOverlay('wind')">ลม</button>
+        <button id="o-rain" onclick="setOverlay('rain')">ฝน</button>
+        <button id="o-radar" onclick="setOverlay('radar')">เรดาร์</button>
+        <button id="o-waves" onclick="setOverlay('waves')">คลื่น</button>
+      </div>
+      <iframe id="windy" title="แผนที่ลมและฝนจาก Windy" allow="geolocation"></iframe>
+    </div>
+  </div>
+  <p class="src">ข้อมูลพยากรณ์จาก Open-Meteo (แบบจำลองหลายสำนัก) บันทึกไว้ในเครื่อง เปิดดูได้ตอนไม่มีเน็ต</p>
+</section>
+
+<!-- ===================== หมาย ===================== -->
+<section id="marks" class="page">
+  <h1 class="ptitle">หมายตกปลา</h1>
+  <div class="seg" role="group" aria-label="เลือกชุดหมาย">
+    <button id="mm-mine" onclick="markMode('mine')">หมายของฉัน (ออฟไลน์)</button>
+    <button id="mm-all" onclick="markMode('all')">หมายของน้าๆ</button>
+  </div>
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="mapbtns">
+      <button class="ibtn" onclick="mapToMe()" aria-label="ไปที่ตำแหน่งของฉัน"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+      <button class="ibtn" onclick="mapFitMarks()" aria-label="ดูหมายทั้งหมด"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+  </div>
+
+  <div id="mine-panel">
+    <div class="card" style="margin-top:12px">
+      <div class="gpsbar">
+        <b>GPS ของเครื่อง</b>
+        <span class="acc" id="gps-acc">ยังไม่เปิด</span>
+      </div>
+      <p class="coord" id="gps-pos">–</p>
+      <p class="muted small" id="gps-more" style="margin:0">ใช้ GPS ในเครื่อง ไม่ต้องมีเน็ต</p>
+      <div class="btns">
+        <button class="btn main" id="pinbtn" onclick="pinHere()">
+          <svg class="i" viewBox="0 0 24 24"><path d="M12 21c-4.5-5.5-7-8.5-7-12a7 7 0 0 1 14 0c0 3.5-2.5 6.5-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>ปักหมุดตรงนี้</button>
+        <button class="btn" onclick="pinOnMap()">แตะปักบนแผนที่</button>
+        <button class="btn" onclick="pinByCoord()">ใส่พิกัดเอง</button>
+      </div>
+      <p class="msg" id="mk-msg" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h2>หมายของฉัน <span class="muted small" id="mk-count"></span></h2>
+      <p class="sub">เก็บในเครื่องนี้เท่านั้น เรียงจากใกล้ไปไกล แตะเพื่อดูพิกัดและนำทาง</p>
+      <div id="mk-list"></div>
+      <div class="btns">
+        <button class="btn" onclick="exportMarks()">สำรองหมาย (GPX)</button>
+        <label class="btn">นำเข้าหมาย<input type="file" accept=".gpx,.json,.txt,application/gpx+xml,application/json" hidden onchange="importMarks(this.files[0]); this.value=''"></label>
+      </div>
+    </div>
+  </div>
+
+  <div id="all-panel" hidden>
+    <p class="msg" id="sp-msg" aria-live="polite"></p>
+    <div class="btns" style="margin:4px 0 12px">
+      <button class="btn dark full" id="sp-fab" onclick="spFab()">ปักหมายให้น้าๆ เห็น</button>
+    </div>
+    <p class="muted small" id="sp-sub">แตะหมุดเพื่อดูรายละเอียด หมายที่ปักทุกคนที่ใช้แอปเห็นได้</p>
+    <div class="card" id="sp-form" hidden>
+      <p class="note" style="margin:0 0 10px">หมุดแดงคือจุดที่จะปัก ลากหมุดหรือแตะแผนที่เพื่อย้าย</p>
+      <label class="f"><span>ชื่อของคุณ</span><input class="in" id="sp-by" maxlength="30" autocomplete="nickname"></label>
+      <label class="f"><span>ชื่อหมาย</span><input class="in" id="sp-title" maxlength="60" placeholder="เช่น กองหินหน้าเกาะ"></label>
+      <label class="f"><span>ปลาที่ได้ (เว้นวรรคคั่น)</span><input class="in" id="sp-fish" maxlength="80" placeholder="อินทรี สาก หมึก"></label>
+      <label class="f"><span>โน้ต</span><textarea class="in" id="sp-note" maxlength="300" placeholder="ความลึก ช่วงน้ำที่กินดี วิธีไป"></textarea></label>
+      <img class="thumb" id="sp-thumb" alt="" hidden>
+      <div class="btns">
+        <label class="btn">เพิ่มรูป<input type="file" id="sp-file" accept="image/*" hidden onchange="spPick(this.files[0])"></label>
+        <button class="btn" onclick="spAddMode(false)">ยกเลิก</button>
+        <button class="btn main" id="sp-send" onclick="spSave()">ปักหมาย</button>
+      </div>
+    </div>
+    <div class="card spcard" id="sp-card" hidden></div>
+  </div>
+  <p class="src">แผนที่ © OpenStreetMap contributors ส่วนที่เคยเปิดดูจะจำไว้ใช้ตอนไม่มีเน็ต
+    ไม่มีเน็ตจะเห็นเส้นชายฝั่งและหมุดของคุณเสมอ ใช้ประกอบการเดินเรือ ไม่ใช่แผนที่เดินเรือทางการ</p>
+</section>
+
+<!-- ===================== สมุด ===================== -->
+<section id="log" class="page">
+  <h1 class="ptitle">สมุดตกปลา</h1>
+  <p class="psub">จดทุกทริป แอปแนบสภาพน้ำและข้างขึ้นข้างแรมให้เอง ยิ่งจดมาก ยิ่งรู้ว่าน้ำแบบไหนได้ปลา</p>
+  <button class="btn main full" style="margin:10px 0 12px" onclick="logForm()">
+    <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>บันทึกปลาที่ได้</button>
+  <div class="card"><div class="stats" id="lg-stats"></div></div>
+  <div class="card" id="lg-insight"></div>
+  <div class="card"><h2>บันทึกทั้งหมด</h2><div id="lg-list"></div>
+    <div class="btns">
+      <button class="btn" onclick="exportLog()">สำรองสมุด</button>
+      <label class="btn">กู้คืนสมุด<input type="file" accept=".json,application/json" hidden onchange="importLog(this.files[0]); this.value=''"></label>
+    </div>
+  </div>
+  <p class="src">สมุดเก็บในเครื่องนี้เท่านั้น ไม่มีใครเห็น สำรองไว้ก่อนเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์</p>
+</section>
+
+<!-- ===================== ชุมชน ===================== -->
+<section id="report" class="page">
+  <h1 class="ptitle">รายงานจากทะเล</h1>
+  <p class="psub">บอกเพื่อนๆ ว่าน้ำ ลม ปลา เป็นยังไง โพสต์อยู่ 7 วันแล้วหายเอง ตำแหน่งปัดหยาบราว 1 กม.</p>
+  <div class="card" style="margin-top:10px">
+    <label class="f"><span>ชื่อของคุณ</span><input class="in" id="rp-name" maxlength="30" autocomplete="nickname"></label>
+    <label class="f"><span>ข้อความ</span><textarea class="in" id="rp-text" maxlength="300" placeholder="น้ำเป็นยังไง ลมแรงไหม ปลากินหรือเปล่า"></textarea></label>
+    <img class="thumb" id="rp-thumb" alt="" hidden>
+    <div class="btns">
+      <label class="btn">เพิ่มรูป<input type="file" id="rp-file" accept="image/*" hidden onchange="rpPick(this.files[0])"></label>
+      <button class="btn" id="rp-clear" hidden onclick="rpClearImg()">เอารูปออก</button>
+      <button class="btn main" id="rp-send" onclick="rpSend()">โพสต์</button>
+    </div>
+    <p class="muted small" style="margin:8px 0 0">แอปแนบเวลา ตำแหน่งโดยประมาณ และสภาพน้ำจากสถานีใกล้ที่สุดให้เอง</p>
+  </div>
+  <p class="msg" id="rp-msg" aria-live="polite"></p>
+  <div class="card"><div id="rp-feed"></div></div>
+  <div class="btns" style="margin-bottom:20px">
+    <button class="btn" onclick="rpLoad(true)">โหลดใหม่</button>
+    <button class="del" onclick="rpAdmin()">สำหรับแอดมิน</button>
+  </div>
+</section>
+
+<nav class="tabs">
+  <button id="b-tide" onclick="show('tide')"><svg viewBox="0 0 24 24"><path d="M2 9c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2.5 5-1.5M2 16c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2.5 5-1.5"/></svg>น้ำ</button>
+  <button id="b-sea" onclick="show('sea')"><svg viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5"/></svg>ลมคลื่น</button>
+  <button id="b-marks" onclick="show('marks')"><svg viewBox="0 0 24 24"><path d="M12 21c-4.5-5.5-7-8.5-7-12a7 7 0 0 1 14 0c0 3.5-2.5 6.5-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>หมาย</button>
+  <button id="b-log" onclick="show('log')"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>สมุด</button>
+  <button id="b-report" onclick="show('report')"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg>ชุมชน</button>
+</nav>
+
+<div class="scrim" id="scrim" hidden onclick="closeSheet()"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="navscr" id="navscr" hidden></div>

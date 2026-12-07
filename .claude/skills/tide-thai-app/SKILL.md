@@ -93,6 +93,21 @@ Clean, bright weather-app look. New functions, in the owner's priority:
 6. Install button: `beforeinstallprompt` on Android; illustrated steps for iOS
    Safari (Share, Add to Home Screen).
 
+## v2.0 source (src/v2)
+
+v2 is generated, not hand-edited: `python3 src/v2/build.py "sfc-tide (7).html" "sfc-tide (N).html"`.
+It takes the data, icons and tested logic blocks (by line range, with asserts)
+from the v1.3 file and wraps them with `head.html` (CSS), `body.html` (5 tabs:
+น้ำ ลมคลื่น หมาย สมุด ชุมชน), `app1.js` (stations, tide page), `app2.js` (forecast,
+GPS, offline marks, compass navigation, anchor alarm, log, install), `app3.js`
+(start-up), bundled Leaflet and `coast.txt` (from `make_coast.js`). Edit the
+sources, rebuild, run `e2e_test.js` (needs the built file in `site/index.html`),
+then add the result as a new `sfc-tide (N).html`. `sw.js` sits in the repo root
+and the web job copies it next to index.html. Device data: IndexedDB `sfc`/`kv`
+keys `marks` and `logs` (marks mirrored in localStorage `marks_bk`); forecast
+cache `wx`; favourites `favs`. Never rename these keys: users' saved marks
+and logs live under them.
+
 ## Testing
 
 Use the `webapp-testing` skill. The app works from `file://` for the tide page.
