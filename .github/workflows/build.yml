@@ -1,6 +1,8 @@
 name: Build APK
 on:
   push:
+    branches: [main]
+    paths: ['*.html', '.github/workflows/**']
   workflow_dispatch:
 permissions:
   contents: write
