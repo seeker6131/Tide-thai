@@ -85,7 +85,7 @@
   </div>
   <p class="credit"><img src="@@LOGOSRC@@" width="34" height="34" alt=""><span>สร้างโดย <b>Toey Seafishingclub</b></span></p>
   <p class="foot" id="users" hidden></p>
-  <p class="foot">เวอร์ชัน 2.0</p>
+  <p class="foot">เวอร์ชัน 2.1</p>
 </section>
 
 <!-- ===================== ทะเล ===================== -->
@@ -133,9 +133,13 @@
   </div>
   <div class="mapwrap">
     <div id="map"></div>
+    <button class="mx-cross" id="mx-cross" onclick="mxMenu()" aria-label="เมนูจุดกลางแผนที่"><span></span></button>
+    <div class="mx-crossd" id="mx-crossd"></div>
+    <div class="mx-menu" id="mx-menu" hidden></div>
     <div class="mapbtns">
-      <button class="ibtn" onclick="mapToMe()" aria-label="ไปที่ตำแหน่งของฉัน"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
-      <button class="ibtn" onclick="mapFitMarks()" aria-label="ดูหมายทั้งหมด"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="ibtn" id="mx-full" onclick="mapFull()" aria-label="ขยายแผนที่เต็มจอ"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="ibtn" id="mx-follow" onclick="mapFollow()" aria-label="ล็อกแผนที่ตามตำแหน่งเรือ"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
+      <button class="ibtn" onclick="mapFitMarks()" aria-label="ดูหมายทั้งหมด"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></button>
     </div>
   </div>
 

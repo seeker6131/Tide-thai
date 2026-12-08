@@ -268,6 +268,7 @@ function mapInit() {
     if (mMode === "all") { if (sp.adding) spDrop(e.latlng); else spSelect(null); }
   });
   sp.map = map;
+  mxInit();
   return map;
 }
 function meOnMap(f) {
@@ -276,11 +277,90 @@ function meOnMap(f) {
     meMk = L.marker([f.lat, f.lon], { icon: L.divIcon({ className: "", html: '<div class="me-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 3000 }).addTo(map);
     meCirc = L.circle([f.lat, f.lon], { radius: f.acc, color: "#1A8CFF", weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map);
   } else { meMk.setLatLng([f.lat, f.lon]); meCirc.setLatLng([f.lat, f.lon]).setRadius(f.acc); }
+  if (mx.follow) map.panTo([f.lat, f.lon], { animate: false });
+  mxTgtDraw(); mxCenter();
 }
 function mapToMe() {
   gpsStart();
   if (gps.fix) map.setView([gps.fix.lat, gps.fix.lon], Math.max(map.getZoom(), 15));
   else toast("กำลังหาตำแหน่ง รอสักครู่แล้วกดอีกครั้ง");
+}
+
+/* ================= map tools like OfflineMaps: centre cross, target line, follow lock, full screen ================= */
+const mx = { follow: false, tgt: store.get("mapTarget", null), info: null, tgtLine: null, tgtDot: null, menuAt: null };
+function mxInit() {
+  const Info = L.Control.extend({ options: { position: "topleft" }, onAdd() {
+    const d = L.DomUtil.create("div", "mx-info"); L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d); return d; } });
+  mx.info = new Info().addTo(map);
+  L.control.scale({ position: "topleft", imperial: false, maxWidth: 110 }).addTo(map);
+  map.on("move", mxCenter);
+  map.on("zoomend", mxCenter);
+  map.on("dragstart", () => { if (mx.follow) mapFollow(false); mxMenuClose(); });
+  map.on("contextmenu", e => { mapFollow(false); map.panTo(e.latlng, { animate: false }); mxMenu(); });
+  map.on("click", mxMenuClose);
+  mxTgtDraw(); mxCenter();
+}
+function mxCenter() {
+  if (!map || !mx.info) return;
+  const c = map.getCenter(), p = { lat: c.lat, lon: c.lng }, f = gps.fix;
+  const t = mx.tgt, tf = t && f ? { d: dist(f, t), b: bearing(f, t) } : null;
+  mx.info.getContainer().innerHTML = '<div class="ln">' + esc(fmtDMS(p)) + '</div><div class="sc">ซูม ' + map.getZoom() + "</div>"
+    + (t ? '<div class="mx-tgt"><b>→ ' + (tf ? fmtDist(tf.d) + "  " + tf.b.toFixed(1) + "°" : esc(t.name)) + '</b><button onclick="mxGo()">นำทาง</button><button onclick="mxTgtClear()" aria-label="ยกเลิกเป้าหมาย">✕</button></div>' : "");
+  $("mx-crossd").textContent = f ? fmtDist(dist(f, p)) : "";
+}
+function mapFollow(on) {
+  if (on === undefined) on = !mx.follow;
+  mx.follow = on; $("mx-follow").classList.toggle("follow", on);
+  if (on) {
+    gpsStart();
+    if (gps.fix) map.setView([gps.fix.lat, gps.fix.lon], Math.max(map.getZoom(), 13));
+    else toast("กำลังหาตำแหน่ง แผนที่จะตามเรือเมื่อจับ GPS ได้");
+  }
+}
+function mapFull() {
+  const w = document.querySelector(".mapwrap"), on = !w.classList.contains("full");
+  w.classList.toggle("full", on); document.body.classList.toggle("mapfull", on); $("mx-full").classList.toggle("follow", on);
+  setTimeout(() => map.invalidateSize(), 60);
+}
+function mxMenu() {
+  const c = map.getCenter(), p = { lat: c.lat, lon: c.lng };
+  mx.menuAt = p;
+  const m = $("mx-menu");
+  m.innerHTML = "<p>" + esc(fmtDDM(p)) + "</p>"
+    + '<button onclick="mxTgtSet()">➜ ตั้งเป็นเป้าหมาย</button>'
+    + '<button onclick="mxPin()">📍 ปักหมุดตรงนี้</button>'
+    + '<button onclick="mxCopy()">📋 คัดลอกพิกัด</button>';
+  m.hidden = false;
+}
+function mxMenuClose() { $("mx-menu").hidden = true; }
+function mxPin() { mxMenuClose(); const p = mx.menuAt; markForm({ lat: p.lat, lon: p.lon, acc: null }); }
+function mxCopy() { mxMenuClose(); const p = mx.menuAt; copyText(fmtDDM(p) + "\n" + fmtDD(p)); }
+function mxTgtSet(p) {
+  mxMenuClose();
+  p = p || { name: "จุดเป้าหมาย", lat: mx.menuAt.lat, lon: mx.menuAt.lon };
+  mx.tgt = { name: p.name, lat: p.lat, lon: p.lon }; store.set("mapTarget", mx.tgt);
+  gpsStart(); mxTgtDraw(); mxCenter();
+  toast("ตั้งเป้าหมายแล้ว เส้นสีชมพูชี้จากเรือไปเป้า");
+}
+function mxTgtMark(id) { const m = my.list.find(q => q.id === id); if (!m) return; closeSheet(); mxTgtSet(m); }
+function mxTgtClear() { mx.tgt = null; store.set("mapTarget", null); mxTgtDraw(); mxCenter(); }
+function mxGo() { if (mx.tgt) navOpen(mx.tgt); }
+function mxTgtDraw() {
+  if (!map) return;
+  const t = mx.tgt, f = gps.fix;
+  if (!t) { if (mx.tgtLine) { mx.tgtLine.remove(); mx.tgtDot.remove(); mx.tgtLbl.remove(); mx.tgtLine = mx.tgtDot = mx.tgtLbl = null; } return; }
+  if (!mx.tgtDot) {
+    mx.tgtDot = L.circleMarker([t.lat, t.lon], { radius: 9, color: "#fff", weight: 3, fillColor: "#C0268E", fillOpacity: 1 }).addTo(map);
+    mx.tgtLine = L.polyline([], { color: "#C0268E", weight: 4, opacity: 0.9, interactive: false }).addTo(map);
+    mx.tgtLbl = L.marker([t.lat, t.lon], { interactive: false, keyboard: false, zIndexOffset: 2500,
+      icon: L.divIcon({ className: "tgtlbl", html: "", iconSize: [0, 0] }) });
+  }
+  mx.tgtDot.setLatLng([t.lat, t.lon]);
+  if (f) {
+    mx.tgtLine.setLatLngs([[f.lat, f.lon], [t.lat, t.lon]]);
+    mx.tgtLbl.setLatLng([f.lat, f.lon]).addTo(map);
+    const el = mx.tgtLbl.getElement(); if (el) el.innerHTML = "<span>" + fmtDist(dist(f, t)) + "</span>";
+  } else { mx.tgtLine.setLatLngs([]); mx.tgtLbl.remove(); }
 }
 function mapFitMarks() {
   const pts = (mMode === "all" ? sp.list : my.list).filter(p => typeof p.lat === "number").map(p => [p.lat, p.lon]);
@@ -420,7 +500,7 @@ function markSheet(id) {
     + coordRow("องศา ลิปดา (โซนาร์)", fmtDDM(m)) + coordRow("ทศนิยม", fmtDD(m)) + coordRow("องศา ลิปดา ฟิลิปดา", fmtDMS(m))
     + (m.fish ? "<p><b>ปลา</b> " + esc(m.fish) + "</p>" : "") + (m.depth ? "<p><b>ลึก</b> " + esc(m.depth) + " ม.</p>" : "")
     + (m.note ? '<p style="white-space:pre-wrap">' + esc(m.note) + "</p>" : "")
-    + '<div class="btns"><button class="btn main" onclick="navOpen(\'' + m.id + '\')">นำทางไปหมายนี้</button>'
+    + '<div class="btns"><button class="btn main" onclick="navOpen(\'' + m.id + '\')">นำทางไปหมายนี้</button><button class="btn" onclick="mxTgtMark(\'' + m.id + '\')">ตั้งเป้า ขีดเส้นบนแผนที่</button>'
     + '<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=' + m.lat + "," + m.lon + '" target="_blank" rel="noopener">Google Maps</a></div>'
     + '<div class="btns"><button class="btn" onclick="shareMark(\'' + m.id + '\')">แชร์พิกัด</button><button class="btn" onclick="markForm(null,\'' + m.id + '\')">แก้ไข</button>'
     + '<button class="btn" onclick="markToPublic(\'' + m.id + '\')">ปักให้น้าๆ เห็น</button><button class="btn danger" onclick="markDel(\'' + m.id + '\')">ลบ</button></div>');
@@ -485,7 +565,7 @@ async function importMarks(file) {
 /* ================= navigate to a mark, anchor watch ================= */
 const nav = { on: false, target: null, anchor: null, radius: 50, heading: null, rot: 0, wake: null, cmp: null, alarm: false, ac: null, beep: 0, arrived: false, raf: 0 };
 function navOpen(id) {
-  const m = id ? my.list.find(q => q.id === id) : null;
+  const m = id && typeof id === "object" ? id : id ? my.list.find(q => q.id === id) : null;
   closeSheet();
   nav.on = true; nav.target = m; nav.arrived = false;
   gpsStart(); compassStart(); wakeOn();
@@ -741,7 +821,7 @@ async function installApp() {
 function show(name) {
   if (!document.getElementById(name) || !document.querySelector("#" + name + ".page")) name = "tide";
   if (current === "marks" && name !== "marks" && !nav.on) gpsStop();
-  if (current === "marks" && name !== "marks") my.placing = false;
+  if (current === "marks" && name !== "marks") { my.placing = false; if (document.body.classList.contains("mapfull")) mapFull(); }
   current = name;
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === name));
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.id === "b-" + name));
