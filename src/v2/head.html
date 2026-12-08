@@ -249,6 +249,19 @@
   .ibtn.follow { color: #fff; background: #1DB954; } .ibtn.follow svg { stroke: #fff; }
   .tgtlbl { background: none; border: 0; }
   .tgtlbl span { position: absolute; left: 14px; top: -34px; white-space: nowrap; font: 700 16px var(--num); color: #C0268E; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+  .mx-hud { position: absolute; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 650; background: rgba(255,255,255,.96);
+            border-radius: 16px; box-shadow: 0 6px 24px rgba(8,24,40,.3); padding: 10px 12px; }
+  .mx-hud .hd1 { display: flex; align-items: center; gap: 8px; font-size: 16px; } .mx-hud .hd1 b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #C0268E; }
+  .mx-hud .arr { background: var(--good); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 700; }
+  .mx-hud .hgrid { display: grid; grid-template-columns: 1.4fr 1fr .8fr 1.1fr; gap: 6px; margin: 6px 0; text-align: center; }
+  .mx-hud .hgrid b { display: block; font: 700 20px var(--num); white-space: nowrap; } .mx-hud .hgrid span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mx-hud .hbtns { display: flex; gap: 8px; } .mx-hud .hbtns button { flex: 1; min-height: 42px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-weight: 600; color: var(--ink); }
+  .mx-hud .hbtns .stop { background: #C0268E; border-color: #C0268E; color: #fff; }
+  .mapwrap.navon .leaflet-bottom { bottom: 150px; }
+  .mapwrap.navon.following .mx-cross, .mapwrap.navon.following .mx-crossd { display: none; }
+  .me-wrap { position: relative; width: 18px; height: 18px; }
+  .me-hd { position: absolute; left: -11px; top: -11px; width: 40px; height: 40px; transform-origin: 20px 20px; }
+  .me-hd::before { content: ""; position: absolute; left: 13px; top: -6px; border: 7px solid transparent; border-bottom: 16px solid #1A8CFF; border-top: 0; }
   .gpsbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .gpsbar .acc { margin-left: auto; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
   .acc.good { background: #E2F6EB; color: var(--good); } .acc.warn { background: #FFF1D6; color: #8A5A00; } .acc.bad { background: #FDE5E5; color: var(--bad); }

@@ -274,11 +274,13 @@ function mapInit() {
 function meOnMap(f) {
   if (!map || !f) return;
   if (!meMk) {
-    meMk = L.marker([f.lat, f.lon], { icon: L.divIcon({ className: "", html: '<div class="me-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 3000 }).addTo(map);
+    meMk = L.marker([f.lat, f.lon], { icon: L.divIcon({ className: "", html: '<div class="me-wrap"><i class="me-hd" hidden></i><div class="me-dot"></div></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 3000 }).addTo(map);
     meCirc = L.circle([f.lat, f.lon], { radius: f.acc, color: "#1A8CFF", weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map);
   } else { meMk.setLatLng([f.lat, f.lon]); meCirc.setLatLng([f.lat, f.lon]).setRadius(f.acc); }
+  const hd = meMk.getElement() && meMk.getElement().querySelector(".me-hd");
+  if (hd) { const ok = gps.cog != null && (gps.sog || 0) > 0.8; hd.hidden = !ok; if (ok) hd.style.transform = "rotate(" + gps.cog.toFixed(0) + "deg)"; }
   if (mx.follow) map.panTo([f.lat, f.lon], { animate: false });
-  mxTgtDraw(); mxCenter();
+  mxTgtDraw(); mxCenter(); mxNavHud();
 }
 function mapToMe() {
   gpsStart();
@@ -287,7 +289,7 @@ function mapToMe() {
 }
 
 /* ================= map tools like OfflineMaps: centre cross, target line, follow lock, full screen ================= */
-const mx = { follow: false, tgt: store.get("mapTarget", null), info: null, tgtLine: null, tgtDot: null, menuAt: null };
+const mx = { nav: false, arrived: false, follow: false, tgt: store.get("mapTarget", null), info: null, tgtLine: null, tgtDot: null, menuAt: null };
 function mxInit() {
   const Info = L.Control.extend({ options: { position: "topleft" }, onAdd() {
     const d = L.DomUtil.create("div", "mx-info"); L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d); return d; } });
@@ -310,10 +312,10 @@ function mxCenter() {
 }
 function mapFollow(on) {
   if (on === undefined) on = !mx.follow;
-  mx.follow = on; $("mx-follow").classList.toggle("follow", on);
+  mx.follow = on; $("mx-follow").classList.toggle("follow", on); document.querySelector(".mapwrap").classList.toggle("following", on);
   if (on) {
     gpsStart();
-    if (gps.fix) map.setView([gps.fix.lat, gps.fix.lon], Math.max(map.getZoom(), 13));
+    if (gps.fix) map.setView([gps.fix.lat, gps.fix.lon], mx.nav ? map.getZoom() : Math.max(map.getZoom(), 13));
     else toast("กำลังหาตำแหน่ง แผนที่จะตามเรือเมื่อจับ GPS ได้");
   }
 }
@@ -327,6 +329,7 @@ function mxMenu() {
   mx.menuAt = p;
   const m = $("mx-menu");
   m.innerHTML = "<p>" + esc(fmtDDM(p)) + "</p>"
+    + '<button onclick="mxTgtSet(); mxNav(true)">🧭 นำทางไปจุดนี้</button>'
     + '<button onclick="mxTgtSet()">➜ ตั้งเป็นเป้าหมาย</button>'
     + '<button onclick="mxPin()">📍 ปักหมุดตรงนี้</button>'
     + '<button onclick="mxCopy()">📋 คัดลอกพิกัด</button>';
@@ -342,9 +345,46 @@ function mxTgtSet(p) {
   gpsStart(); mxTgtDraw(); mxCenter();
   toast("ตั้งเป้าหมายแล้ว เส้นสีชมพูชี้จากเรือไปเป้า");
 }
+function mxNavMark(id) { const m = my.list.find(q => q.id === id); if (!m) return; closeSheet(); mx.tgt = { name: m.name, lat: m.lat, lon: m.lon }; store.set("mapTarget", mx.tgt); mxTgtDraw(); mxCenter(); mxNav(true); }
 function mxTgtMark(id) { const m = my.list.find(q => q.id === id); if (!m) return; closeSheet(); mxTgtSet(m); }
-function mxTgtClear() { mx.tgt = null; store.set("mapTarget", null); mxTgtDraw(); mxCenter(); }
-function mxGo() { if (mx.tgt) navOpen(mx.tgt); }
+function mxTgtClear() { if (mx.nav) mxNav(false); mx.tgt = null; store.set("mapTarget", null); mxTgtDraw(); mxCenter(); }
+function mxGo() { if (mx.tgt) mxNav(true); }
+/* Navigate on the real map: full screen, map follows the boat, pink line to the target, marks stay visible. */
+function mxNav(on) {
+  const w = document.querySelector(".mapwrap");
+  if (on && !mx.tgt) return;
+  mx.nav = on; mx.arrived = false; w.classList.toggle("navon", on);
+  if (on) {
+    mxMenuClose(); closeSheet(); gpsStart(); wakeOn(); unlockAudio();
+    if (!w.classList.contains("full")) mapFull();
+    const f = gps.fix, t = mx.tgt;
+    setTimeout(() => {
+      map.invalidateSize();
+      if (f) { map.fitBounds([[f.lat, f.lon], [t.lat, t.lon]], { padding: [70, 70], maxZoom: 15, animate: false }); map.setView([f.lat, f.lon], map.getZoom(), { animate: false }); }
+      else map.setView([t.lat, t.lon], Math.max(map.getZoom(), 12), { animate: false });
+      mapFollow(true);
+    }, 80);
+  } else { if (!nav.on) wakeOff(); }
+  mxNavHud();
+}
+function mxNavHud() {
+  const h = $("mx-hud"); if (!h) return;
+  if (!mx.nav || !mx.tgt) { h.hidden = true; return; }
+  const f = gps.fix, t = mx.tgt;
+  h.hidden = false;
+  let d = null, b = null, eta = "–", spd = gps.sog != null ? kn(gps.sog).toFixed(1) : "–";
+  if (f) {
+    d = dist(f, t); b = bearing(f, t);
+    if ((gps.sog || 0) > 0.5) { const mn = Math.round(d / gps.sog / 60); eta = mn < 60 ? mn + " นาที" : Math.floor(mn / 60) + ":" + String(mn % 60).padStart(2, "0") + " ชม."; }
+    const arr = d <= Math.max(30, f.acc * 1.5);
+    if (arr && !mx.arrived) { try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} toast("ถึง " + t.name + " แล้ว"); }
+    mx.arrived = arr;
+  }
+  h.innerHTML = '<div class="hd1"><b>' + esc(t.name) + "</b>" + (mx.arrived ? '<span class="arr">ถึงแล้ว</span>' : "") + "</div>"
+    + '<div class="hgrid"><div><b>' + (d != null ? fmtDist(d) : "–") + "</b><span>ระยะ</span></div><div><b>" + (b != null ? Math.round(b) + "°" : "–") + "</b><span>" + (b != null ? dir16(b) : "ทิศ") + "</span></div>"
+    + "<div><b>" + spd + "</b><span>นอต</span></div><div><b>" + eta + "</b><span>ถึงใน</span></div></div>"
+    + '<div class="hbtns"><button onclick="navOpen(mx.tgt)">เข็มทิศ</button><button onclick="mapFollow(true)">ตามเรือ</button><button class="stop" onclick="mxNav(false)">หยุดนำทาง</button></div>';
+}
 function mxTgtDraw() {
   if (!map) return;
   const t = mx.tgt, f = gps.fix;
@@ -500,7 +540,7 @@ function markSheet(id) {
     + coordRow("องศา ลิปดา (โซนาร์)", fmtDDM(m)) + coordRow("ทศนิยม", fmtDD(m)) + coordRow("องศา ลิปดา ฟิลิปดา", fmtDMS(m))
     + (m.fish ? "<p><b>ปลา</b> " + esc(m.fish) + "</p>" : "") + (m.depth ? "<p><b>ลึก</b> " + esc(m.depth) + " ม.</p>" : "")
     + (m.note ? '<p style="white-space:pre-wrap">' + esc(m.note) + "</p>" : "")
-    + '<div class="btns"><button class="btn main" onclick="navOpen(\'' + m.id + '\')">นำทางไปหมายนี้</button><button class="btn" onclick="mxTgtMark(\'' + m.id + '\')">ตั้งเป้า ขีดเส้นบนแผนที่</button>'
+    + '<div class="btns"><button class="btn main" onclick="mxNavMark(\'' + m.id + '\')">นำทางบนแผนที่</button><button class="btn" onclick="navOpen(\'' + m.id + '\')">เข็มทิศชี้ทาง</button>'
     + '<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=' + m.lat + "," + m.lon + '" target="_blank" rel="noopener">Google Maps</a></div>'
     + '<div class="btns"><button class="btn" onclick="shareMark(\'' + m.id + '\')">แชร์พิกัด</button><button class="btn" onclick="markForm(null,\'' + m.id + '\')">แก้ไข</button>'
     + '<button class="btn" onclick="markToPublic(\'' + m.id + '\')">ปักให้น้าๆ เห็น</button><button class="btn danger" onclick="markDel(\'' + m.id + '\')">ลบ</button></div>');
@@ -576,7 +616,7 @@ function anchorWatch() { navOpen(null); unlockAudio(); }
 function navClose() {
   nav.on = false; gps.fns.delete(navUpdate); compassStop(); wakeOff(); alarmStop(); nav.anchor = null;
   $("navscr").hidden = true; $("navscr").className = "navscr";
-  if (current !== "marks") gpsStop();
+  if (mx.nav) wakeOn(); else if (current !== "marks") gpsStop();
 }
 function navShell() {
   const m = nav.target;
@@ -656,7 +696,7 @@ function compassStop() {
 }
 async function wakeOn() { try { if ("wakeLock" in navigator) nav.wake = await navigator.wakeLock.request("screen"); } catch (e) {} }
 function wakeOff() { try { if (nav.wake) nav.wake.release(); } catch (e) {} nav.wake = null; }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && nav.on && !nav.wake) wakeOn(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && (nav.on || mx.nav) && !nav.wake) wakeOn(); });
 function unlockAudio() {
   try { if (!nav.ac) nav.ac = new (window.AudioContext || window.webkitAudioContext)(); if (nav.ac.state === "suspended") nav.ac.resume(); } catch (e) {}
 }
@@ -821,7 +861,7 @@ async function installApp() {
 function show(name) {
   if (!document.getElementById(name) || !document.querySelector("#" + name + ".page")) name = "tide";
   if (current === "marks" && name !== "marks" && !nav.on) gpsStop();
-  if (current === "marks" && name !== "marks") { my.placing = false; if (document.body.classList.contains("mapfull")) mapFull(); }
+  if (current === "marks" && name !== "marks") { my.placing = false; if (mx.nav) mxNav(false); if (document.body.classList.contains("mapfull")) mapFull(); }
   current = name;
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === name));
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.id === "b-" + name));
