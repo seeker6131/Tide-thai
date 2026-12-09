@@ -167,6 +167,19 @@ function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).pad
 function fmtLen(h) { const m = Math.max(0, Math.round(h * 60)), hh = Math.floor(m / 60), mm = m % 60; return (hh ? hh + " ชม. " : "") + mm + " นาที"; }
 let shareData = null;
 
+/* Fishing marks on the chart: green arrow up while the tide rises, red arrow down while it falls.
+   Solid head = start of the run (หัวน้ำ), open head = end of the run (ท้ายน้ำ). */
+function tideArrow(c, x, y, up, solid) {
+  const col = up ? "#0E9A57" : "#DC3F3F", d = up ? -1 : 1, tip = y + d * 9, tail = y - d * 9;
+  const head = () => { c.beginPath(); c.moveTo(x - 5.5, tip - d * 6.5); c.lineTo(x, tip); c.lineTo(x + 5.5, tip - d * 6.5); };
+  c.save(); c.lineCap = "round"; c.lineJoin = "round"; if (!solid) c.globalAlpha = 0.7;
+  c.strokeStyle = "rgba(255,255,255,.95)"; c.lineWidth = 6;
+  c.beginPath(); c.moveTo(x, tail); c.lineTo(x, tip - d * 2); c.stroke(); head(); if (solid) c.closePath(); c.stroke();
+  c.strokeStyle = col; c.lineWidth = 2.4;
+  c.beginPath(); c.moveTo(x, tail); c.lineTo(x, tip - d * (solid ? 5 : 1)); c.stroke();
+  head(); if (solid) { c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = 1.4; } c.stroke();
+  c.restore();
+}
 function drawTide() {
   const now = new Date();
   const base = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset);
@@ -235,11 +248,7 @@ function drawTide() {
   });
   if (fish) fish.marks.forEach(m => {
     if (m.x < x0 || m.x > x0 + 24) return;
-    const px = X(m.x), py = Y(m.h) - 10;
-    c.beginPath(); c.moveTo(px, py - 6); c.lineTo(px - 6, py + 5); c.lineTo(px + 6, py + 5); c.closePath();
-    c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "#fff"; c.stroke();
-    if (m.tail) { c.fillStyle = "#fff"; c.fill(); c.lineWidth = 1.8; c.strokeStyle = "#0E9A57"; c.stroke(); }
-    else { c.fillStyle = "#0E9A57"; c.fill(); }
+    tideArrow(c, X(m.x), Y(m.h) - 17, m.rising, !m.tail);
   });
   if (isToday && !atNow && nowX >= x0 && nowX <= x0 + 24) {
     c.setLineDash([4, 4]); c.strokeStyle = "rgba(12,34,54,.45)"; c.lineWidth = 1.2;
@@ -283,7 +292,7 @@ function drawTide() {
   });
   if (fish) fish.marks.forEach(m => {
     if (m.x < x0 || m.x >= x0 + 24) return;
-    items.push({ x: m.x, ic: "fish", sym: m.tail ? "△" : "▲", label: (m.tail ? "ท้ายน้ำ" : "หัวน้ำ") + (m.rising ? "ขึ้น" : "ลง"),
+    items.push({ x: m.x, ic: "fish " + (m.rising ? "up" : "dn") + (m.tail ? " tail" : ""), sym: m.rising ? "↑" : "↓", label: (m.tail ? "ท้ายน้ำ" : "หัวน้ำ") + (m.rising ? "ขึ้น" : "ลง"),
       sub: m.tail ? "ปลากินดี" : "ปลากินดุ", subCls: "good", h: m.h });
   });
   items.sort((p, q) => p.x - q.x);

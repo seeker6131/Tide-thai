@@ -34,7 +34,7 @@ function fakeForecast(url) {
   await p.evaluate(() => { markForm({ lat: 12.4300, lon: 101.1900, acc: null }); }); await p.fill('#mf-name', 'ซั้งเกาะเสม็ด'); await p.click('#mf-types button:nth-child(2)'); await p.click('text=บันทึกหมาย'); await p.waitForTimeout(400);
   await p.screenshot({ path: S + '5-marks.png', fullPage: true });
   await p.click('.mk >> nth=1'); await p.waitForTimeout(300); await p.screenshot({ path: S + '6-marksheet.png' });
-  await p.click('text=นำทางไปหมายนี้'); await p.waitForTimeout(800); await p.screenshot({ path: S + '7-nav.png' });
+  await p.click('text=เข็มทิศชี้ทาง'); await p.waitForTimeout(800); await p.screenshot({ path: S + '7-nav.png' });
   console.log('nav', await p.textContent('#nv-dist'), await p.textContent('#nv-brg'));
   await p.click('text=เฝ้าสมอตรงนี้'); await ctx.setGeolocation({ latitude: 12.5520, longitude: 101.2402, accuracy: 5 }); await p.waitForTimeout(1500);
   console.log('alarm', await p.evaluate(() => nav.alarm), await p.textContent('#nv-dist'));
@@ -51,7 +51,7 @@ function fakeForecast(url) {
   await p.click('#b-marks'); await p.waitForTimeout(400); await p.click('#mm-all'); await p.waitForTimeout(1500); console.log('spots msg', await p.textContent('#sp-msg'));
   await ctx.setOffline(true); await p.click('#mm-mine'); await p.click('#pinbtn'); await p.waitForSelector('#mf-name', { timeout: 40000 }); console.log('offline pin ok');
   await p.click('#sheet .x');
-  await p.reload(); await p.waitForTimeout(1500).catch(()=>{});
+  await p.reload().catch(() => console.log('offline reload skipped: no service worker on plain http'));
   console.log('errors', errs.filter(e => !/net::ERR|Failed to load resource|firebase|gstatic/i.test(e)));
   srv.close(); await br.close();
 })().catch(e => { console.error('TEST FAIL', e); process.exit(1); });

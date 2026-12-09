@@ -788,7 +788,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .rows li:last-child { border-bottom: 0; }
   .rows .ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; }
   .rows .ic.hi { background: #DDF0FC; color: #0B6BAA; } .rows .ic.lo { background: #FBEBD5; color: #8C4A06; }
-  .rows .ic.fish { background: #E2F6EB; color: var(--good); }
+  .rows .ic.fish { font-size: 17px; font-weight: 800; }
+  .rows .ic.fish.up { background: #0E9A57; color: #fff; } .rows .ic.fish.dn { background: #DC3F3F; color: #fff; }
+  .rows .ic.fish.up.tail { background: #E2F6EB; color: #0E9A57; } .rows .ic.fish.dn.tail { background: #FDE5E5; color: #DC3F3F; }
   .rows .t { font-family: var(--num); font-weight: 600; font-size: 18px; }
   .rows .h { font-family: var(--num); font-weight: 500; color: var(--muted); min-width: 56px; text-align: right; }
   .rows small { display: block; color: var(--muted); font-size: 12px; }
@@ -884,14 +886,53 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .mapwrap { position: relative; height: 46vh; min-height: 300px; margin: 0 -14px; background: #CFE6F3; }
   #map { position: absolute; inset: 0; z-index: 0; background: #CFE6F3; }
   .mapbtns { position: absolute; right: 12px; top: 12px; z-index: 500; display: flex; flex-direction: column; gap: 8px; }
+  .tgtdot { background: none; border: 0; }
+  .tgtdot i { position: absolute; inset: 3px; border-radius: 50%; border: 2.5px solid #C0268E; background: rgba(255,255,255,.9); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .tgtdot i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #C0268E; }
+  .unitbtn { margin-left: 8px; border: 0; border-radius: 6px; background: var(--bg); padding: 1px 7px; font: 600 12px var(--num); color: var(--ink); }
+  .unitbtn.big { margin: 0; min-height: 36px; padding: 0 12px; font-size: 14px; border-radius: 10px; align-self: center; }
+  .msdot { background: none; border: 0; }
+  .msdot i { position: absolute; inset: 2px; border-radius: 50%; background: #fff; border: 2.5px solid #0C2236; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .msdot.first i { background: #0C2236; border-color: #fff; }
+  .msdot b { position: absolute; left: 18px; top: -4px; white-space: nowrap; font: 700 14px var(--num); color: #fff; background: #0C2236; border-radius: 7px; padding: 2px 7px; }
+  .mslbl { background: none; border: 0; }
+  .mslbl span { position: absolute; transform: translate(-50%, -150%); white-space: nowrap; font: 600 12.5px var(--num); color: #0C2236;
+                text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; }
+  .mx-measbox .mrow { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 8px; }
+  .mx-measbox .mrow > div { flex: 1; min-width: 0; } .mx-measbox .mrow span { display: block; font-size: 11px; color: var(--muted); }
+  .mx-measbox .mrow b { display: block; font: 700 19px var(--num); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mx-measbox .mhint { margin: -2px 0 8px; font-size: 13px; color: var(--muted); }
+  .mx-hud .hbtns button:disabled { opacity: .4; }
+  .mapwrap.measuring .leaflet-bottom { bottom: 150px; }
+  .mapwrap.measuring .mx-crossd { display: none; }
+  /* wind page map */
+  .wxmapwrap { position: relative; height: 300px; margin: 0 0 12px; border-radius: 20px; overflow: hidden; background: #CFE6F3; box-shadow: var(--shadow, 0 2px 10px rgba(12,34,54,.08)); }
+  #wxmap { position: absolute; inset: 0; z-index: 0; background: #CFE6F3; }
+  .wxhint { position: absolute; left: 10px; top: 10px; right: 10px; z-index: 500; pointer-events: none; font-size: 13px; font-weight: 600; color: var(--ink);
+            background: rgba(255,255,255,.9); border-radius: 10px; padding: 6px 10px; width: fit-content; max-width: calc(100% - 20px); }
+  .radbar { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 500; display: flex; gap: 8px; align-items: center; }
+  .radbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff;
+            font-weight: 600; color: var(--ink); box-shadow: 0 2px 8px rgba(12,34,54,.18); }
+  .radbtn .i { width: 18px; height: 18px; } .radbtn.on { background: #1565D8; color: #fff; } .radbtn.on .i { stroke: #fff; }
+  .radctl { flex: 1; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; border-radius: 999px; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(12,34,54,.18); }
+  .radctl button { border: 0; background: none; font-size: 14px; font-weight: 700; color: var(--ink); width: 24px; }
+  .radctl input { flex: 1; min-width: 0; accent-color: #1565D8; } .radctl span { font: 600 13px var(--num); white-space: nowrap; }
+  .wxpin { background: none; border: 0; }
+  .wxpin .dot { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #1565D8; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .wxpin .tag { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; background: #0C2236; color: #fff;
+                font: 600 12px var(--num); padding: 4px 9px; border-radius: 8px; }
+  .wxpin .tag::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: #0C2236; }
   /* OfflineMaps-style map tools */
   .mapwrap.full { position: fixed; inset: 0; z-index: 1200; height: auto; min-height: 0; margin: 0; }
   body.mapfull { overflow: hidden; }
   .mapwrap.full .mapbtns { top: calc(12px + env(safe-area-inset-top, 0px)); }
   .mx-cross { position: absolute; left: 50%; top: 50%; z-index: 450; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0;
               border: 0; background: transparent; display: grid; place-items: center; }
-  .mx-cross span { width: 16px; height: 16px; border-radius: 50%; border: 3px solid #333; background: rgba(255,255,255,.85); box-shadow: 0 0 0 2px #fff; }
-  .mx-crossd { position: absolute; left: 50%; top: 50%; z-index: 440; margin: 22px 0 0 2px; font: 700 17px var(--num); color: #1565D8;
+  .mx-cross span { position: relative; width: 26px; height: 26px; }
+  .mx-cross span::before, .mx-cross span::after { content: ""; position: absolute; background: #0C2236; box-shadow: 0 0 0 1px rgba(255,255,255,.9); border-radius: 1px; }
+  .mx-cross span::before { left: 12px; top: 0; width: 2px; height: 26px; } .mx-cross span::after { top: 12px; left: 0; height: 2px; width: 26px; }
+  .mx-cross::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #0C2236; }
+  .mx-crossd { position: absolute; left: 50%; top: 50%; z-index: 440; margin: 18px 0 0 6px; font: 600 14px var(--num); color: #1565D8;
                text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; pointer-events: none; white-space: nowrap; }
   .mx-menu { position: absolute; left: 50%; top: 50%; z-index: 600; transform: translate(-50%, calc(-100% - 26px)); width: min(300px, 86%);
              background: #fff; border-radius: 14px; box-shadow: 0 8px 28px rgba(8,24,40,.28); overflow: hidden; }
@@ -909,7 +950,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .leaflet-control-scale-line { border-color: #333; font-family: var(--num); background: rgba(255,255,255,.85); }
   .ibtn.follow { color: #fff; background: #1DB954; } .ibtn.follow svg { stroke: #fff; }
   .tgtlbl { background: none; border: 0; }
-  .tgtlbl span { position: absolute; left: 14px; top: -34px; white-space: nowrap; font: 700 16px var(--num); color: #C0268E; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+  .tgtlbl span { position: absolute; left: 14px; top: -30px; white-space: nowrap; font: 600 14px var(--num); color: #C0268E; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
   .mx-hud { position: absolute; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 650; background: rgba(255,255,255,.96);
             border-radius: 16px; box-shadow: 0 6px 24px rgba(8,24,40,.3); padding: 10px 12px; }
   .mx-hud .hd1 { display: flex; align-items: center; gap: 8px; font-size: 16px; } .mx-hud .hd1 b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #C0268E; }
@@ -921,8 +962,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .mapwrap.navon .leaflet-bottom { bottom: 150px; }
   .mapwrap.navon.following .mx-cross, .mapwrap.navon.following .mx-crossd { display: none; }
   .me-wrap { position: relative; width: 18px; height: 18px; }
-  .me-hd { position: absolute; left: -11px; top: -11px; width: 40px; height: 40px; transform-origin: 20px 20px; }
-  .me-hd::before { content: ""; position: absolute; left: 13px; top: -6px; border: 7px solid transparent; border-bottom: 16px solid #1A8CFF; border-top: 0; }
+  .me-hd { position: absolute; left: -21px; top: -21px; width: 60px; height: 60px; transform-origin: 30px 30px; overflow: visible; }
+  .me-dot { position: relative; box-sizing: border-box; }
   .gpsbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .gpsbar .acc { margin-left: auto; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
   .acc.good { background: #E2F6EB; color: var(--good); } .acc.warn { background: #FFF1D6; color: #8A5A00; } .acc.bad { background: #FDE5E5; color: var(--bad); }
@@ -1043,8 +1084,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .strow { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
   .strow > button:first-child { flex: 1; border-bottom: 0; }
   .stlist .star { flex: none; width: 44px; min-height: 44px; border: 0; background: transparent; padding: 0; justify-content: center; }
-  .mklabel { padding: 1px 6px; border: 0; border-radius: 6px; background: rgba(255,255,255,.9); box-shadow: none;
-             font: 600 12px var(--text); color: #0C2236; }
+  .mklabel { padding: 0 2px; border: 0; border-radius: 0; background: none; box-shadow: none; font: 600 12.5px var(--text); color: #0C2236;
+             text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; }
   .mklabel::before { display: none; }
   .day .v { display: inline-block; }
 </style>
@@ -1093,8 +1134,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <button class="switch" id="fishsw" role="switch" aria-checked="false" onclick="toggleFish()">
       <span><b>เช็คช่วงปลากิน</b><br><span class="muted small">หัวน้ำ ท้ายน้ำ และช่วงน้ำตาย</span></span><i></i></button>
     <div class="legend" id="legend" hidden>
-      <span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2l5 9H2z" fill="#0E9A57"/></svg>หัวน้ำ ปลากินดุ</span>
-      <span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2l5 9H2z" fill="#fff" stroke="#0E9A57" stroke-width="1.6"/></svg>ท้ายน้ำ ปลากินดี</span>
+      <span><svg width="22" height="16" viewBox="0 0 22 16"><path d="M5 14V5" stroke="#0E9A57" stroke-width="2.2" stroke-linecap="round"/><path d="M1.5 6.5L5 1.5l3.5 5z" fill="#0E9A57" stroke="#0E9A57" stroke-linejoin="round"/><path d="M16 2v9" stroke="#DC3F3F" stroke-width="2.2" stroke-linecap="round"/><path d="M12.5 9.5L16 14.5l3.5-5z" fill="#DC3F3F" stroke="#DC3F3F" stroke-linejoin="round"/></svg>หัวน้ำขึ้น / ลง ปลากินดุ</span>
+      <span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V2M1.5 6L5 1.5 8.5 6" stroke="#0E9A57"/><path d="M16 2v12M12.5 10l3.5 4.5 3.5-4.5" stroke="#DC3F3F"/></svg>ท้ายน้ำขึ้น / ลง ปลากินดี</span>
       <span><svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="3" width="12" height="8" rx="2" fill="rgba(220,63,63,.18)"/></svg>น้ำตาย ปลาเงียบ</span>
     </div>
     <p class="note green" id="fishnote" hidden>ช่วงปลากินที่แสดงเป็นเพียงการคาดคะเนจากจังหวะน้ำขึ้นน้ำลงเท่านั้น
@@ -1136,7 +1177,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   </div>
   <p class="credit"><img src="data:image/png;base64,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" width="34" height="34" alt=""><span>สร้างโดย <b>Toey Seafishingclub</b></span></p>
   <p class="foot" id="users" hidden></p>
-  <p class="foot">เวอร์ชัน 2.1</p>
+  <p class="foot">เวอร์ชัน 2.2</p>
 </section>
 
 <!-- ===================== ทะเล ===================== -->
@@ -1146,6 +1187,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div class="seg" role="group" aria-label="เลือกตำแหน่งพยากรณ์">
     <button id="sl-st" onclick="seaUse('st')">ที่สถานีน้ำ</button>
     <button id="sl-me" onclick="seaUse('me')">ตำแหน่งของฉัน</button>
+    <button id="sl-pin" onclick="seaUse('pin')">ปักหมุดเอง</button>
+  </div>
+  <div class="wxmapwrap">
+    <div id="wxmap"></div>
+    <div class="wxhint" id="wxhint">แตะบนแผนที่ เพื่อปักหมุดเช็คลมคลื่นตรงจุดนั้น</div>
+    <div class="radbar">
+      <button class="radbtn" id="radbtn" onclick="radarToggle()"><svg class="i" viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 8.5 3.5 3.5 0 0 1 17.5 15z"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></svg>เรดาร์ฝน</button>
+      <div class="radctl" id="radctl" hidden><button onclick="radarPlay()" id="radplay" aria-label="เล่นหรือหยุด">❚❚</button><input type="range" id="radpos" min="0" max="0" value="0" oninput="radarShow(+this.value, true)" aria-label="เวลาเรดาร์"><span id="radtime">–</span></div>
+    </div>
   </div>
   <div class="card">
     <div class="days" id="days"></div>
@@ -1188,9 +1238,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div class="mx-crossd" id="mx-crossd"></div>
     <div class="mx-menu" id="mx-menu" hidden></div>
     <div class="mx-hud" id="mx-hud" hidden></div>
+    <div class="mx-hud mx-measbox" id="mx-measbox" hidden></div>
     <div class="mapbtns">
       <button class="ibtn" id="mx-full" onclick="mapFull()" aria-label="ขยายแผนที่เต็มจอ"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="ibtn" id="mx-follow" onclick="mapFollow()" aria-label="ล็อกแผนที่ตามตำแหน่งเรือ"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
+      <button class="ibtn" id="mx-meas" onclick="msToggle()" aria-label="วัดระยะ"><svg class="i" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></button>
       <button class="ibtn" onclick="mapFitMarks()" aria-label="ดูหมายทั้งหมด"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></button>
     </div>
   </div>
@@ -1484,6 +1536,19 @@ function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).pad
 function fmtLen(h) { const m = Math.max(0, Math.round(h * 60)), hh = Math.floor(m / 60), mm = m % 60; return (hh ? hh + " ชม. " : "") + mm + " นาที"; }
 let shareData = null;
 
+/* Fishing marks on the chart: green arrow up while the tide rises, red arrow down while it falls.
+   Solid head = start of the run (หัวน้ำ), open head = end of the run (ท้ายน้ำ). */
+function tideArrow(c, x, y, up, solid) {
+  const col = up ? "#0E9A57" : "#DC3F3F", d = up ? -1 : 1, tip = y + d * 9, tail = y - d * 9;
+  const head = () => { c.beginPath(); c.moveTo(x - 5.5, tip - d * 6.5); c.lineTo(x, tip); c.lineTo(x + 5.5, tip - d * 6.5); };
+  c.save(); c.lineCap = "round"; c.lineJoin = "round"; if (!solid) c.globalAlpha = 0.7;
+  c.strokeStyle = "rgba(255,255,255,.95)"; c.lineWidth = 6;
+  c.beginPath(); c.moveTo(x, tail); c.lineTo(x, tip - d * 2); c.stroke(); head(); if (solid) c.closePath(); c.stroke();
+  c.strokeStyle = col; c.lineWidth = 2.4;
+  c.beginPath(); c.moveTo(x, tail); c.lineTo(x, tip - d * (solid ? 5 : 1)); c.stroke();
+  head(); if (solid) { c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = 1.4; } c.stroke();
+  c.restore();
+}
 function drawTide() {
   const now = new Date();
   const base = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset);
@@ -1552,11 +1617,7 @@ function drawTide() {
   });
   if (fish) fish.marks.forEach(m => {
     if (m.x < x0 || m.x > x0 + 24) return;
-    const px = X(m.x), py = Y(m.h) - 10;
-    c.beginPath(); c.moveTo(px, py - 6); c.lineTo(px - 6, py + 5); c.lineTo(px + 6, py + 5); c.closePath();
-    c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "#fff"; c.stroke();
-    if (m.tail) { c.fillStyle = "#fff"; c.fill(); c.lineWidth = 1.8; c.strokeStyle = "#0E9A57"; c.stroke(); }
-    else { c.fillStyle = "#0E9A57"; c.fill(); }
+    tideArrow(c, X(m.x), Y(m.h) - 17, m.rising, !m.tail);
   });
   if (isToday && !atNow && nowX >= x0 && nowX <= x0 + 24) {
     c.setLineDash([4, 4]); c.strokeStyle = "rgba(12,34,54,.45)"; c.lineWidth = 1.2;
@@ -1600,7 +1661,7 @@ function drawTide() {
   });
   if (fish) fish.marks.forEach(m => {
     if (m.x < x0 || m.x >= x0 + 24) return;
-    items.push({ x: m.x, ic: "fish", sym: m.tail ? "△" : "▲", label: (m.tail ? "ท้ายน้ำ" : "หัวน้ำ") + (m.rising ? "ขึ้น" : "ลง"),
+    items.push({ x: m.x, ic: "fish " + (m.rising ? "up" : "dn") + (m.tail ? " tail" : ""), sym: m.rising ? "↑" : "↓", label: (m.tail ? "ท้ายน้ำ" : "หัวน้ำ") + (m.rising ? "ขึ้น" : "ลง"),
       sub: m.tail ? "ปลากินดี" : "ปลากินดุ", subCls: "good", h: m.h });
   });
   items.sort((p, q) => p.x - q.x);
@@ -1849,6 +1910,7 @@ function moon(date) {
 /* ================= wind, waves, rain (Open-Meteo) ================= */
 const VTEXT = { good: "เหมาะออกเรือ", warn: "ระวัง", bad: "ไม่ควรออก" };
 let wx = store.get("wx", null), seaMode = store.get("seaMode", "st"), seaDay = 0, seaBusy = false;
+if (wx && wx.wave && !wx.wave.some(v => v >= 0.05)) wx.t = 0; /* old cache read 0.0 m waves from a sheltered cell: fetch again */
 function verdict(w, g, wave) {
   if (w == null) return null;
   if (w > 30 || (g != null && g > 45) || (wave != null && wave > 1.5)) return "bad";
@@ -1888,8 +1950,10 @@ function heroWx() {
     + (wx.wave[i] != null ? "<span>คลื่น " + wx.wave[i].toFixed(1) + " ม.</span>" : "")
     + (v ? '<span class="v ' + v + '">' + VTEXT[v] + "</span>" : "");
 }
+let seaPin = store.get("seaPin", null);
 function seaLoc() {
   if (seaMode === "me" && here) return { lat: here.lat, lon: here.lon, label: "ตำแหน่งของคุณ" };
+  if (seaMode === "pin" && seaPin) return { lat: seaPin.lat, lon: seaPin.lon, label: seaPin.name || "หมุดที่ปัก " + ddm(seaPin.lat, "N", "S").replace(/ /g, "") + " " + ddm(seaPin.lon, "E", "W").replace(/ /g, "") };
   return { lat: station.lat, lon: station.lon, label: stName(station) };
 }
 function seaUse(m) {
@@ -1904,8 +1968,10 @@ function seaUse(m) {
     { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
     return;
   }
+  if (m === "pin" && !seaPin) { seaMode = "st"; store.set("seaMode", "st"); seaSeg(); toast("แตะบนแผนที่ด้านล่างเพื่อปักหมุด"); return; }
   seaOpen(true);
 }
+function seaSeg() { $("sl-st").classList.toggle("on", seaMode === "st"); $("sl-me").classList.toggle("on", seaMode === "me"); $("sl-pin").classList.toggle("on", seaMode === "pin"); }
 async function getJSON(url) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 15000);
   try { const r = await fetch(url, { signal: ac.signal }); if (!r.ok) throw new Error("http " + r.status); return await r.json(); }
@@ -1917,26 +1983,34 @@ async function seaFetch(loc) {
     + "&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability&wind_speed_unit=kmh" + q);
   const h = f.hourly, n = h.time.length;
   let wave = new Array(n).fill(null), wdir = wave.slice(), per = wave.slice();
-  /* Points on the shore have no sea cell: step out until one does. */
-  const offs = [[0, 0], [0, 0.1], [-0.1, 0], [0.1, 0], [0, -0.1], [0, 0.2], [-0.2, 0], [0.2, 0], [0, -0.2]];
-  for (const [dy, dx] of offs) {
+  /* Points on the shore or in a sheltered bay have no sea cell, or one that reads 0.0 m all week.
+     Step out ring by ring (each ring in parallel) until a cell has real waves. */
+  const rings = [[[0, 0]], [[0, 0.1], [-0.1, 0], [0.1, 0], [0, -0.1]], [[0, 0.2], [-0.2, 0], [0.2, 0], [0, -0.2], [-0.15, -0.15], [-0.15, 0.15]],
+    [[0, 0.35], [-0.35, 0], [0.35, 0], [0, -0.35], [-0.25, -0.25], [-0.25, 0.25], [0.25, -0.25], [0.25, 0.25]]];
+  const one = async ([dy, dx]) => {
     try {
       const m = await getJSON("https://marine-api.open-meteo.com/v1/marine?latitude=" + (loc.lat + dy).toFixed(3) + "&longitude=" + (loc.lon + dx).toFixed(3)
         + "&hourly=wave_height,wave_direction,wave_period" + q);
-      const mh = m.hourly;
-      if (mh && mh.wave_height && mh.wave_height.some(v => v != null)) {
-        const at = {}; mh.time.forEach((t, i) => { at[t] = i; });
-        h.time.forEach((t, i) => { const j = at[t]; if (j !== undefined) { wave[i] = mh.wave_height[j]; wdir[i] = mh.wave_direction[j]; per[i] = mh.wave_period[j]; } });
-        break;
-      }
-    } catch (e) { break; }
+      const mh = m.hourly, vals = mh && mh.wave_height ? mh.wave_height.filter(v => v != null) : [];
+      return vals.length && Math.max(...vals) >= 0.05 ? { mh, d: Math.hypot(dy, dx), mean: vals.reduce((a, v) => a + v, 0) / vals.length } : null;
+    } catch (e) { return null; }
+  };
+  for (const ring of rings) {
+    const got = (await Promise.all(ring.map(one))).filter(Boolean);
+    if (!got.length) continue;
+    got.sort((p1, p2) => p1.mean - p2.mean);
+    const mh = got[Math.floor((got.length - 1) / 2)].mh, at = {};
+    mh.time.forEach((t, i) => { at[t] = i; });
+    h.time.forEach((t, i) => { const j = at[t]; if (j !== undefined) { wave[i] = mh.wave_height[j]; wdir[i] = mh.wave_direction[j]; per[i] = mh.wave_period[j]; } });
+    break;
   }
   return { lat: loc.lat, lon: loc.lon, label: loc.label, t: Date.now(), time: h.time, wind: h.wind_speed_10m, dir: h.wind_direction_10m,
     gust: h.wind_gusts_10m, rain: h.precipitation_probability, wave, wdir, per };
 }
 async function seaOpen(force) {
-  $("sl-st").classList.toggle("on", seaMode !== "me"); $("sl-me").classList.toggle("on", seaMode === "me");
+  seaSeg();
   const loc = seaLoc();
+  wxMapInit(); wxPinDraw();
   $("sea-where").textContent = "พยากรณ์ 7 วันที่ " + loc.label;
   const fresh = wx && distKm(wx, loc) < 3 && Date.now() - wx.t < 3600000;
   if (wx && distKm(wx, loc) < 3) seaRender();
@@ -1948,7 +2022,7 @@ async function seaOpen(force) {
   }
   seaBusy = true; $("sea-msg").textContent = "กำลังโหลดพยากรณ์";
   try {
-    wx = await seaFetch(loc); store.set("wx", wx); seaDay = 0; seaRender();
+    wx = await seaFetch(loc); store.set("wx", wx); seaDay = 0; seaRender(); wxPinDraw();
     $("sea-msg").textContent = "อัปเดตแล้ว " + new Date(wx.t).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
   } catch (e) {
     $("sea-msg").textContent = wx ? "โหลดใหม่ไม่ได้ แสดงพยากรณ์ที่บันทึกไว้เมื่อ " + agoText(wx.t) : "โหลดพยากรณ์ไม่ได้ ตรวจการเชื่อมต่อแล้วลองใหม่";
@@ -1985,6 +2059,86 @@ function seaRender() {
   }).join("");
 }
 function seaPick(k) { seaDay = k; seaRender(); }
+
+/* ================= wind page map: pin any point, rain radar ================= */
+let wxMap = null, wxPinMk = null, wxMarks = null;
+const rad = { on: false, frames: [], layers: [], i: 0, timer: 0, host: "", t: 0 };
+function wxMapInit() {
+  if (wxMap) { setTimeout(() => wxMap.invalidateSize(), 60); return; }
+  const loc = seaLoc();
+  wxMap = L.map("wxmap", { zoomControl: false, attributionControl: false, maxZoom: 17 }).setView([loc.lat, loc.lon], 8);
+  L.control.attribution({ position: "topright", prefix: false }).addTo(wxMap);
+  wxMap.createPane("coast"); wxMap.getPane("coast").style.zIndex = 150;
+  L.polyline(coastRings(), { pane: "coast", color: "#7B6A43", weight: 1.2, interactive: false }).addTo(wxMap);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(wxMap);
+  wxMarks = L.layerGroup().addTo(wxMap);
+  wxMap.on("click", e => wxPinSet({ lat: e.latlng.lat, lon: e.latlng.lng }));
+  setTimeout(() => wxMap.invalidateSize(), 60);
+  marksLoad().then(wxMarksDraw);
+}
+function wxMarksDraw() {
+  if (!wxMarks) return;
+  wxMarks.clearLayers();
+  my.list.forEach(m => L.marker([m.lat, m.lon], { icon: dotIcon(mtype(m.type)[2], 11), title: m.name })
+    .bindTooltip(esc(m.name), { permanent: true, direction: "right", className: "mklabel", offset: [6, 0] })
+    .on("click", ev => { L.DomEvent.stopPropagation(ev.originalEvent); wxPinSet({ lat: m.lat, lon: m.lon, name: m.name }); }).addTo(wxMarks));
+}
+function wxPinSet(p) {
+  seaPin = { lat: +p.lat.toFixed(4), lon: +p.lon.toFixed(4), name: p.name || "" }; store.set("seaPin", seaPin);
+  seaMode = "pin"; store.set("seaMode", "pin");
+  seaOpen(true);
+}
+function wxPinDraw() {
+  if (!wxMap) return;
+  const loc = seaLoc();
+  let tag = "";
+  if (wx && distKm(wx, loc) < 3) {
+    const n = new Date(), i = wx.time.indexOf(isoDay(n) + "T" + String(n.getHours()).padStart(2, "0") + ":00");
+    if (i >= 0) tag = "ลม " + Math.round(wx.wind[i]) + " กม./ชม." + (wx.wave[i] != null ? " · คลื่น " + wx.wave[i].toFixed(1) + " ม." : "");
+  }
+  const html = (tag ? '<span class="tag">' + tag + "</span>" : "") + '<span class="dot"></span>';
+  if (!wxPinMk) wxPinMk = L.marker([loc.lat, loc.lon], { interactive: false, zIndexOffset: 2000, icon: L.divIcon({ className: "wxpin", html, iconSize: [0, 0] }) }).addTo(wxMap);
+  else { wxPinMk.setLatLng([loc.lat, loc.lon]); const el = wxPinMk.getElement(); if (el) el.innerHTML = html; }
+  if (!wxMap.getBounds().pad(-0.1).contains([loc.lat, loc.lon])) wxMap.panTo([loc.lat, loc.lon]);
+  $("wxhint").hidden = seaMode === "pin";
+}
+async function radarToggle() {
+  rad.on = !rad.on; $("radbtn").classList.toggle("on", rad.on); $("radctl").hidden = !rad.on;
+  if (!rad.on) { clearInterval(rad.timer); rad.timer = 0; rad.layers.forEach(l => l && l.remove()); rad.layers = []; return; }
+  if (navigator.onLine === false) { toast("เรดาร์ฝนต้องต่อเน็ต", true); radarToggle(); return; }
+  try {
+    if (!rad.frames.length || Date.now() - rad.t > 5 * 60000) {
+      const j = await getJSON("https://api.rainviewer.com/public/weather-maps.json");
+      rad.host = j.host; rad.frames = (j.radar.past || []).concat(j.radar.nowcast || []); rad.t = Date.now(); rad.now = Math.max(0, (j.radar.past || []).length - 1);
+    }
+    if (!rad.on) return;
+    if (!rad.frames.length) throw new Error("no frames");
+    rad.layers = rad.frames.map(() => null);
+    $("radpos").max = rad.frames.length - 1;
+    radarShow(rad.now || 0); if (wxMap.getZoom() > 9) wxMap.setZoom(8);
+    radarPlay(true);
+  } catch (e) { toast("โหลดเรดาร์ฝนไม่ได้ ลองใหม่อีกครั้ง", true); if (rad.on) radarToggle(); }
+}
+function radarLayer(k) {
+  if (!rad.layers[k]) rad.layers[k] = L.tileLayer(rad.host + rad.frames[k].path + "/256/{z}/{x}/{y}/2/1_1.png",
+    { opacity: 0, maxNativeZoom: 7, maxZoom: 19, zIndex: 300, attribution: "เรดาร์ RainViewer" }).addTo(wxMap);
+  return rad.layers[k];
+}
+function radarShow(k, user) {
+  if (user) radarPlay(false);
+  rad.i = k; radarLayer(k).setOpacity(0.72);
+  radarLayer((k + 1) % rad.frames.length);
+  rad.layers.forEach((l, j) => { if (l && j !== k) l.setOpacity(0); });
+  const f = rad.frames[k], d = new Date(f.time * 1000), future = f.time * 1000 > Date.now();
+  $("radtime").textContent = (future ? "คาด " : "") + d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
+  $("radpos").value = k;
+}
+function radarPlay(on) {
+  if (on === undefined) on = !rad.timer;
+  clearInterval(rad.timer); rad.timer = 0;
+  if (on) rad.timer = setInterval(() => radarShow((rad.i + 1) % rad.frames.length), 700);
+  $("radplay").textContent = on ? "❚❚" : "▶";
+}
 let overlay = "wind", windyFor = "";
 function toggleWindy() {
   const on = $("windybox").hidden;
@@ -2015,7 +2169,16 @@ function bearing(a, b) {
 const DIR16 = ["เหนือ", "เหนือค่อนตะวันออก", "ตะวันออกเฉียงเหนือ", "ตะวันออกค่อนเหนือ", "ตะวันออก", "ตะวันออกค่อนใต้", "ตะวันออกเฉียงใต้", "ใต้ค่อนตะวันออก",
   "ใต้", "ใต้ค่อนตะวันตก", "ตะวันตกเฉียงใต้", "ตะวันตกค่อนใต้", "ตะวันตก", "ตะวันตกค่อนเหนือ", "ตะวันตกเฉียงเหนือ", "เหนือค่อนตะวันตก"];
 const dir16 = b => DIR16[Math.round(b / 22.5) % 16];
-function fmtDist(m) { return m < 1000 ? Math.round(m) + " ม." : (m / 1000).toFixed(m < 10000 ? 2 : 1) + " กม."; }
+let unit = store.get("unit", "km");
+function fmtDist(m) {
+  if (unit === "nm") return m < 185.2 ? Math.round(m) + " ม." : (m / 1852).toFixed(m < 18520 ? 2 : 1) + " NM";
+  return m < 1000 ? Math.round(m) + " ม." : (m / 1000).toFixed(m < 10000 ? 2 : 1) + " กม.";
+}
+function unitToggle() {
+  unit = unit === "km" ? "nm" : "km"; store.set("unit", unit);
+  toast(unit === "nm" ? "ใช้หน่วยไมล์ทะเล (NM)" : "ใช้หน่วยกิโลเมตร");
+  if (typeof mxRefresh === "function") mxRefresh();
+}
 function ddm(v, pos, neg) {
   const hs = v < 0 ? neg : pos; v = Math.abs(v);
   let d = Math.floor(v), m = (v - d) * 60;
@@ -2106,12 +2269,14 @@ function mapInit() {
   if (map) return map;
   map = L.map("map", { zoomControl: false, worldCopyJump: false, maxZoom: 19 }).fitBounds([[5.6, 97.4], [14.2, 103.0]]);
   L.control.zoom({ position: "bottomleft" }).addTo(map);
+  map.attributionControl.setPrefix(false);
   map.createPane("coast"); map.getPane("coast").style.zIndex = 150;
   coastLayer = L.polyline(coastRings(), { pane: "coast", color: "#7B6A43", weight: 1.6, interactive: false }).addTo(map);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
   myLayer = L.layerGroup().addTo(map); spLayer = L.layerGroup();
   map.on("click", e => {
+    if (ms.on) { msAdd(e.latlng); return; }
     if (my.placing) { my.placing = false; markForm({ lat: e.latlng.lat, lon: e.latlng.lng, acc: null }); return; }
     if (mMode === "all") { if (sp.adding) spDrop(e.latlng); else spSelect(null); }
   });
@@ -2122,7 +2287,7 @@ function mapInit() {
 function meOnMap(f) {
   if (!map || !f) return;
   if (!meMk) {
-    meMk = L.marker([f.lat, f.lon], { icon: L.divIcon({ className: "", html: '<div class="me-wrap"><i class="me-hd" hidden></i><div class="me-dot"></div></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 3000 }).addTo(map);
+    meMk = L.marker([f.lat, f.lon], { icon: L.divIcon({ className: "", html: '<div class="me-wrap"><svg class="me-hd" hidden viewBox="-30 -30 60 60"><defs><radialGradient id="mecone"><stop offset="0" stop-color="#1A8CFF" stop-opacity=".55"/><stop offset="1" stop-color="#1A8CFF" stop-opacity="0"/></radialGradient></defs><path d="M0 0L-13-27A30 30 0 0 1 13-27Z" fill="url(#mecone)"/></svg><div class="me-dot"></div></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 3000 }).addTo(map);
     meCirc = L.circle([f.lat, f.lon], { radius: f.acc, color: "#1A8CFF", weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map);
   } else { meMk.setLatLng([f.lat, f.lon]); meCirc.setLatLng([f.lat, f.lon]).setRadius(f.acc); }
   const hd = meMk.getElement() && meMk.getElement().querySelector(".me-hd");
@@ -2146,7 +2311,7 @@ function mxInit() {
   map.on("move", mxCenter);
   map.on("zoomend", mxCenter);
   map.on("dragstart", () => { if (mx.follow) mapFollow(false); mxMenuClose(); });
-  map.on("contextmenu", e => { mapFollow(false); map.panTo(e.latlng, { animate: false }); mxMenu(); });
+  map.on("contextmenu", e => { if (ms.on) { msAdd(e.latlng); return; } mapFollow(false); map.panTo(e.latlng, { animate: false }); mxMenu(); });
   map.on("click", mxMenuClose);
   mxTgtDraw(); mxCenter();
 }
@@ -2154,7 +2319,8 @@ function mxCenter() {
   if (!map || !mx.info) return;
   const c = map.getCenter(), p = { lat: c.lat, lon: c.lng }, f = gps.fix;
   const t = mx.tgt, tf = t && f ? { d: dist(f, t), b: bearing(f, t) } : null;
-  mx.info.getContainer().innerHTML = '<div class="ln">' + esc(fmtDMS(p)) + '</div><div class="sc">ซูม ' + map.getZoom() + "</div>"
+  mx.info.getContainer().innerHTML = '<div class="ln">' + esc(fmtDMS(p)) + '</div><div class="sc">ซูม ' + map.getZoom()
+    + '<button class="unitbtn" onclick="unitToggle()">' + (unit === "nm" ? "NM" : "กม.") + " ⇄</button></div>"
     + (t ? '<div class="mx-tgt"><b>→ ' + (tf ? fmtDist(tf.d) + "  " + tf.b.toFixed(1) + "°" : esc(t.name)) + '</b><button onclick="mxGo()">นำทาง</button><button onclick="mxTgtClear()" aria-label="ยกเลิกเป้าหมาย">✕</button></div>' : "");
   $("mx-crossd").textContent = f ? fmtDist(dist(f, p)) : "";
 }
@@ -2173,6 +2339,7 @@ function mapFull() {
   setTimeout(() => map.invalidateSize(), 60);
 }
 function mxMenu() {
+  if (ms.on) { msAdd(map.getCenter()); return; }
   const c = map.getCenter(), p = { lat: c.lat, lon: c.lng };
   mx.menuAt = p;
   const m = $("mx-menu");
@@ -2203,7 +2370,7 @@ function mxNav(on) {
   if (on && !mx.tgt) return;
   mx.nav = on; mx.arrived = false; w.classList.toggle("navon", on);
   if (on) {
-    mxMenuClose(); closeSheet(); gpsStart(); wakeOn(); unlockAudio();
+    mxMenuClose(); closeSheet(); gpsStart(); wakeOn(); unlockAudio(); if (ms.on) msToggle(false);
     if (!w.classList.contains("full")) mapFull();
     const f = gps.fix, t = mx.tgt;
     setTimeout(() => {
@@ -2233,22 +2400,78 @@ function mxNavHud() {
     + "<div><b>" + spd + "</b><span>นอต</span></div><div><b>" + eta + "</b><span>ถึงใน</span></div></div>"
     + '<div class="hbtns"><button onclick="navOpen(mx.tgt)">เข็มทิศ</button><button onclick="mapFollow(true)">ตามเรือ</button><button class="stop" onclick="mxNav(false)">หยุดนำทาง</button></div>';
 }
+function mxRefresh() { mxCenter(); mxTgtDraw(); mxNavHud(); msDraw(); try { marksList(); } catch (e) {} }
+
+/* ================= measure: tap points, see each leg and the total, km or nautical miles ================= */
+const ms = { on: false, pts: [], layer: null, line: null, cas: null };
+function msToggle(on) {
+  if (on === undefined) on = !ms.on;
+  ms.on = on; $("mx-meas").classList.toggle("follow", on); document.querySelector(".mapwrap").classList.toggle("measuring", on);
+  mxMenuClose();
+  if (on) {
+    if (mx.nav) mxNav(false);
+    if (mx.follow) mapFollow(false);
+    if (!document.querySelector(".mapwrap").classList.contains("full")) mapFull();
+    if (!ms.layer) {
+      ms.layer = L.layerGroup().addTo(map);
+    } else ms.layer.addTo(map);
+    toast("แตะบนแผนที่ทีละจุด เพื่อวัดระยะ ลากจุดเพื่อย้ายได้");
+  } else { ms.pts = []; if (ms.layer) { ms.layer.clearLayers(); ms.layer.remove(); } }
+  msDraw();
+}
+function msAdd(ll) { ms.pts.push({ lat: ll.lat, lon: ll.lng }); msDraw(); }
+function msUndo() { ms.pts.pop(); msDraw(); }
+function msClear() { ms.pts = []; msDraw(); }
+function msDraw() {
+  const box = $("mx-measbox");
+  if (!ms.on) { box.hidden = true; return; }
+  ms.layer.clearLayers();
+  const ll = ms.pts.map(p => [p.lat, p.lon]);
+  if (ll.length > 1) {
+    L.polyline(ll, { color: "#fff", weight: 6, opacity: 0.9, interactive: false, lineCap: "round", lineJoin: "round" }).addTo(ms.layer);
+    L.polyline(ll, { color: "#0C2236", weight: 2.2, interactive: false, lineCap: "round", lineJoin: "round" }).addTo(ms.layer);
+  }
+  let tot = 0;
+  ms.pts.forEach((p, k) => {
+    if (k) {
+      const a = ms.pts[k - 1], d = dist(a, p); tot += d;
+      L.marker([(a.lat + p.lat) / 2, (a.lon + p.lon) / 2], { interactive: false, icon: L.divIcon({ className: "mslbl", html: "<span>" + fmtDist(d) + "</span>", iconSize: [0, 0] }) }).addTo(ms.layer);
+    }
+    const last = k === ms.pts.length - 1;
+    const mk = L.marker([p.lat, p.lon], { draggable: true, autoPan: true, zIndexOffset: 2600,
+      icon: L.divIcon({ className: "msdot" + (k === 0 ? " first" : "") + (last && k ? " last" : ""), html: "<i></i>" + (last && k ? "<b>" + fmtDist(tot) + "</b>" : ""), iconSize: [16, 16], iconAnchor: [8, 8] }) }).addTo(ms.layer);
+    mk.on("drag", e => { const q = e.target.getLatLng(); p.lat = q.lat; p.lon = q.lng; msBox(); });
+    mk.on("dragend", msDraw);
+  });
+  msBox();
+}
+function msBox() {
+  const box = $("mx-measbox"); box.hidden = false;
+  let tot = 0; for (let k = 1; k < ms.pts.length; k++) tot += dist(ms.pts[k - 1], ms.pts[k]);
+  const n = ms.pts.length, a = ms.pts[n - 2], b = ms.pts[n - 1];
+  box.innerHTML = '<div class="mrow"><div><span>ระยะรวม</span><b>' + (n > 1 ? fmtDist(tot) : "–") + "</b></div>"
+    + "<div><span>ช่วงล่าสุด</span><b>" + (n > 1 ? fmtDist(dist(a, b)) + " " + Math.round(bearing(a, b)) + "°" : "–") + "</b></div>"
+    + '<button class="unitbtn big" onclick="unitToggle()">' + (unit === "nm" ? "NM" : "กม.") + " ⇄</button></div>"
+    + (n < 2 ? '<p class="mhint">' + (n ? "แตะจุดต่อไป" : "แตะจุดแรกบนแผนที่ หรือกดกากบาทกลางจอ") + "</p>" : "")
+    + '<div class="hbtns"><button onclick="msUndo()"' + (n ? "" : " disabled") + '>ย้อน</button><button onclick="msClear()"' + (n ? "" : " disabled") + '>ล้าง</button><button class="stop" onclick="msToggle(false)">เสร็จ</button></div>';
+}
 function mxTgtDraw() {
   if (!map) return;
   const t = mx.tgt, f = gps.fix;
-  if (!t) { if (mx.tgtLine) { mx.tgtLine.remove(); mx.tgtDot.remove(); mx.tgtLbl.remove(); mx.tgtLine = mx.tgtDot = mx.tgtLbl = null; } return; }
+  if (!t) { if (mx.tgtLine) { mx.tgtLine.remove(); mx.tgtCase.remove(); mx.tgtDot.remove(); mx.tgtLbl.remove(); mx.tgtLine = mx.tgtCase = mx.tgtDot = mx.tgtLbl = null; } return; }
   if (!mx.tgtDot) {
-    mx.tgtDot = L.circleMarker([t.lat, t.lon], { radius: 9, color: "#fff", weight: 3, fillColor: "#C0268E", fillOpacity: 1 }).addTo(map);
-    mx.tgtLine = L.polyline([], { color: "#C0268E", weight: 4, opacity: 0.9, interactive: false }).addTo(map);
+    mx.tgtCase = L.polyline([], { color: "#fff", weight: 6, opacity: 0.85, interactive: false, lineCap: "round" }).addTo(map);
+    mx.tgtLine = L.polyline([], { color: "#C0268E", weight: 2.5, opacity: 1, interactive: false, lineCap: "round", dashArray: "1 7" }).addTo(map);
+    mx.tgtDot = L.marker([t.lat, t.lon], { interactive: false, zIndexOffset: 2400, icon: L.divIcon({ className: "tgtdot", html: "<i></i>", iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(map);
     mx.tgtLbl = L.marker([t.lat, t.lon], { interactive: false, keyboard: false, zIndexOffset: 2500,
       icon: L.divIcon({ className: "tgtlbl", html: "", iconSize: [0, 0] }) });
   }
   mx.tgtDot.setLatLng([t.lat, t.lon]);
   if (f) {
-    mx.tgtLine.setLatLngs([[f.lat, f.lon], [t.lat, t.lon]]);
+    mx.tgtLine.setLatLngs([[f.lat, f.lon], [t.lat, t.lon]]); mx.tgtCase.setLatLngs([[f.lat, f.lon], [t.lat, t.lon]]);
     mx.tgtLbl.setLatLng([f.lat, f.lon]).addTo(map);
     const el = mx.tgtLbl.getElement(); if (el) el.innerHTML = "<span>" + fmtDist(dist(f, t)) + "</span>";
-  } else { mx.tgtLine.setLatLngs([]); mx.tgtLbl.remove(); }
+  } else { mx.tgtLine.setLatLngs([]); mx.tgtCase.setLatLngs([]); mx.tgtLbl.remove(); }
 }
 function mapFitMarks() {
   const pts = (mMode === "all" ? sp.list : my.list).filter(p => typeof p.lat === "number").map(p => [p.lat, p.lon]);
@@ -2278,12 +2501,14 @@ async function marksSave() {
   await idb.set("marks", my.list); store.set("marks_bk", my.list);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 }
-function myIcon(type, big) {
-  const col = mtype(type)[2], s = big ? 1.25 : 1, w = 26 * s, h = 36 * s;
-  return L.divIcon({ className: "mypin", iconSize: [w, h], iconAnchor: [w / 2, h], tooltipAnchor: [w / 2, -h * 0.65],
-    html: '<svg width="' + w + '" height="' + h + '" viewBox="-13 -36 26 36"><path d="M0 0C-8-10-11-15-11-22a11 11 0 0 1 22 0c0 7-3 12-11 22z" fill="' + col
-      + '" stroke="#fff" stroke-width="2"/><circle cy="-22" r="4" fill="#fff"/></svg>' });
+/* Minimal map marks: a coloured dot with a white ring; the name sits beside it as haloed text. */
+function dotIcon(col, r) {
+  const s = r * 2 + 8;
+  return L.divIcon({ className: "mypin", iconSize: [s, s], iconAnchor: [s / 2, s / 2], tooltipAnchor: [s / 2 - 2, 0],
+    html: '<svg width="' + s + '" height="' + s + '" viewBox="' + (-s / 2) + " " + (-s / 2) + " " + s + " " + s + '"><circle r="' + (r + 1.5) + '" fill="rgba(12,34,54,.18)" cy="1"/>'
+      + '<circle r="' + r + '" fill="' + col + '" stroke="#fff" stroke-width="2.5"/></svg>' });
 }
+function myIcon(type, big) { return dotIcon(mtype(type)[2], big ? 10 : 7.5); }
 function marksDraw() {
   if (!myLayer) return;
   myLayer.clearLayers();
@@ -2709,7 +2934,8 @@ async function installApp() {
 function show(name) {
   if (!document.getElementById(name) || !document.querySelector("#" + name + ".page")) name = "tide";
   if (current === "marks" && name !== "marks" && !nav.on) gpsStop();
-  if (current === "marks" && name !== "marks") { my.placing = false; if (mx.nav) mxNav(false); if (document.body.classList.contains("mapfull")) mapFull(); }
+  if (current === "marks" && name !== "marks") { my.placing = false; if (ms.on) msToggle(false); if (mx.nav) mxNav(false); if (document.body.classList.contains("mapfull")) mapFull(); }
+  if (current === "sea" && name !== "sea" && rad.on) radarToggle();
   current = name;
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === name));
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.id === "b-" + name));

@@ -70,8 +70,8 @@ css_extra = """<style>
   .strow { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
   .strow > button:first-child { flex: 1; border-bottom: 0; }
   .stlist .star { flex: none; width: 44px; min-height: 44px; border: 0; background: transparent; padding: 0; justify-content: center; }
-  .mklabel { padding: 1px 6px; border: 0; border-radius: 6px; background: rgba(255,255,255,.9); box-shadow: none;
-             font: 600 12px var(--text); color: #0C2236; }
+  .mklabel { padding: 0 2px; border: 0; border-radius: 0; background: none; box-shadow: none; font: 600 12.5px var(--text); color: #0C2236;
+             text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; }
   .mklabel::before { display: none; }
   .day .v { display: inline-block; }
 </style>"""

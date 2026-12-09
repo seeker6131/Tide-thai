@@ -42,8 +42,8 @@
     <button class="switch" id="fishsw" role="switch" aria-checked="false" onclick="toggleFish()">
       <span><b>เช็คช่วงปลากิน</b><br><span class="muted small">หัวน้ำ ท้ายน้ำ และช่วงน้ำตาย</span></span><i></i></button>
     <div class="legend" id="legend" hidden>
-      <span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2l5 9H2z" fill="#0E9A57"/></svg>หัวน้ำ ปลากินดุ</span>
-      <span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2l5 9H2z" fill="#fff" stroke="#0E9A57" stroke-width="1.6"/></svg>ท้ายน้ำ ปลากินดี</span>
+      <span><svg width="22" height="16" viewBox="0 0 22 16"><path d="M5 14V5" stroke="#0E9A57" stroke-width="2.2" stroke-linecap="round"/><path d="M1.5 6.5L5 1.5l3.5 5z" fill="#0E9A57" stroke="#0E9A57" stroke-linejoin="round"/><path d="M16 2v9" stroke="#DC3F3F" stroke-width="2.2" stroke-linecap="round"/><path d="M12.5 9.5L16 14.5l3.5-5z" fill="#DC3F3F" stroke="#DC3F3F" stroke-linejoin="round"/></svg>หัวน้ำขึ้น / ลง ปลากินดุ</span>
+      <span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V2M1.5 6L5 1.5 8.5 6" stroke="#0E9A57"/><path d="M16 2v12M12.5 10l3.5 4.5 3.5-4.5" stroke="#DC3F3F"/></svg>ท้ายน้ำขึ้น / ลง ปลากินดี</span>
       <span><svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="3" width="12" height="8" rx="2" fill="rgba(220,63,63,.18)"/></svg>น้ำตาย ปลาเงียบ</span>
     </div>
     <p class="note green" id="fishnote" hidden>ช่วงปลากินที่แสดงเป็นเพียงการคาดคะเนจากจังหวะน้ำขึ้นน้ำลงเท่านั้น
@@ -85,7 +85,7 @@
   </div>
   <p class="credit"><img src="@@LOGOSRC@@" width="34" height="34" alt=""><span>สร้างโดย <b>Toey Seafishingclub</b></span></p>
   <p class="foot" id="users" hidden></p>
-  <p class="foot">เวอร์ชัน 2.1</p>
+  <p class="foot">เวอร์ชัน 2.2</p>
 </section>
 
 <!-- ===================== ทะเล ===================== -->
@@ -95,6 +95,15 @@
   <div class="seg" role="group" aria-label="เลือกตำแหน่งพยากรณ์">
     <button id="sl-st" onclick="seaUse('st')">ที่สถานีน้ำ</button>
     <button id="sl-me" onclick="seaUse('me')">ตำแหน่งของฉัน</button>
+    <button id="sl-pin" onclick="seaUse('pin')">ปักหมุดเอง</button>
+  </div>
+  <div class="wxmapwrap">
+    <div id="wxmap"></div>
+    <div class="wxhint" id="wxhint">แตะบนแผนที่ เพื่อปักหมุดเช็คลมคลื่นตรงจุดนั้น</div>
+    <div class="radbar">
+      <button class="radbtn" id="radbtn" onclick="radarToggle()"><svg class="i" viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 8.5 3.5 3.5 0 0 1 17.5 15z"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></svg>เรดาร์ฝน</button>
+      <div class="radctl" id="radctl" hidden><button onclick="radarPlay()" id="radplay" aria-label="เล่นหรือหยุด">❚❚</button><input type="range" id="radpos" min="0" max="0" value="0" oninput="radarShow(+this.value, true)" aria-label="เวลาเรดาร์"><span id="radtime">–</span></div>
+    </div>
   </div>
   <div class="card">
     <div class="days" id="days"></div>
@@ -137,9 +146,11 @@
     <div class="mx-crossd" id="mx-crossd"></div>
     <div class="mx-menu" id="mx-menu" hidden></div>
     <div class="mx-hud" id="mx-hud" hidden></div>
+    <div class="mx-hud mx-measbox" id="mx-measbox" hidden></div>
     <div class="mapbtns">
       <button class="ibtn" id="mx-full" onclick="mapFull()" aria-label="ขยายแผนที่เต็มจอ"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="ibtn" id="mx-follow" onclick="mapFollow()" aria-label="ล็อกแผนที่ตามตำแหน่งเรือ"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
+      <button class="ibtn" id="mx-meas" onclick="msToggle()" aria-label="วัดระยะ"><svg class="i" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></button>
       <button class="ibtn" onclick="mapFitMarks()" aria-label="ดูหมายทั้งหมด"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></button>
     </div>
   </div>
