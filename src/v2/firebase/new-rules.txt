@@ -1,0 +1,38 @@
+    // ---- v2.5 live community: paste these three blocks inside
+    // ---- match /databases/{database}/documents { ... } next to the existing posts/spots rules.
+    match /comments/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['post', 'uid', 'name', 'text', 'to', 't'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.post is string && request.resource.data.post.size() < 40
+        && request.resource.data.to is string && request.resource.data.to.size() < 64
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 300
+        && request.resource.data.t == request.time;
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid
+        || resource.data.to == request.auth.uid
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+    match /notes/{id} {
+      allow read, delete: if request.auth != null && resource.data.to == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['to', 'from', 'name', 'kind', 'post', 'text', 't'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to.size() < 64 && request.resource.data.to != request.auth.uid
+        && request.resource.data.kind in ['comment', 'reply']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && request.resource.data.text is string && request.resource.data.text.size() <= 120
+        && request.resource.data.t == request.time;
+    }
+    match /feed/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['post', 'uid', 'name', 'place', 't'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && request.resource.data.place is string && request.resource.data.place.size() <= 80
+        && request.resource.data.t == request.time;
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }

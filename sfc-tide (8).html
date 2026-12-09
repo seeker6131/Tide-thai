@@ -954,6 +954,30 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.night { filter: invert(1) hue-rotate(180deg) brightness(.62) sepia(1) saturate(7) hue-rotate(-48deg); background: #000; }
   html.night img, html.night .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg); }
   .nightbtn.on { background: #3A0A0A; } .nightbtn.on svg { stroke: #FF6B6B; fill: none; }
+  /* live community */
+  .phead { display: flex; align-items: center; gap: 10px; } .phead .ptitle { flex: 1; }
+  .bell { position: relative; } .bell .bn, nav.tabs .badge { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+          background: #E53935; color: #fff; font: 700 11px/18px var(--num); text-align: center; box-shadow: 0 0 0 2px #fff; }
+  nav.tabs button { position: relative; } nav.tabs .badge { top: 4px; right: calc(50% - 22px); }
+  .ltoast { position: fixed; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 2600; padding: 12px 14px; border: 0; border-radius: 14px;
+            background: #0C2236; color: #fff; font: 600 14px var(--text); text-align: left; box-shadow: 0 8px 24px rgba(0,0,0,.3); animation: ldown .25s ease-out; transition: opacity .5s, transform .5s; }
+  .ltoast.out { opacity: 0; transform: translateY(-20px); }
+  @keyframes ldown { from { transform: translateY(-30px); opacity: 0; } }
+  .post .who { display: flex; align-items: center; gap: 10px; } .post .who b { display: block; } .post .who span { font-size: 12.5px; color: var(--muted); }
+  .av { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #4FB0E6, #0F7CC4); color: #fff; font-weight: 700; }
+  .av.s { width: 30px; height: 30px; font-size: 13px; }
+  .post.flash { animation: flash 1.6s; } @keyframes flash { 0%, 60% { background: #FFF6D6; } }
+  .post .re .cbtn { min-width: 0; border: 0; background: none; white-space: nowrap; font-weight: 600; color: var(--muted); min-height: 36px; }
+  .coms { margin-top: 4px; }
+  .c1 { display: flex; gap: 8px; margin: 8px 0 0; } .c1 .cb { flex: 1; min-width: 0; }
+  .c1 .cb b { font-size: 13.5px; } .c1 .cb b em { font-style: normal; font-size: 11px; color: var(--sea); background: #E5F2FB; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+  .c1 .cb p { margin: 2px 0 0; padding: 8px 12px; border-radius: 4px 14px 14px 14px; background: #F0F4F8; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14.5px; }
+  .c1 .cb small { display: block; margin: 3px 0 0 4px; font-size: 12px; color: var(--muted); } .c1 .lnk { font-size: 12px; }
+  .lnk.more { display: block; margin: 6px 0 0; }
+  .cform { display: flex; gap: 8px; margin: 10px 0 0; } .cform .in { flex: 1; min-height: 42px; border-radius: 21px; padding: 0 14px; }
+  .cform button { flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--sea); color: #fff; font-size: 17px; }
+  .note1 { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px 6px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; border-radius: 10px; }
+  .note1.new { background: #EEF6FD; } .note1 b { display: block; font-weight: 500; font-size: 14.5px; color: var(--ink); } .note1 small { color: var(--muted); font-size: 12px; }
   /* wind page map */
   .wxmapwrap { position: relative; height: 300px; margin: 0 0 12px; border-radius: 20px; overflow: hidden; background: #CFE6F3; box-shadow: var(--shadow, 0 2px 10px rgba(12,34,54,.08)); }
   #wxmap { position: absolute; inset: 0; z-index: 0; background: #CFE6F3; }
@@ -1048,8 +1072,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* community posts */
   .post { padding: 14px 0; border-bottom: 1px solid var(--line); }
   .post:last-child { border-bottom: 0; }
-  .post .who { display: flex; justify-content: space-between; gap: 10px; }
-  .post .who span, .post .meta { color: var(--muted); font-size: 13px; }
+  .post .who { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; }
+  .post .who div span, .post .meta { color: var(--muted); font-size: 13px; }
+  .post .who .av { color: #fff; font-size: 16px; }
   .post .meta { margin: 2px 0 0; }
   .post .txt { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .post img { display: block; width: 100%; margin: 10px 0 0; border-radius: 14px; }
@@ -1228,7 +1253,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   </div>
   <p class="credit"><img src="data:image/png;base64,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" width="34" height="34" alt=""><span>สร้างโดย <b>Toey Seafishingclub</b></span></p>
   <p class="foot" id="users" hidden></p>
-  <p class="foot">เวอร์ชัน 2.4</p>
+  <p class="foot">เวอร์ชัน 2.5</p>
 </section>
 
 <!-- ===================== ทะเล ===================== -->
@@ -1379,7 +1404,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
 <!-- ===================== ชุมชน ===================== -->
 <section id="report" class="page">
-  <h1 class="ptitle">รายงานจากทะเล</h1>
+  <div class="phead"><h1 class="ptitle">รายงานจากทะเล</h1>
+    <button class="ibtn bell" onclick="bellOpen()" aria-label="การแจ้งเตือน"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bn" id="bell-n" hidden></span></button></div>
   <p class="psub">บอกเพื่อนๆ ว่าน้ำ ลม ปลา เป็นยังไง โพสต์อยู่ 7 วันแล้วหายเอง ตำแหน่งปัดหยาบราว 1 กม.</p>
   <div class="card" style="margin-top:10px">
     <label class="f"><span>ชื่อของคุณ</span><input class="in" id="rp-name" maxlength="30" autocomplete="nickname"></label>
@@ -1395,7 +1421,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <p class="msg" id="rp-msg" aria-live="polite"></p>
   <div class="card"><div id="rp-feed"></div></div>
   <div class="btns" style="margin-bottom:20px">
-    <button class="btn" onclick="rpLoad(true)">โหลดใหม่</button>
+    
     <button class="del" onclick="rpAdmin()">สำหรับแอดมิน</button>
   </div>
 </section>
@@ -3385,11 +3411,14 @@ function rpErr(e) {
 async function rpInit() {
   if (fb) return fb;
   const [a, au, fs] = await Promise.all([import(FBV + "firebase-app.js"),
-    import(FBV + "firebase-auth.js"), import(FBV + "firebase-firestore-lite.js")]);
-  const app = a.initializeApp(FB), auth = au.getAuth(app);
+    import(FBV + "firebase-auth.js"), import(FBV + "firebase-firestore.js")]);
+  const app = a.initializeApp(FB), auth = au.getAuth(app), emu = (() => { try { return localStorage.getItem("fbEmu"); } catch (e) { return null; } })();
+  if (emu) au.connectAuthEmulator(auth, "http://" + emu + ":9099", { disableWarnings: true });
   await auth.authStateReady();
   if (!auth.currentUser) await au.signInAnonymously(auth);
-  fb = { fs, db: fs.getFirestore(app) };
+  const db = fs.getFirestore(app);
+  if (emu) fs.connectFirestoreEmulator(db, emu, 8080);
+  fb = { fs: Object.assign({}, fs, { getCount: fs.getCountFromServer }), db };
   rp.uid = auth.currentUser.uid;
   const ad = await fs.getDoc(fs.doc(fb.db, "admins", rp.uid)).catch(() => null);
   rp.admin = !!(ad && ad.exists());
@@ -3489,27 +3518,13 @@ async function rpSend() {
   try {
     const { fs, db } = await rpInit(), pos = await rpWhere();
     const tl = pos ? rpTideLine(pos.lat, pos.lon) : { place: "ไม่ได้แนบตำแหน่ง", tide: "" };
-    await fs.addDoc(fs.collection(db, "posts"), { uid: rp.uid, name: rp.name, text, img: rp.img,
+    const ref = await fs.addDoc(fs.collection(db, "posts"), { uid: rp.uid, name: rp.name, text, img: rp.img,
       lat: pos ? pos.lat : null, lon: pos ? pos.lon : null, place: tl.place, tide: tl.tide,
       reacts: {}, t: fs.serverTimestamp() });
-    $("rp-text").value = ""; rpClearImg(); rpMsg("โพสต์แล้ว");
+    $("rp-text").value = ""; rpClearImg(); rpMsg("โพสต์แล้ว"); feedAdd(ref.id, tl.place);
     rp.busy = false; $("rp-send").disabled = false;
     await rpLoad(true);
   } catch (e) { rp.busy = false; $("rp-send").disabled = false; rpMsg(rpErr(e), true); }
-}
-async function rpLoad(force) {
-  if (!force && rp.posts.length) { rpRender(); return; }
-  try {
-    const { fs, db } = await rpInit(), week = fs.Timestamp.fromMillis(Date.now() - 7 * 86400000);
-    const snap = await fs.getDocs(fs.query(fs.collection(db, "posts"),
-      fs.where("t", ">", week), fs.orderBy("t", "desc"), fs.limit(30)));
-    rp.posts = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    rp.at = Date.now(); rpRender();
-    if ($("rp-msg").textContent === "กำลังโหลด") rpMsg("");
-    const old = await fs.getDocs(fs.query(fs.collection(db, "posts"),
-      fs.where("t", "<", fs.Timestamp.fromMillis(Date.now() - 8 * 86400000)), fs.limit(5)));
-    old.docs.forEach(d => fs.deleteDoc(d.ref).catch(() => {}));
-  } catch (e) { rpMsg(rpErr(e), true); }
 }
 function rpAgo(ms) {
   const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
@@ -3519,29 +3534,6 @@ function rpAgo(ms) {
   return Math.floor(m / 1440) + " วันที่แล้ว";
 }
 function rpEsc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-function rpRender() {
-  if (!rp.posts.length) {
-    $("rp-feed").innerHTML = '<p class="rp-sub" style="margin-top:18px">ยังไม่มีรายงานในช่วง 7 วันนี้ เป็นคนแรกที่รายงานได้เลย</p>';
-    return;
-  }
-  $("rp-feed").innerHTML = rp.posts.map(p => {
-    const ms = p.t && p.t.toMillis ? p.t.toMillis() : Date.now(), rs = p.reacts || {};
-    const mine = rs[rp.uid], when = new Date(ms).toLocaleString("th-TH",
-      { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    const img = typeof p.img === "string" && p.img.startsWith("data:image/") ? '<img src="' + p.img + '" alt="รูปจาก ' + rpEsc(p.name) + '" loading="lazy">' : "";
-    return '<article class="post"><div class="who"><b>' + rpEsc(p.name) + "</b><span>" + rpAgo(ms) + "</span></div>"
-      + '<p class="meta">' + when + " น." + (p.place ? " " + rpEsc(p.place) : "") + "</p>"
-      + (p.tide ? '<p class="meta">ตอนโพสต์ ' + rpEsc(p.tide) + "</p>" : "")
-      + (p.text ? '<p class="txt">' + rpEsc(p.text) + "</p>" : "") + img
-      + '<div class="re">' + REACTS.map(r => {
-          const n = Object.values(rs).filter(v => v === r[0]).length;
-          return '<button class="' + (mine === r[0] ? "on" : "") + '" aria-pressed="' + (mine === r[0])
-            + '" onclick="rpReact(\'' + p.id + "','" + r[0] + '\')">' + r[1] + (n ? " " + n : "") + "</button>";
-        }).join("")
-      + (p.uid === rp.uid || rp.admin ? '<button class="del" onclick="rpDelete(\'' + p.id + '\')">ลบโพสต์</button>' : "")
-      + "</div></article>";
-  }).join("");
-}
 async function rpReact(id, kind) {
   const p = rp.posts.find(q => q.id === id);
   if (!p) return;
@@ -3562,6 +3554,215 @@ async function rpDelete(id) {
     rp.posts = rp.posts.filter(q => q.id !== id); rpRender(); rpMsg("ลบแล้ว");
   } catch (e) { rpMsg(rpErr(e), true); }
 }
+/* ================= community, live: posts appear by themselves, comments, a notification bell =================
+   Firestore listeners (free Spark plan). New collections, so old app versions keep working:
+   - comments {post, uid, name, text, to, t}   to = uid of the post's owner
+   - notes    {to, from, name, kind, post, text, t}   one per person to notify; read only by `to`
+   - feed     {post, uid, name, place, t}   a small copy of each new post, so every open app can show a badge
+     without downloading the photos. */
+const live = { feedOff: null, notesOff: null, postsOff: null, comOff: null, notes: [], feed: [], com: {}, open: {}, started: false, firstNotes: true };
+const seenAt = k => +(store.get(k, 0) || 0);
+const tms = t => t && t.toMillis ? t.toMillis() : (t && t.seconds ? t.seconds * 1000 : Date.now());
+
+async function liveStart() {
+  if (live.started || navigator.onLine === false) return;
+  live.started = true;
+  try {
+    const { fs, db } = await rpInit();
+    const day = fs.Timestamp.fromMillis(Date.now() - 2 * 86400000);
+    live.feedOff = fs.onSnapshot(fs.query(fs.collection(db, "feed"), fs.where("t", ">", day), fs.orderBy("t", "desc"), fs.limit(30)), s => {
+      live.feed = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      s.docChanges().forEach(ch => {
+        const f = ch.doc.data();
+        if (ch.type === "added" && !s.metadata.fromCache && f.uid !== rp.uid && tms(f.t) > Date.now() - 120000 && live.feedReady)
+          liveToast("📢 " + (f.name || "น้าๆ") + " รายงานใหม่" + (f.place ? " " + f.place.replace(/^ใกล้สถานี/, "แถว").replace(/ ราว.*/, "") : ""), () => show("report"));
+      });
+      live.feedReady = true;
+      liveBadge();
+    }, () => {});
+    live.notesOff = fs.onSnapshot(fs.query(fs.collection(db, "notes"), fs.where("to", "==", rp.uid), fs.limit(60)), s => {
+      live.notes = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => tms(b.t) - tms(a.t));
+      if (!live.firstNotes) s.docChanges().forEach(ch => {
+        if (ch.type !== "added" || ch.doc.metadata.hasPendingWrites) return;
+        const n = ch.doc.data();
+        liveToast("💬 " + noteText(n), () => noteGo(ch.doc.id));
+      });
+      live.firstNotes = false;
+      liveBadge(); if ($("bell-list")) bellRender();
+      liveTidy();
+    }, () => {});
+  } catch (e) { live.started = false; }
+}
+function liveBadge() {
+  const posts = live.feed.filter(f => f.uid !== rp.uid && tms(f.t) > seenAt("seenFeed")).length;
+  const notes = live.notes.filter(n => tms(n.t) > seenAt("seenNotes")).length;
+  const tab = $("b-report"); if (!tab) return;
+  let b = tab.querySelector(".badge");
+  const n = posts + notes;
+  if (!b) { b = document.createElement("span"); b.className = "badge"; tab.appendChild(b); }
+  b.textContent = n > 9 ? "9+" : n; b.hidden = !n || (current === "report" && !notes);
+  const bell = $("bell-n"); if (bell) { bell.textContent = notes > 9 ? "9+" : notes; bell.hidden = !notes; }
+}
+function liveToast(text, go) {
+  try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  const el = document.createElement("button");
+  el.className = "ltoast"; el.textContent = text;
+  el.onclick = () => { el.remove(); go && go(); };
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add("out"), 5200); setTimeout(() => el.remove(), 5800);
+}
+function noteText(n) {
+  const who = n.name || "น้าๆ", t = n.text ? " “" + n.text.slice(0, 50) + (n.text.length > 50 ? "…" : "") + "”" : "";
+  return n.kind === "reply" ? who + " ตอบในโพสต์ที่คุณคอมเมนต์" + t : who + " คอมเมนต์โพสต์ของคุณ" + t;
+}
+/* Notes older than 7 days go, like the posts they point to. */
+async function liveTidy() {
+  if (live.tidied) return; live.tidied = true;
+  const { fs, db } = await rpInit(), old = Date.now() - 7 * 86400000;
+  live.notes.filter(n => tms(n.t) < old).slice(0, 20).forEach(n => fs.deleteDoc(fs.doc(db, "notes", n.id)).catch(() => {}));
+}
+
+/* ---------- the bell ---------- */
+function bellOpen() {
+  openSheet('<h2>การแจ้งเตือน</h2><div id="bell-list"></div><p class="muted small">แจ้งเตือนเก็บไว้ 7 วัน</p>');
+  bellRender();
+  store.set("seenNotes", Date.now()); liveBadge();
+}
+function bellRender() {
+  const seen = seenAt("seenNotesShown") || seenAt("seenNotes");
+  $("bell-list").innerHTML = live.notes.length ? live.notes.map(n => '<button class="note1' + (tms(n.t) > seen ? " new" : "") + '" onclick="noteGo(\'' + n.id + '\')"><span class="av">'
+    + esc((n.name || "?").slice(0, 1)) + "</span><span><b>" + esc(noteText(n)) + "</b><small>" + rpAgo(tms(n.t)) + "</small></span></button>").join("")
+    : '<p class="empty">ยังไม่มีการแจ้งเตือน มีคนคอมเมนต์โพสต์ของคุณ จะขึ้นที่นี่</p>';
+  store.set("seenNotesShown", Date.now());
+}
+async function noteGo(id) {
+  const n = live.notes.find(q => q.id === id); closeSheet();
+  if (current !== "report") show("report");
+  if (!n) return;
+  live.open[n.post] = true;
+  await liveWait(n.post);
+  const el = document.getElementById("post-" + n.post);
+  if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); }
+  else toast("โพสต์นี้ถูกลบหรือหมดอายุแล้ว", true);
+}
+function liveWait(id) { return new Promise(ok => { let k = 0; const t = setInterval(() => { if (document.getElementById("post-" + id) || ++k > 30) { clearInterval(t); ok(); } }, 150); }); }
+
+/* ---------- the feed itself: a live query while the community page has been opened ---------- */
+async function rpLoad(force) {
+  if (live.postsOff) { if (force) rpRender(); return; }
+  try {
+    const { fs, db } = await rpInit(), week = fs.Timestamp.fromMillis(Date.now() - 7 * 86400000);
+    let first = true;
+    live.postsOff = fs.onSnapshot(fs.query(fs.collection(db, "posts"), fs.where("t", ">", week), fs.orderBy("t", "desc"), fs.limit(30)), s => {
+      rp.posts = s.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: "estimate" })));
+      rp.at = Date.now(); rpRender(); comWatch();
+      if ($("rp-msg").textContent === "กำลังโหลด") rpMsg("");
+      if (first) {
+        first = false;
+        fs.getDocs(fs.query(fs.collection(db, "posts"), fs.where("t", "<", fs.Timestamp.fromMillis(Date.now() - 8 * 86400000)), fs.limit(5)))
+          .then(old => old.docs.forEach(d => fs.deleteDoc(d.ref).catch(() => {}))).catch(() => {});
+      }
+    }, e => { live.postsOff = null; rpMsg(rpErr(e), true); });
+  } catch (e) { rpMsg(rpErr(e), true); }
+  store.set("seenFeed", Date.now()); liveBadge();
+}
+/* One listener for the comments of every post on screen (Firestore allows 30 values in an "in" query). */
+async function comWatch() {
+  const ids = rp.posts.map(p => p.id).slice(0, 30), key = ids.join(",");
+  if (live.comKey === key) return;
+  live.comKey = key;
+  if (live.comOff) { live.comOff(); live.comOff = null; }
+  if (!ids.length) return;
+  const { fs, db } = await rpInit();
+  live.comOff = fs.onSnapshot(fs.query(fs.collection(db, "comments"), fs.where("post", "in", ids)), s => {
+    const by = {};
+    s.docs.forEach(d => { const c = Object.assign({ id: d.id }, d.data({ serverTimestamps: "estimate" })); (by[c.post] = by[c.post] || []).push(c); });
+    Object.values(by).forEach(a => a.sort((x, y) => tms(x.t) - tms(y.t)));
+    live.com = by; rpRender();
+  }, () => {});
+}
+function rpRender() {
+  const feed = $("rp-feed");
+  if (!rp.posts.length) { feed.innerHTML = '<p class="rp-sub" style="margin-top:18px">ยังไม่มีรายงานในช่วง 7 วันนี้ เป็นคนแรกที่รายงานได้เลย</p>'; return; }
+  const keep = {};
+  feed.querySelectorAll("input.cin").forEach(i => { if (i.value || document.activeElement === i) keep[i.dataset.p] = { v: i.value, f: document.activeElement === i }; });
+  feed.innerHTML = rp.posts.map(p => {
+    const ms = tms(p.t), rs = p.reacts || {}, mine = rs[rp.uid];
+    const when = new Date(ms).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const img = typeof p.img === "string" && p.img.startsWith("data:image/") ? '<img src="' + p.img + '" alt="รูปจาก ' + rpEsc(p.name) + '" loading="lazy">' : "";
+    const cs = live.com[p.id] || [], open = live.open[p.id], shown = open ? cs : cs.slice(-2);
+    return '<article class="post" id="post-' + p.id + '"><div class="who"><span class="av">' + rpEsc((p.name || "?").slice(0, 1)) + "</span><div><b>" + rpEsc(p.name) + "</b><span>" + rpAgo(ms) + " · " + when + " น.</span></div></div>"
+      + (p.place ? '<p class="meta">📍 ' + rpEsc(p.place) + "</p>" : "")
+      + (p.tide ? '<p class="meta">🌊 ตอนโพสต์ ' + rpEsc(p.tide) + "</p>" : "")
+      + (p.text ? '<p class="txt">' + rpEsc(p.text) + "</p>" : "") + img
+      + '<div class="re">' + REACTS.map(r => {
+          const n = Object.values(rs).filter(v => v === r[0]).length;
+          return '<button class="' + (mine === r[0] ? "on" : "") + '" aria-pressed="' + (mine === r[0]) + '" onclick="rpReact(\'' + p.id + "','" + r[0] + '\')">' + r[1] + (n ? " " + n : "") + "</button>";
+        }).join("")
+      + '<button class="cbtn" onclick="comToggle(\'' + p.id + '\')">💬 ' + (cs.length ? cs.length : "คอมเมนต์") + "</button>"
+      + (p.uid === rp.uid || rp.admin ? '<button class="del" onclick="rpDelete(\'' + p.id + '\')">ลบ</button>' : "") + "</div>"
+      + '<div class="coms">' + (!open && cs.length > 2 ? '<button class="lnk more" onclick="comToggle(\'' + p.id + '\')">ดูความคิดเห็นทั้งหมด ' + cs.length + " รายการ</button>" : "")
+      + shown.map(c => '<div class="c1"><span class="av s">' + rpEsc((c.name || "?").slice(0, 1)) + '</span><div class="cb"><b>' + rpEsc(c.name) + (c.uid === p.uid ? ' <em>เจ้าของโพสต์</em>' : "") + "</b><p>" + rpEsc(c.text) + "</p><small>" + rpAgo(tms(c.t))
+        + (c.uid === rp.uid || p.uid === rp.uid || rp.admin ? ' · <button class="lnk" onclick="comDel(\'' + c.id + '\')">ลบ</button>' : ' · <button class="lnk" onclick="comReport(\'' + c.id + '\')">รายงาน</button>') + "</small></div></div>").join("")
+      + (open || cs.length ? '<div class="cform"><input class="in cin" data-p="' + p.id + '" maxlength="300" placeholder="เขียนความคิดเห็น…" enterkeyhint="send" onkeydown="if(event.key===\'Enter\')comSend(\'' + p.id + '\')"><button onclick="comSend(\'' + p.id + '\')" aria-label="ส่ง">➤</button></div>' : "")
+      + "</div></article>";
+  }).join("");
+  Object.entries(keep).forEach(([id, k]) => { const i = feed.querySelector('input.cin[data-p="' + id + '"]'); if (i) { i.value = k.v; if (k.f) i.focus(); } });
+}
+function comToggle(id) {
+  live.open[id] = !live.open[id] || !(live.com[id] || []).length; rpRender();
+  const i = document.querySelector('input.cin[data-p="' + id + '"]'); if (i && live.open[id]) i.focus();
+}
+async function comSend(id) {
+  const i = document.querySelector('input.cin[data-p="' + id + '"]'), text = i ? i.value.trim() : "";
+  const p = rp.posts.find(q => q.id === id);
+  if (!text || !p) return;
+  let name = ($("rp-name").value || "").trim() || store.get("rpname", "") || "";
+  try { name = name || localStorage.getItem("rpname") || ""; } catch (e) {}
+  if (!name) { name = (prompt("ชื่อที่จะแสดงในคอมเมนต์") || "").trim().slice(0, 30); if (!name) return; }
+  try { localStorage.setItem("rpname", name); } catch (e) {}
+  $("rp-name").value = name;
+  i.value = ""; i.disabled = true;
+  try {
+    const { fs, db } = await rpInit(), b = fs.writeBatch(db);
+    b.set(fs.doc(fs.collection(db, "comments")), { post: id, uid: rp.uid, name, text, to: p.uid || "", t: fs.serverTimestamp() });
+    /* Tell the owner, and everyone else who commented on this post, once each. */
+    const who = new Set([p.uid].concat((live.com[id] || []).map(c => c.uid)));
+    who.delete(rp.uid); who.delete(undefined); who.delete("");
+    [...who].slice(0, 20).forEach(u => b.set(fs.doc(fs.collection(db, "notes")), { to: u, from: rp.uid, name, kind: u === p.uid ? "comment" : "reply", post: id, text: text.slice(0, 120), t: fs.serverTimestamp() }));
+    await b.commit();
+    pushPing("comment", id);
+  } catch (e) { i.value = text; toast(rpErr(e), true); }
+  finally { i.disabled = false; }
+}
+async function comDel(cid) {
+  if (!confirm("ลบความคิดเห็นนี้?")) return;
+  try { const { fs, db } = await rpInit(); await fs.deleteDoc(fs.doc(db, "comments", cid)); } catch (e) { toast(rpErr(e), true); }
+}
+function comReport(cid) {
+  let c = null; Object.values(live.com).forEach(a => a.forEach(x => { if (x.id === cid) c = x; }));
+  if (!c) return;
+  const t = "รายงานคอมเมนต์ไม่เหมาะสม\nโดย: " + c.name + "\nข้อความ: " + c.text + "\nรหัส: " + cid;
+  if (navigator.share) navigator.share({ text: t }).catch(() => {}); else copyText(t);
+  toast("ส่งข้อความนี้ให้แอดมินเพจ แอดมินลบได้จากในแอป");
+}
+/* Every new post also leaves a small feed entry for the badge in other people's apps. */
+async function feedAdd(post, place) {
+  try {
+    const { fs, db } = await rpInit();
+    await fs.addDoc(fs.collection(db, "feed"), { post, uid: rp.uid, name: rp.name, place: place || "", t: fs.serverTimestamp() });
+    pushPing("post", post);
+  } catch (e) {}
+}
+/* Web push (phase 2, Cloudflare Worker): set PUSH_URL to switch it on. Until then this does nothing. */
+const PUSH_URL = "";
+function pushPing(kind, post) {
+  if (!PUSH_URL) return;
+  fetch(PUSH_URL + "/ping", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, post, uid: rp.uid }) }).catch(() => {});
+}
+addEventListener("online", () => { if (!live.started) setTimeout(liveStart, 2000); });
+setTimeout(liveStart, 2500);
+
 /* ---------- fishing spots on an OpenStreetMap map ---------- */
 const TILES = { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' };

@@ -46,6 +46,20 @@ reports = rep(reports, """  const keep = sel.value;
     setStation(best.id);""")
 reports = rep(reports, "} finally { sel.value = keep; setStation(); }", "} finally { setStation(keep); }")
 reports = rep(reports, 'try { $("rp-name").value = localStorage.getItem("rpname") || ""; } catch (e) {}\n', "")
+# v2.5 live community: full Firestore SDK (live listeners), optional local emulator for tests, new rpLoad/rpRender in app5.js
+reports = rep(reports, 'import(FBV + "firebase-firestore-lite.js")', 'import(FBV + "firebase-firestore.js")')
+reports = rep(reports, """  const app = a.initializeApp(FB), auth = au.getAuth(app);
+  await auth.authStateReady();""", """  const app = a.initializeApp(FB), auth = au.getAuth(app), emu = (() => { try { return localStorage.getItem("fbEmu"); } catch (e) { return null; } })();
+  if (emu) au.connectAuthEmulator(auth, "http://" + emu + ":9099", { disableWarnings: true });
+  await auth.authStateReady();""")
+reports = rep(reports, "  fb = { fs, db: fs.getFirestore(app) };", """  const db = fs.getFirestore(app);
+  if (emu) fs.connectFirestoreEmulator(db, emu, 8080);
+  fb = { fs: Object.assign({}, fs, { getCount: fs.getCountFromServer }), db };""")
+reports = re.sub(r'async function rpLoad\(force\) \{.*?\n\}\n', '', reports, flags=re.S)
+reports = re.sub(r'function rpRender\(\) \{.*?\n\}\n', '', reports, flags=re.S)
+assert "function rpLoad" not in reports and "function rpRender" not in reports
+reports = rep(reports, "    await fs.addDoc(fs.collection(db, \"posts\"), {", "    const ref = await fs.addDoc(fs.collection(db, \"posts\"), {")
+reports = rep(reports, '$("rp-text").value = ""; rpClearImg(); rpMsg("โพสต์แล้ว");', '$("rp-text").value = ""; rpClearImg(); rpMsg("โพสต์แล้ว"); feedAdd(ref.id, tl.place);')
 
 # spots: Leaflet is bundled, the map is shared with "my marks", pins live in their own layer
 spots = re.sub(r'const LEAF = .*?\n', '', spots)
@@ -100,7 +114,7 @@ js = "\n".join([
     harmf, maths, fishv, fishf, sunm,
     open(os.path.join(D, "app2.js"), encoding="utf8").read(),
     open(os.path.join(D, "app4.js"), encoding="utf8").read(),
-    reports, spots, users,
+    reports, open(os.path.join(D, "app5.js"), encoding="utf8").read(), spots, users,
     open(os.path.join(D, "app3.js"), encoding="utf8").read(),
 ])
 html = (head + body

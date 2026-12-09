@@ -293,6 +293,30 @@
   html.night { filter: invert(1) hue-rotate(180deg) brightness(.62) sepia(1) saturate(7) hue-rotate(-48deg); background: #000; }
   html.night img, html.night .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg); }
   .nightbtn.on { background: #3A0A0A; } .nightbtn.on svg { stroke: #FF6B6B; fill: none; }
+  /* live community */
+  .phead { display: flex; align-items: center; gap: 10px; } .phead .ptitle { flex: 1; }
+  .bell { position: relative; } .bell .bn, nav.tabs .badge { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+          background: #E53935; color: #fff; font: 700 11px/18px var(--num); text-align: center; box-shadow: 0 0 0 2px #fff; }
+  nav.tabs button { position: relative; } nav.tabs .badge { top: 4px; right: calc(50% - 22px); }
+  .ltoast { position: fixed; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 2600; padding: 12px 14px; border: 0; border-radius: 14px;
+            background: #0C2236; color: #fff; font: 600 14px var(--text); text-align: left; box-shadow: 0 8px 24px rgba(0,0,0,.3); animation: ldown .25s ease-out; transition: opacity .5s, transform .5s; }
+  .ltoast.out { opacity: 0; transform: translateY(-20px); }
+  @keyframes ldown { from { transform: translateY(-30px); opacity: 0; } }
+  .post .who { display: flex; align-items: center; gap: 10px; } .post .who b { display: block; } .post .who span { font-size: 12.5px; color: var(--muted); }
+  .av { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #4FB0E6, #0F7CC4); color: #fff; font-weight: 700; }
+  .av.s { width: 30px; height: 30px; font-size: 13px; }
+  .post.flash { animation: flash 1.6s; } @keyframes flash { 0%, 60% { background: #FFF6D6; } }
+  .post .re .cbtn { min-width: 0; border: 0; background: none; white-space: nowrap; font-weight: 600; color: var(--muted); min-height: 36px; }
+  .coms { margin-top: 4px; }
+  .c1 { display: flex; gap: 8px; margin: 8px 0 0; } .c1 .cb { flex: 1; min-width: 0; }
+  .c1 .cb b { font-size: 13.5px; } .c1 .cb b em { font-style: normal; font-size: 11px; color: var(--sea); background: #E5F2FB; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+  .c1 .cb p { margin: 2px 0 0; padding: 8px 12px; border-radius: 4px 14px 14px 14px; background: #F0F4F8; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14.5px; }
+  .c1 .cb small { display: block; margin: 3px 0 0 4px; font-size: 12px; color: var(--muted); } .c1 .lnk { font-size: 12px; }
+  .lnk.more { display: block; margin: 6px 0 0; }
+  .cform { display: flex; gap: 8px; margin: 10px 0 0; } .cform .in { flex: 1; min-height: 42px; border-radius: 21px; padding: 0 14px; }
+  .cform button { flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--sea); color: #fff; font-size: 17px; }
+  .note1 { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px 6px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; border-radius: 10px; }
+  .note1.new { background: #EEF6FD; } .note1 b { display: block; font-weight: 500; font-size: 14.5px; color: var(--ink); } .note1 small { color: var(--muted); font-size: 12px; }
   /* wind page map */
   .wxmapwrap { position: relative; height: 300px; margin: 0 0 12px; border-radius: 20px; overflow: hidden; background: #CFE6F3; box-shadow: var(--shadow, 0 2px 10px rgba(12,34,54,.08)); }
   #wxmap { position: absolute; inset: 0; z-index: 0; background: #CFE6F3; }
@@ -387,8 +411,9 @@
   /* community posts */
   .post { padding: 14px 0; border-bottom: 1px solid var(--line); }
   .post:last-child { border-bottom: 0; }
-  .post .who { display: flex; justify-content: space-between; gap: 10px; }
-  .post .who span, .post .meta { color: var(--muted); font-size: 13px; }
+  .post .who { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; }
+  .post .who div span, .post .meta { color: var(--muted); font-size: 13px; }
+  .post .who .av { color: #fff; font-size: 16px; }
   .post .meta { margin: 2px 0 0; }
   .post .txt { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .post img { display: block; width: 100%; margin: 10px 0 0; border-radius: 14px; }

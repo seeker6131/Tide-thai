@@ -87,7 +87,7 @@
   </div>
   <p class="credit"><img src="@@LOGOSRC@@" width="34" height="34" alt=""><span>สร้างโดย <b>Toey Seafishingclub</b></span></p>
   <p class="foot" id="users" hidden></p>
-  <p class="foot">เวอร์ชัน 2.4</p>
+  <p class="foot">เวอร์ชัน 2.5</p>
 </section>
 
 <!-- ===================== ทะเล ===================== -->
@@ -237,7 +237,8 @@
 
 <!-- ===================== ชุมชน ===================== -->
 <section id="report" class="page">
-  <h1 class="ptitle">รายงานจากทะเล</h1>
+  <div class="phead"><h1 class="ptitle">รายงานจากทะเล</h1>
+    <button class="ibtn bell" onclick="bellOpen()" aria-label="การแจ้งเตือน"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bn" id="bell-n" hidden></span></button></div>
   <p class="psub">บอกเพื่อนๆ ว่าน้ำ ลม ปลา เป็นยังไง โพสต์อยู่ 7 วันแล้วหายเอง ตำแหน่งปัดหยาบราว 1 กม.</p>
   <div class="card" style="margin-top:10px">
     <label class="f"><span>ชื่อของคุณ</span><input class="in" id="rp-name" maxlength="30" autocomplete="nickname"></label>
@@ -253,7 +254,7 @@
   <p class="msg" id="rp-msg" aria-live="polite"></p>
   <div class="card"><div id="rp-feed"></div></div>
   <div class="btns" style="margin-bottom:20px">
-    <button class="btn" onclick="rpLoad(true)">โหลดใหม่</button>
+    
     <button class="del" onclick="rpAdmin()">สำหรับแอดมิน</button>
   </div>
 </section>
