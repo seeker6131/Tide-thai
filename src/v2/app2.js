@@ -1,9 +1,11 @@
 /* ================= wind, waves, rain (Open-Meteo) ================= */
 const VTEXT = { good: "เหมาะออกเรือ", warn: "ระวัง", bad: "ไม่ควรออก" };
 let wx = store.get("wx", null), seaMode = store.get("seaMode", "st"), seaDay = 0, seaBusy = false;
-if (wx && wx.wave && !wx.wave.some(v => v >= 0.05)) wx.t = 0; /* old cache read 0.0 m waves from a sheltered cell: fetch again */
-function verdict(w, g, wave) {
+if (wx && !wx.mm) wx.t = 0; /* cache from before rain amounts and ECMWF: fetch again */
+function verdict(w, g, wave, mm, code) {
   if (w == null) return null;
+  if (code != null && code >= 95) return w > 30 || (g != null && g > 45) ? "bad" : "warn";
+  if (mm != null && mm > 35) return "warn";
   if (w > 30 || (g != null && g > 45) || (wave != null && wave > 1.5)) return "bad";
   if (w > 20 || (g != null && g > 35) || (wave != null && wave > 1.0)) return "warn";
   return "good";
@@ -15,15 +17,18 @@ function wxDays(d) {
   d.time.forEach((t, i) => {
     const day = t.slice(0, 10), h = +t.slice(11, 13);
     let o = out[out.length - 1];
-    if (!o || o.day !== day) out.push(o = { day, idx: [], w: 0, g: 0, wave: null, rain: 0 });
+    if (!o || o.day !== day) out.push(o = { day, idx: [], w: 0, g: 0, wave: null, rain: 0, mm: 0, code: 0, lo: null, hi: null });
     o.idx.push(i);
     if (h >= 4 && h <= 18) {
       o.w = Math.max(o.w, d.wind[i] || 0); o.g = Math.max(o.g, d.gust[i] || 0);
       if (d.wave[i] != null) o.wave = Math.max(o.wave || 0, d.wave[i]);
       o.rain = Math.max(o.rain, d.rain[i] || 0);
+      if (d.mm) o.mm += d.mm[i] || 0;
+      if (d.code) o.code = Math.max(o.code, d.code[i] || 0);
+      if (d.wlo && d.wlo[i] != null) { o.lo = Math.max(o.lo == null ? 0 : o.lo, d.wlo[i]); o.hi = Math.max(o.hi == null ? 0 : o.hi, d.whi[i]); }
     }
   });
-  out.forEach(o => { o.v = verdict(o.w, o.g, o.wave); });
+  out.forEach(o => { o.v = verdict(o.w, o.g, o.wave, o.mm, o.code); });
   return out;
 }
 function wxDayVerdict(day) {
@@ -36,9 +41,9 @@ function heroWx() {
   if (!wx || Date.now() - wx.t > 12 * 3600000 || distKm(wx, station) > 60 || dayOffset !== 0) { el.innerHTML = ""; return; }
   const n = new Date(), key = isoDay(n) + "T" + String(n.getHours()).padStart(2, "0") + ":00", i = wx.time.indexOf(key);
   if (i < 0) { el.innerHTML = ""; return; }
-  const v = verdict(wx.wind[i], wx.gust[i], wx.wave[i]);
+  const v = verdict(wx.wind[i], wx.gust[i], wx.wave[i], null, wx.code ? wx.code[i] : null);
   el.innerHTML = "<span>ลม " + Math.round(wx.wind[i]) + " กม./ชม. จาก" + dirName(wx.dir[i]) + "</span>"
-    + (wx.wave[i] != null ? "<span>คลื่น " + wx.wave[i].toFixed(1) + " ม.</span>" : "")
+    + (wx.wave[i] != null ? "<span>คลื่น " + waveTxt(wx.wave[i]) + " ม.</span>" : "")
     + (v ? '<span class="v ' + v + '">' + VTEXT[v] + "</span>" : "");
 }
 let seaPin = store.get("seaPin", null);
@@ -70,9 +75,17 @@ async function getJSON(url) {
 }
 async function seaFetch(loc) {
   const q = "&timezone=Asia%2FBangkok&forecast_days=7";
+  /* Wind and rain from ECMWF IFS (the model Windy shows by default); GFS and ICON give the spread between models. */
+  const MODELS = ["ecmwf_ifs025", "gfs_seamless", "icon_seamless"];
   const f = await getJSON("https://api.open-meteo.com/v1/forecast?latitude=" + loc.lat.toFixed(3) + "&longitude=" + loc.lon.toFixed(3)
-    + "&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability&wind_speed_unit=kmh" + q);
+    + "&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,precipitation_probability,weather_code&models=" + MODELS.join(",") + "&wind_speed_unit=kmh" + q);
   const h = f.hourly, n = h.time.length;
+  const pick = k => h.time.map((_, i) => { for (const m of MODELS) { const a = h[k + "_" + m]; if (a && a[i] != null) return a[i]; } return null; });
+  const wlo = [], whi = [];
+  h.time.forEach((_, i) => {
+    const v = MODELS.map(m => (h["wind_speed_10m_" + m] || [])[i]).filter(x => x != null);
+    wlo.push(v.length > 1 ? Math.min(...v) : null); whi.push(v.length > 1 ? Math.max(...v) : null);
+  });
   let wave = new Array(n).fill(null), wdir = wave.slice(), per = wave.slice();
   /* Points on the shore or in a sheltered bay have no sea cell, or one that reads 0.0 m all week.
      Step out ring by ring (each ring in parallel) until a cell has real waves. */
@@ -95,8 +108,8 @@ async function seaFetch(loc) {
     h.time.forEach((t, i) => { const j = at[t]; if (j !== undefined) { wave[i] = mh.wave_height[j]; wdir[i] = mh.wave_direction[j]; per[i] = mh.wave_period[j]; } });
     break;
   }
-  return { lat: loc.lat, lon: loc.lon, label: loc.label, t: Date.now(), time: h.time, wind: h.wind_speed_10m, dir: h.wind_direction_10m,
-    gust: h.wind_gusts_10m, rain: h.precipitation_probability, wave, wdir, per };
+  return { lat: loc.lat, lon: loc.lon, label: loc.label, t: Date.now(), time: h.time, wind: pick("wind_speed_10m"), dir: pick("wind_direction_10m"),
+    gust: pick("wind_gusts_10m"), rain: pick("precipitation_probability"), mm: pick("precipitation"), code: pick("weather_code"), wlo, whi, wave, wdir, per };
 }
 async function seaOpen(force) {
   seaSeg();
@@ -134,20 +147,31 @@ function seaRender() {
       + (o.day === today ? "วันนี้" : k === 1 && list[0].day === today ? "พรุ่งนี้" : d.toLocaleDateString("th-TH", { weekday: "short", day: "numeric" }))
       + "</b>" + (o.v ? '<span class="v ' + o.v + '">' + VTEXT[o.v] + "</span>" : "")
       + "<span>ลม <em>" + Math.round(o.w) + "</em> กม./ชม.</span>"
-      + (o.wave != null ? "<span>คลื่น <em>" + o.wave.toFixed(1) + "</em> ม.</span>" : "")
-      + "<span>ฝน <em>" + Math.round(o.rain) + "</em>%</span></button>";
+      + (o.lo != null && Math.round(o.hi) - Math.round(o.lo) >= 3 ? '<span class="rng">สำนักอื่น ' + Math.round(o.lo) + "–" + Math.round(o.hi) + "</span>" : "")
+      + (o.wave != null ? "<span>คลื่น <em>" + waveTxt(o.wave) + "</em> ม.</span>" : "")
+      + "<span>" + rainTxt(o) + "</span></button>";
   }).join("");
   const o = list[seaDay], nowKey = today + "T" + String(new Date().getHours()).padStart(2, "0") + ":00";
   $("hours-title").textContent = "รายชั่วโมง " + (o.day === today ? "วันนี้" : new Date(o.day + "T12:00:00").toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "short" }));
   $("hours").innerHTML = o.idx.filter(i => o.day !== today || wx.time[i] >= nowKey.slice(0, 13)).map(i => {
-    const w = wx.wind[i], gg = wx.gust[i], d = wx.dir[i], v = verdict(w, gg, wx.wave[i]);
+    const w = wx.wind[i], gg = wx.gust[i], d = wx.dir[i], v = verdict(w, gg, wx.wave[i], wx.mm ? wx.mm[i] * 10 : null, wx.code ? wx.code[i] : null);
     const col = v === "bad" ? "#DC3F3F" : v === "warn" ? "#D98B06" : "#0E9A57";
     return '<div class="hr' + (wx.time[i] === nowKey ? " now" : "") + '"><div class="t">' + wx.time[i].slice(11, 16) + "</div>"
       + '<svg viewBox="-12 -12 24 24" aria-label="ลมจาก' + dirName(d) + '"><g transform="rotate(' + Math.round(d + 180) + ')"><path d="M0 -10 L6 6 L0 2 L-6 6Z" fill="' + col + '"/></g></svg>'
       + "<b>" + Math.round(w) + "</b><span>กระโชก " + Math.round(gg) + "</span>"
-      + (wx.wave[i] != null ? '<span class="w">' + wx.wave[i].toFixed(1) + " ม.</span>" : "")
-      + '<span class="rn">ฝน ' + Math.round(wx.rain[i] || 0) + "%</span></div>";
+      + (wx.wave[i] != null ? '<span class="w">' + waveTxt(wx.wave[i]) + " ม.</span>" : "")
+      + (wx.mm ? '<span class="rn">' + (wx.code && wx.code[i] >= 95 ? "⚡ " : "") + (wx.mm[i] >= 0.1 ? wx.mm[i].toFixed(1) + " มม." : "ไม่มีฝน") + "</span>"
+        + '<span class="rp">โอกาส ' + Math.round(wx.rain[i] || 0) + "%</span>" : '<span class="rn">ฝน ' + Math.round(wx.rain[i] || 0) + "%</span>") + "</div>";
   }).join("");
+}
+const waveTxt = v => v < 0.1 ? "<0.1" : v.toFixed(1);
+/* Rain by amount in daylight hours (04-18), not by the hourly chance: 100% chance of 1 mm is only a drizzle. */
+function rainTxt(o) {
+  if (!wx.mm) return "ฝน <em>" + Math.round(o.rain) + "</em>%";
+  /* Thai Meteorological Department scale for a day's rain: light to 10 mm, moderate to 35, heavy to 90, very heavy above. */
+  const t = o.code >= 95 ? "⚡ ฟ้าคะนอง" : o.mm < 0.3 ? "ไม่มีฝน" : o.mm <= 10 ? "ฝนเล็กน้อย" : o.mm <= 35 ? "ฝนปานกลาง" : o.mm <= 90 ? "ฝนหนัก" : "ฝนหนักมาก";
+  if (o.mm < 0.3) return t;
+  return "ฝน <em>" + o.mm.toFixed(o.mm < 10 ? 1 : 0) + '</em> มม.</span><span class="rng">' + t.replace("ฝน", "");
 }
 function seaPick(k) { seaDay = k; seaRender(); }
 
@@ -185,7 +209,7 @@ function wxPinDraw() {
   let tag = "";
   if (wx && distKm(wx, loc) < 3) {
     const n = new Date(), i = wx.time.indexOf(isoDay(n) + "T" + String(n.getHours()).padStart(2, "0") + ":00");
-    if (i >= 0) tag = "ลม " + Math.round(wx.wind[i]) + " กม./ชม." + (wx.wave[i] != null ? " · คลื่น " + wx.wave[i].toFixed(1) + " ม." : "");
+    if (i >= 0) tag = "ลม " + Math.round(wx.wind[i]) + " กม./ชม." + (wx.wave[i] != null ? " · คลื่น " + waveTxt(wx.wave[i]) + " ม." : "");
   }
   const html = (tag ? '<span class="tag">' + tag + "</span>" : "") + '<span class="dot"></span>';
   if (!wxPinMk) wxPinMk = L.marker([loc.lat, loc.lon], { interactive: false, zIndexOffset: 2000, icon: L.divIcon({ className: "wxpin", html, iconSize: [0, 0] }) }).addTo(wxMap);
