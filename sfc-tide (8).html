@@ -976,6 +976,23 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .lnk.more { display: block; margin: 6px 0 0; }
   .cform { display: flex; gap: 8px; margin: 10px 0 0; } .cform .in { flex: 1; min-height: 42px; border-radius: 21px; padding: 0 14px; }
   .cform button { flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--sea); color: #fff; font-size: 17px; }
+  .ustats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 4px; }
+  .ustats div { padding: 9px 4px 8px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(12,34,54,.08); text-align: center; }
+  .ustats b { display: block; font: 700 18px var(--num); color: var(--ink); line-height: 1.15; }
+  .ustats small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); line-height: 1.25; }
+  .ustats .on b { color: #0E9A57; }
+  .ustats .on b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 5px 2px 0; border-radius: 50%; background: #18B866; box-shadow: 0 0 0 3px rgba(24,184,102,.18); animation: blink 2s infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  #ustats2 { margin: 14px 0 6px; }
+  .wnew .wtag { display: inline-block; margin-bottom: 6px; padding: 3px 10px; border-radius: 99px; background: #E3F1FC; color: #1565A8; font-size: 12.5px; font-weight: 600; }
+  .wnew h2 { margin-bottom: 10px; }
+  .wrow { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .wrow:last-of-type { border-bottom: 0; }
+  .wrow .wi { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #F1F6FA; display: grid; place-items: center; font-size: 20px; }
+  .wrow b { display: block; font-size: 15px; }
+  .wrow small { display: block; margin-top: 1px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .wtip { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #FFF7E6; font-size: 13px; line-height: 1.5; }
+  .wgo { width: 100%; margin-top: 14px; }
   .pushbox { display: grid; gap: 6px; margin: 4px 0 12px; padding: 12px 14px; border-radius: 14px; background: #EEF6FD; }
   .pushbox.on { background: #EAF7EF; }
   .pushbox small { color: var(--muted); line-height: 1.45; }
@@ -1257,7 +1274,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <a href="https://youtube.com/@sfc-th" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#FF0033"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>YouTube</a>
   </div>
   <p class="credit"><img src="data:image/png;base64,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" width="34" height="34" alt=""><span>สร้างโดย <b>Toey Seafishingclub</b></span></p>
-  <p class="foot" id="users" hidden></p>
+  <div class="ustats" id="ustats2" hidden></div>
   <p class="foot">เวอร์ชัน 2.6</p>
 </section>
 
@@ -1412,6 +1429,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div class="phead"><h1 class="ptitle">รายงานจากทะเล</h1>
     <button class="ibtn bell" onclick="bellOpen()" aria-label="การแจ้งเตือน"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bn" id="bell-n" hidden></span></button></div>
   <p class="psub">บอกเพื่อนๆ ว่าน้ำ ลม ปลา เป็นยังไง โพสต์อยู่ 7 วันแล้วหายเอง ตำแหน่งปัดหยาบราว 1 กม.</p>
+  <div class="ustats" id="ustats" hidden></div>
   <div class="card" style="margin-top:10px">
     <label class="f"><span>ชื่อของคุณ</span><input class="in" id="rp-name" maxlength="30" autocomplete="nickname"></label>
     <label class="f"><span>ข้อความ</span><textarea class="in" id="rp-text" maxlength="300" placeholder="น้ำเป็นยังไง ลมแรงไหม ปลากินหรือเปล่า"></textarea></label>
@@ -3763,7 +3781,7 @@ setTimeout(liveStart, 2500);
    The app's community code still makes Firestore-style calls (collection, query, onSnapshot...).
    cfFs answers them with requests to our own Worker. Live updates come over one WebSocket:
    when something changes the server says which collection, and each open listener reloads. */
-const CF_API = (() => { try { return localStorage.getItem("cfApi"); } catch (e) { return null; } })() || "https://sfc-app-test.egowenit.workers.dev";
+const CF_API = (() => { try { return localStorage.getItem("cfApi"); } catch (e) { return null; } })() || "https://sfc-app.egowenit.workers.dev";
 let cfMe = null;
 const cfDb = { api: CF_API };
 class CfTs {
@@ -3959,6 +3977,59 @@ function pushOpenFromHash() {
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", ev => { if (ev.data && ev.data.post) postGo(ev.data.post).catch(() => {}); });
 setTimeout(pushOpenFromHash, 1200);
 
+/* ---------- real numbers: devices that use the app, installed on the home screen, used today, online now ---------- */
+function statsShow(s) {
+  if (!s || !(s.total > 0)) return;
+  const f = n => Number(n || 0).toLocaleString("th-TH");
+  const h = '<div><b>' + f(s.total) + '</b><small>ผู้ใช้ทั้งหมด<br>(เครื่อง)</small></div>'
+    + '<div><b>' + f(s.app) + '</b><small>ติดตั้งแอป<br>ในเครื่อง</small></div>'
+    + '<div><b>' + f(s.today) + '</b><small>ใช้งาน<br>วันนี้</small></div>'
+    + '<div class="on"><b>' + f(s.online) + '</b><small>ออนไลน์<br>ตอนนี้</small></div>';
+  ["ustats", "ustats2"].forEach(id => { const el = $(id); if (el) { el.innerHTML = h; el.hidden = false; } });
+}
+async function usersCount() {
+  try { statsShow(JSON.parse(localStorage.getItem("ustats"))); } catch (e) {}
+  if (navigator.onLine === false || document.hidden) return;
+  try {
+    await cfDev();
+    let s, last = 0;
+    try { last = +localStorage.getItem("helloAt") || 0; } catch (e) {}
+    if (Date.now() - last > 30 * 60000) {
+      const os = /Android/.test(navigator.userAgent) ? "android" : /iPhone|iPad|iPod/.test(navigator.userAgent) ? "ios" : "other";
+      s = await cfCall("/hello", { app: pushStandalone() || !!window.Capacitor, os });
+      try { localStorage.setItem("helloAt", Date.now()); } catch (e) {}
+    } else s = await (await fetch(CF_API + "/stats")).json();
+    statsShow(s);
+    try { localStorage.setItem("ustats", JSON.stringify(s)); } catch (e) {}
+  } catch (e) {}
+}
+setInterval(() => { if (!document.hidden) usersCount(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(usersCount, 1500); });
+
+/* ---------- what's new: shown once after an update ---------- */
+const NEW_VER = "2.6";
+const NEW_LIST = [
+  ["🎨", "โฉมใหม่ทั้งแอป", "สว่าง อ่านง่าย กราฟน้ำพร้อมลูกศรหัวน้ำ ท้ายน้ำ เขียวขึ้น แดงลง"],
+  ["📍", "ปักหมายแม่นยำ ใช้ได้แม้ไม่มีเน็ต", "นำทางบนแผนที่จริง เข็มทิศชี้ทาง วัดระยะ กม./ไมล์ทะเล"],
+  ["🌬️", "ลม ฝน คลื่น จากแบบจำลองจริง", "ปักหมุดเช็คลมตรงจุด เรดาร์ฝนสด ฝนเป็นมิลลิเมตรตามเกณฑ์กรมอุตุฯ"],
+  ["🎣", "เครื่องมือนักตกปลา", "วัดเรือลอย บันทึกเส้นทางและย้อนกลับ ปุ่มฉุกเฉิน SOS โหมดกลางคืน ปฏิทินน้ำทั้งเดือน การ์ดรูปปลา"],
+  ["💬", "ชุมชนสด เหมือนเฟซ", "โพสต์ขึ้นทันที คอมเมนต์ ตอบกลับ กระดิ่งแจ้งเตือน"],
+  ["🔔", "แจ้งเตือนเข้ามือถือ", "เปิดได้ที่กระดิ่ง หน้าชุมชน รู้ทันทีเมื่อมีคนคอมเมนต์หรือมีรายงานใหม่"],
+  ["🟢", "ดูจำนวนน้าๆ ที่ใช้แอป", "ผู้ใช้ทั้งหมด ติดตั้งแอป ใช้วันนี้ และออนไลน์ตอนนี้"],
+];
+function whatsNew(force) {
+  let seen = "";
+  try { seen = localStorage.getItem("whatsNew") || ""; } catch (e) {}
+  if (!force && seen === NEW_VER) return;
+  if (!force && !$("sheet").hidden) { setTimeout(whatsNew, 4000); return; }
+  openSheet('<div class="wnew"><span class="wtag">อัปเดตเวอร์ชัน ' + NEW_VER + '</span><h2>มีอะไรใหม่ในแอป</h2>'
+    + NEW_LIST.map(r => '<div class="wrow"><span class="wi">' + r[0] + '</span><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span></div>').join("")
+    + (pushStandalone() || window.Capacitor ? "" : '<p class="wtip">💡 กด “ติดตั้ง” หรือ “เพิ่มไปยังหน้าจอโฮม” จะได้เปิดเร็วเหมือนแอป และรับแจ้งเตือนได้</p>')
+    + '<button class="btn main wgo" onclick="closeSheet()">เริ่มใช้งาน</button></div>');
+  try { localStorage.setItem("whatsNew", NEW_VER); } catch (e) {}
+}
+setTimeout(whatsNew, 1800);
+
 /* ---------- fishing spots on an OpenStreetMap map ---------- */
 const TILES = { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' };
@@ -4153,24 +4224,6 @@ function usersShow(n) {
   if (!(n > 0)) return;
   $("users").innerHTML = "มีน้าๆ เปิดใช้แอปนี้แล้ว <b>" + Number(n).toLocaleString("th-TH") + "</b> เครื่อง";
   $("users").hidden = false;
-}
-async function usersCount() {
-  let cache = null;
-  try { cache = JSON.parse(localStorage.getItem("users")); } catch (e) {}
-  if (cache) usersShow(cache.n);
-  if (cache && Date.now() - cache.t < 3600000) return;
-  try {
-    const { fs, db } = await rpInit();
-    let seen = "";
-    try { seen = localStorage.getItem("seen") || ""; } catch (e) {}
-    if (seen !== rp.uid) {
-      await fs.setDoc(fs.doc(db, "visitors", rp.uid), { t: fs.serverTimestamp() }).catch(() => {});
-      try { localStorage.setItem("seen", rp.uid); } catch (e) {}
-    }
-    const n = (await fs.getCount(fs.collection(db, "visitors"))).data().count;
-    usersShow(n);
-    try { localStorage.setItem("users", JSON.stringify({ n, t: Date.now() })); } catch (e) {}
-  } catch (e) {}
 }
 
 /* ================= start ================= */

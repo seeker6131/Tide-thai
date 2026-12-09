@@ -276,6 +276,11 @@ export class Hub {
       this.state.acceptWebSocket(pair[1], uid ? ["u:" + uid] : []);
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
+    if (u.pathname === "/online") {
+      const who = new Set();
+      for (const ws of this.state.getWebSockets()) { const t = this.state.getTags(ws)[0]; if (t) who.add(t); }
+      return new Response(String(who.size));
+    }
     if (u.pathname === "/notify") {
       const b = await req.json();
       const msg = JSON.stringify({ cols: b.changed.filter(c => c !== "notes") });
@@ -374,6 +379,17 @@ async function clean(env) {
   ]);
 }
 
+/* real numbers for the app: devices ever, installed on the home screen, used today, online now */
+async function stats(env) {
+  const now = Date.now();
+  const [r, base, online] = await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN json_extract(data, '$.app') = 1 THEN 1 ELSE 0 END) AS app, SUM(CASE WHEN t > ? THEN 1 ELSE 0 END) AS today FROM docs WHERE col = 'visitors'").bind(now - DAY).first(),
+    env.DB.prepare("SELECT v FROM meta WHERE k = 'visitorsBase'").first(),
+    hub(env).fetch("https://hub/online").then(x => x.text()).catch(() => "0"),
+  ]);
+  return { total: (r.total || 0) + (base ? +base.v : 0), app: r.app || 0, today: r.today || 0, online: Math.max(1, +online || 0) };
+}
+
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url), p = u.pathname;
@@ -389,6 +405,7 @@ export default {
         if (req.headers.get("upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
         return hub(env).fetch(new Request("https://hub/ws?uid=" + encodeURIComponent(u.searchParams.get("uid") || ""), req));
       }
+      if (p === "/stats") return new Response(JSON.stringify(await stats(env)), { headers: cors({ "content-type": "application/json", "cache-control": "no-store" }) });
       if (p === "/vapid") return json({ key: env.VAPID_JWK ? vapidPublic(env) : "" });
       if (req.method !== "POST") return json({ error: "method" }, 405);
       const b = await req.json().catch(() => ({}));
@@ -412,6 +429,11 @@ export default {
         const r = await write(env, me, b.ops, origin);
         ctx.waitUntil(hub(env).fetch("https://hub/notify", { method: "POST", body: JSON.stringify(r) }).catch(() => {}));
         return json({ ids: r.ids });
+      }
+      if (p === "/hello") {
+        const d = { app: b.app === true ? 1 : 0, os: String(b.os || "").slice(0, 12) };
+        await env.DB.prepare("INSERT OR REPLACE INTO docs (col, id, uid, t, data) VALUES ('visitors', ?, ?, ?, ?)").bind(me.uid, me.uid, Date.now(), JSON.stringify(d)).run();
+        return json(await stats(env));
       }
       if (p === "/push/sub") {
         const s = b.sub || {};

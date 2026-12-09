@@ -315,6 +315,23 @@
   .lnk.more { display: block; margin: 6px 0 0; }
   .cform { display: flex; gap: 8px; margin: 10px 0 0; } .cform .in { flex: 1; min-height: 42px; border-radius: 21px; padding: 0 14px; }
   .cform button { flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--sea); color: #fff; font-size: 17px; }
+  .ustats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 4px; }
+  .ustats div { padding: 9px 4px 8px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(12,34,54,.08); text-align: center; }
+  .ustats b { display: block; font: 700 18px var(--num); color: var(--ink); line-height: 1.15; }
+  .ustats small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); line-height: 1.25; }
+  .ustats .on b { color: #0E9A57; }
+  .ustats .on b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 5px 2px 0; border-radius: 50%; background: #18B866; box-shadow: 0 0 0 3px rgba(24,184,102,.18); animation: blink 2s infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  #ustats2 { margin: 14px 0 6px; }
+  .wnew .wtag { display: inline-block; margin-bottom: 6px; padding: 3px 10px; border-radius: 99px; background: #E3F1FC; color: #1565A8; font-size: 12.5px; font-weight: 600; }
+  .wnew h2 { margin-bottom: 10px; }
+  .wrow { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .wrow:last-of-type { border-bottom: 0; }
+  .wrow .wi { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #F1F6FA; display: grid; place-items: center; font-size: 20px; }
+  .wrow b { display: block; font-size: 15px; }
+  .wrow small { display: block; margin-top: 1px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .wtip { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #FFF7E6; font-size: 13px; line-height: 1.5; }
+  .wgo { width: 100%; margin-top: 14px; }
   .pushbox { display: grid; gap: 6px; margin: 4px 0 12px; padding: 12px 14px; border-radius: 14px; background: #EEF6FD; }
   .pushbox.on { background: #EAF7EF; }
   .pushbox small { color: var(--muted); line-height: 1.45; }

@@ -1,0 +1,24 @@
+# Live backend for เช็คน้ำ เช็คลม (the app points here). Separate from every other Worker on the account.
+name = "sfc-app"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sfc-prod"
+database_id = "7f9e3f62-7dab-4321-8822-2491683675f5"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]
+
+[triggers]
+crons = ["17 20 * * *"]
+
+[observability]
+enabled = true

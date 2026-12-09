@@ -33,6 +33,9 @@ reports = check(lines(983, 1185), "/* ---------- reports", "}")
 spots = check(lines(1187, 1393), "/* ---------- fishing spots", "}")
 users = check(lines(1395, 1421), "/* ---------- how many devices", "setTimeout(usersCount, 1500);")
 users = users.replace("setTimeout(usersCount, 1500);", "")
+# v2.6: real numbers from our server replace the old count (usersCount lives in cf.js)
+users = re.sub(r'async function usersCount\(\) \{.*?\n\}\n', '', users, flags=re.S)
+assert "function usersCount" not in users
 
 def rep(s, old, new, n=1):
     assert s.count(old) == n, (s.count(old), old[:70])

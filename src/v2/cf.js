@@ -2,7 +2,7 @@
    The app's community code still makes Firestore-style calls (collection, query, onSnapshot...).
    cfFs answers them with requests to our own Worker. Live updates come over one WebSocket:
    when something changes the server says which collection, and each open listener reloads. */
-const CF_API = (() => { try { return localStorage.getItem("cfApi"); } catch (e) { return null; } })() || "https://sfc-app-test.egowenit.workers.dev";
+const CF_API = (() => { try { return localStorage.getItem("cfApi"); } catch (e) { return null; } })() || "https://sfc-app.egowenit.workers.dev";
 let cfMe = null;
 const cfDb = { api: CF_API };
 class CfTs {
@@ -197,3 +197,56 @@ function pushOpenFromHash() {
 }
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", ev => { if (ev.data && ev.data.post) postGo(ev.data.post).catch(() => {}); });
 setTimeout(pushOpenFromHash, 1200);
+
+/* ---------- real numbers: devices that use the app, installed on the home screen, used today, online now ---------- */
+function statsShow(s) {
+  if (!s || !(s.total > 0)) return;
+  const f = n => Number(n || 0).toLocaleString("th-TH");
+  const h = '<div><b>' + f(s.total) + '</b><small>ผู้ใช้ทั้งหมด<br>(เครื่อง)</small></div>'
+    + '<div><b>' + f(s.app) + '</b><small>ติดตั้งแอป<br>ในเครื่อง</small></div>'
+    + '<div><b>' + f(s.today) + '</b><small>ใช้งาน<br>วันนี้</small></div>'
+    + '<div class="on"><b>' + f(s.online) + '</b><small>ออนไลน์<br>ตอนนี้</small></div>';
+  ["ustats", "ustats2"].forEach(id => { const el = $(id); if (el) { el.innerHTML = h; el.hidden = false; } });
+}
+async function usersCount() {
+  try { statsShow(JSON.parse(localStorage.getItem("ustats"))); } catch (e) {}
+  if (navigator.onLine === false || document.hidden) return;
+  try {
+    await cfDev();
+    let s, last = 0;
+    try { last = +localStorage.getItem("helloAt") || 0; } catch (e) {}
+    if (Date.now() - last > 30 * 60000) {
+      const os = /Android/.test(navigator.userAgent) ? "android" : /iPhone|iPad|iPod/.test(navigator.userAgent) ? "ios" : "other";
+      s = await cfCall("/hello", { app: pushStandalone() || !!window.Capacitor, os });
+      try { localStorage.setItem("helloAt", Date.now()); } catch (e) {}
+    } else s = await (await fetch(CF_API + "/stats")).json();
+    statsShow(s);
+    try { localStorage.setItem("ustats", JSON.stringify(s)); } catch (e) {}
+  } catch (e) {}
+}
+setInterval(() => { if (!document.hidden) usersCount(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(usersCount, 1500); });
+
+/* ---------- what's new: shown once after an update ---------- */
+const NEW_VER = "2.6";
+const NEW_LIST = [
+  ["🎨", "โฉมใหม่ทั้งแอป", "สว่าง อ่านง่าย กราฟน้ำพร้อมลูกศรหัวน้ำ ท้ายน้ำ เขียวขึ้น แดงลง"],
+  ["📍", "ปักหมายแม่นยำ ใช้ได้แม้ไม่มีเน็ต", "นำทางบนแผนที่จริง เข็มทิศชี้ทาง วัดระยะ กม./ไมล์ทะเล"],
+  ["🌬️", "ลม ฝน คลื่น จากแบบจำลองจริง", "ปักหมุดเช็คลมตรงจุด เรดาร์ฝนสด ฝนเป็นมิลลิเมตรตามเกณฑ์กรมอุตุฯ"],
+  ["🎣", "เครื่องมือนักตกปลา", "วัดเรือลอย บันทึกเส้นทางและย้อนกลับ ปุ่มฉุกเฉิน SOS โหมดกลางคืน ปฏิทินน้ำทั้งเดือน การ์ดรูปปลา"],
+  ["💬", "ชุมชนสด เหมือนเฟซ", "โพสต์ขึ้นทันที คอมเมนต์ ตอบกลับ กระดิ่งแจ้งเตือน"],
+  ["🔔", "แจ้งเตือนเข้ามือถือ", "เปิดได้ที่กระดิ่ง หน้าชุมชน รู้ทันทีเมื่อมีคนคอมเมนต์หรือมีรายงานใหม่"],
+  ["🟢", "ดูจำนวนน้าๆ ที่ใช้แอป", "ผู้ใช้ทั้งหมด ติดตั้งแอป ใช้วันนี้ และออนไลน์ตอนนี้"],
+];
+function whatsNew(force) {
+  let seen = "";
+  try { seen = localStorage.getItem("whatsNew") || ""; } catch (e) {}
+  if (!force && seen === NEW_VER) return;
+  if (!force && !$("sheet").hidden) { setTimeout(whatsNew, 4000); return; }
+  openSheet('<div class="wnew"><span class="wtag">อัปเดตเวอร์ชัน ' + NEW_VER + '</span><h2>มีอะไรใหม่ในแอป</h2>'
+    + NEW_LIST.map(r => '<div class="wrow"><span class="wi">' + r[0] + '</span><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span></div>').join("")
+    + (pushStandalone() || window.Capacitor ? "" : '<p class="wtip">💡 กด “ติดตั้ง” หรือ “เพิ่มไปยังหน้าจอโฮม” จะได้เปิดเร็วเหมือนแอป และรับแจ้งเตือนได้</p>')
+    + '<button class="btn main wgo" onclick="closeSheet()">เริ่มใช้งาน</button></div>');
+  try { localStorage.setItem("whatsNew", NEW_VER); } catch (e) {}
+}
+setTimeout(whatsNew, 1800);
