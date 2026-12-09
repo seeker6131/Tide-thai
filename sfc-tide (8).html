@@ -907,6 +907,53 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .mx-hud .hbtns button:disabled { opacity: .4; }
   .mapwrap.measuring .leaflet-bottom { bottom: 150px; }
   .mapwrap.measuring .mx-crossd { display: none; }
+  /* sea tools */
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 0; }
+  .tools button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 92px; padding: 10px 6px; border: 0; border-radius: 16px;
+                  background: #fff; box-shadow: 0 1px 4px rgba(12,34,54,.08); font-weight: 700; font-size: 15px; color: var(--ink); text-align: center; }
+  .tools button .i { width: 26px; height: 26px; color: var(--sea); margin-bottom: 2px; }
+  .tools button small { font-size: 11.5px; font-weight: 500; color: var(--muted); line-height: 1.3; }
+  .tools button.sos { color: #C62828; } .tools button.sos .i { color: #C62828; }
+  .tools #trk-btn.rec { color: #C62828; }
+  .trkinfo { margin: 8px 2px 0; font-size: 13px; color: var(--muted); }
+  .recdot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #E53935; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .lnk { border: 0; background: none; padding: 0 2px; color: var(--sea); font-weight: 600; font-size: 13px; }
+  .mx-hud .hd1 .lnk { font-size: 14px; }
+  .mx-hud .hbtns select { flex: 1.4; min-height: 42px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 0 6px; font: 600 13px var(--text); color: var(--ink); }
+  .mx-hud .hbtns .go { background: #0E9A57; border-color: #0E9A57; color: #fff; }
+  .mx-hud .hbtns .sosb { flex: .6; background: #fff; border-color: #E53935; color: #C62828; font-weight: 800; }
+  .mx-drift .hgrid { grid-template-columns: 1fr 1fr 1.4fr; }
+  .mapwrap.drifting .leaflet-bottom { bottom: 190px; }
+  .drstart { background: none; border: 0; }
+  .drstart i { position: absolute; inset: 0; border-radius: 50%; background: #0E9A57; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .drstart b { position: absolute; left: 22px; top: -2px; white-space: nowrap; font: 700 13px var(--text); color: #0B6B3D; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; }
+  .sosc { padding: 14px; border-radius: 16px; background: #FFF3F3; border: 2px solid #F4B4B4; text-align: center; }
+  .sosc b { display: block; font: 700 30px var(--num); letter-spacing: .5px; color: #8E1B1B; }
+  .sosc span { display: block; margin-top: 6px; font: 500 13px var(--num); color: var(--muted); }
+  .soscall { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 6px; }
+  .soscall a { display: block; padding: 10px; border-radius: 14px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+  .soscall b { display: block; font: 700 22px var(--num); color: #C62828; } .soscall span { font-size: 12.5px; color: var(--muted); }
+  .depthnow { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 8px; margin: 6px 0 0; padding: 10px 12px; border-radius: 14px; background: #E8F4FC; }
+  .depthnow span { display: block; font-size: 12px; color: var(--muted); } .depthnow b { font: 700 20px var(--num); color: #0B4F80; }
+  .cal .calhd { display: flex; align-items: center; gap: 8px; padding-right: 46px; } .cal .calhd h2 { flex: 1; text-align: center; margin: 0; }
+  .cal .calhd .ibtn { font-size: 24px; font-weight: 700; }
+  .cgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cw { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); padding: 4px 0; }
+  .cd { position: relative; min-height: 58px; padding: 4px 2px 8px; border: 0; border-radius: 10px; background: #F3F6F9; text-align: center; }
+  .cd.e { background: none; }
+  .cd b { display: block; font: 700 16px var(--num); color: var(--ink); } .cd small { display: block; font-size: 10.5px; color: var(--muted); }
+  .cd i { position: absolute; left: 4px; bottom: 4px; height: 4px; border-radius: 2px; background: #9FB3C4; max-width: calc(100% - 8px); }
+  .cd.sp { background: #DDF0FC; } .cd.sp i { background: #0F7CC4; } .cd.np { background: #F6F1E7; } .cd.np i { background: #C9A35C; }
+  .cd.today { box-shadow: inset 0 0 0 2px var(--ink); }
+  .cd .dot { position: absolute; right: 4px; top: 4px; width: 7px; height: 7px; border-radius: 50%; }
+  .dot.good { background: var(--good); } .dot.warn { background: #E3A008; } .dot.bad { background: var(--bad); }
+  .legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .sw { display: inline-block; width: 14px; height: 10px; border-radius: 3px; } .sw.sp { background: #0F7CC4; } .sw.md { background: #9FB3C4; } .sw.np { background: #C9A35C; }
+  /* night mode: invert to dark, then tint red so eyes stay adjusted to the dark */
+  html.night { filter: invert(1) hue-rotate(180deg) brightness(.62) sepia(1) saturate(7) hue-rotate(-48deg); background: #000; }
+  html.night img, html.night .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg); }
+  .nightbtn.on { background: #3A0A0A; } .nightbtn.on svg { stroke: #FF6B6B; fill: none; }
   /* wind page map */
   .wxmapwrap { position: relative; height: 300px; margin: 0 0 12px; border-radius: 20px; overflow: hidden; background: #CFE6F3; box-shadow: var(--shadow, 0 2px 10px rgba(12,34,54,.08)); }
   #wxmap { position: absolute; inset: 0; z-index: 0; background: #CFE6F3; }
@@ -1104,6 +1151,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <span class="offline" id="offpill" hidden>ออฟไลน์</span>
     <button class="ibtn" id="favbtn" onclick="toggleFav()" aria-label="ปักดาวสถานีนี้" aria-pressed="false">
       <svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
+    <button class="ibtn nightbtn" onclick="nightToggle()" aria-label="โหมดกลางคืนจอแดง">
+      <svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <button class="ibtn" onclick="nearMe()" aria-label="เลือกสถานีใกล้ฉัน">
       <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
   </div>
@@ -1158,7 +1207,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   </div>
 
   <div class="card">
-    <h2>15 วันข้างหน้า</h2>
+    <h2 style="display:flex;align-items:center">15 วันข้างหน้า<button class="lnk" style="margin-left:auto;font-size:15px" onclick="calOpen()">ดูทั้งเดือน ›</button></h2>
     <p class="sub">แถบยาว น้ำขึ้นลงมาก (น้ำเกิด) จุดสีคือสภาพทะเลจากพยากรณ์ แตะวันเพื่อดูกราฟ</p>
     <div id="week"></div>
   </div>
@@ -1179,7 +1228,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   </div>
   <p class="credit"><img src="data:image/png;base64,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" width="34" height="34" alt=""><span>สร้างโดย <b>Toey Seafishingclub</b></span></p>
   <p class="foot" id="users" hidden></p>
-  <p class="foot">เวอร์ชัน 2.3</p>
+  <p class="foot">เวอร์ชัน 2.4</p>
 </section>
 
 <!-- ===================== ทะเล ===================== -->
@@ -1242,7 +1291,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div class="mx-menu" id="mx-menu" hidden></div>
     <div class="mx-hud" id="mx-hud" hidden></div>
     <div class="mx-hud mx-measbox" id="mx-measbox" hidden></div>
+    <div class="mx-hud mx-drift" id="mx-drift" hidden></div>
     <div class="mapbtns">
+      <button class="ibtn nightbtn" onclick="nightToggle()" aria-label="โหมดกลางคืนจอแดง"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
       <button class="ibtn" id="mx-full" onclick="mapFull()" aria-label="ขยายแผนที่เต็มจอ"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="ibtn" id="mx-follow" onclick="mapFollow()" aria-label="ล็อกแผนที่ตามตำแหน่งเรือ"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
       <button class="ibtn" id="mx-meas" onclick="msToggle()" aria-label="วัดระยะ"><svg class="i" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></button>
@@ -1251,6 +1302,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   </div>
 
   <div id="mine-panel">
+    <div class="tools">
+      <button onclick="driftOpen()"><svg class="i" viewBox="0 0 24 24"><path d="M3 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/><path d="M7 11l5-6 5 6M12 5v8"/></svg>วัดเรือลอย<small>หาจุดปล่อยลอยผ่านหมาย</small></button>
+      <button onclick="trkToggle()" id="trk-btn2"><svg class="i" viewBox="0 0 24 24"><path d="M4 19c4 0 3-6 7-6s3-6 7-6"/><circle cx="4" cy="19" r="1.6"/><circle cx="18" cy="7" r="1.6"/></svg><span id="trk-btn">บันทึกเส้นทาง</span><small>ย้อนกลับทางเดิมได้</small></button>
+      <button class="sos" onclick="sosOpen()"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>ฉุกเฉิน<small>ส่งพิกัด โทรแจ้ง</small></button>
+    </div>
+    <p class="trkinfo" id="trk-info"></p>
     <div class="card" style="margin-top:12px">
       <div class="gpsbar">
         <b>GPS ของเครื่อง</b>
@@ -2406,7 +2463,7 @@ function mxNav(on) {
       else map.setView([t.lat, t.lon], Math.max(map.getZoom(), 12), { animate: false });
       mapFollow(true);
     }, 80);
-  } else { if (!nav.on) wakeOff(); }
+  } else { trk.back = false; trk.backIdx = null; if (!nav.on && !trk.on) wakeOff(); }
   mxNavHud();
 }
 function mxNavHud() {
@@ -2425,7 +2482,7 @@ function mxNavHud() {
   h.innerHTML = '<div class="hd1"><b>' + esc(t.name) + "</b>" + (mx.arrived ? '<span class="arr">ถึงแล้ว</span>' : "") + "</div>"
     + '<div class="hgrid"><div><b>' + (d != null ? fmtDist(d) : "–") + "</b><span>ระยะ</span></div><div><b>" + (b != null ? Math.round(b) + "°" : "–") + "</b><span>" + (b != null ? dir16(b) : "ทิศ") + "</span></div>"
     + "<div><b>" + spd + "</b><span>นอต</span></div><div><b>" + eta + "</b><span>ถึงใน</span></div></div>"
-    + '<div class="hbtns"><button onclick="navOpen(mx.tgt)">เข็มทิศ</button><button onclick="mapFollow(true)">ตามเรือ</button><button class="stop" onclick="mxNav(false)">หยุดนำทาง</button></div>';
+    + '<div class="hbtns"><button onclick="navOpen(mx.tgt)">เข็มทิศ</button><button onclick="mapFollow(true)">ตามเรือ</button><button class="sosb" onclick="sosOpen()">SOS</button><button class="stop" onclick="mxNav(false)">หยุดนำทาง</button></div>';
 }
 function mxRefresh() { mxCenter(); mxTgtDraw(); mxNavHud(); msDraw(); try { marksList(); } catch (e) {} }
 
@@ -2560,6 +2617,7 @@ async function marksOpen() {
   await marksLoad();
   mapInit(); setTimeout(() => map.invalidateSize(), 60);
   marksDraw(); marksList(); markMode(mMode);
+  await trkLoad(); trkDraw();
   gpsStart(); gpsUi();
 }
 async function pinHere() {
@@ -2625,7 +2683,9 @@ async function markSave() {
   const e = my.editing; if (!e) return;
   const name = $("mf-name").value.trim() || "หมาย " + (my.list.length + 1);
   const data = { name, type: e.type, fish: $("mf-fish").value.trim(), depth: $("mf-depth").value.trim(), note: $("mf-note").value.trim() };
-  if (e.id) Object.assign(my.list.find(q => q.id === e.id), data);
+  const old = e.id ? my.list.find(q => q.id === e.id) : null;
+  if (data.depth && (!old || old.depth !== data.depth)) data.dt = Date.now();
+  if (e.id) Object.assign(old, data);
   else my.list.push(Object.assign({ id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), lat: +e.lat.toFixed(6), lon: +e.lon.toFixed(6), acc: e.acc, t: Date.now() }, data));
   await marksSave(); closeSheet(); marksDraw(); marksList();
   toast(e.id ? "แก้ไขแล้ว" : "ปักหมาย " + name + " แล้ว");
@@ -2638,13 +2698,21 @@ function markSheet(id) {
     + new Date(m.t).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" }) + (m.acc ? " แม่นยำ ±" + m.acc + " ม." : "") + "</p>"
     + (f ? '<p class="note blue" style="margin:0 0 10px">ห่างจากคุณ <b>' + fmtDist(dist(f, m)) + "</b> ทิศ " + Math.round(bearing(f, m)) + "° (" + dir16(bearing(f, m)) + ")</p>" : "")
     + coordRow("องศา ลิปดา (โซนาร์)", fmtDDM(m)) + coordRow("ทศนิยม", fmtDD(m)) + coordRow("องศา ลิปดา ฟิลิปดา", fmtDMS(m))
-    + (m.fish ? "<p><b>ปลา</b> " + esc(m.fish) + "</p>" : "") + (m.depth ? "<p><b>ลึก</b> " + esc(m.depth) + " ม.</p>" : "")
+    + (m.fish ? "<p><b>ปลา</b> " + esc(m.fish) + "</p>" : "") + depthHtml(m)
     + (m.note ? '<p style="white-space:pre-wrap">' + esc(m.note) + "</p>" : "")
     + '<div class="btns"><button class="btn main" onclick="mxNavMark(\'' + m.id + '\')">นำทางบนแผนที่</button><button class="btn" onclick="navOpen(\'' + m.id + '\')">เข็มทิศชี้ทาง</button>'
     + '<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=' + m.lat + "," + m.lon + '" target="_blank" rel="noopener">Google Maps</a></div>'
     + '<div class="btns"><button class="btn" onclick="shareMark(\'' + m.id + '\')">แชร์พิกัด</button><button class="btn" onclick="markForm(null,\'' + m.id + '\')">แก้ไข</button>'
     + '<button class="btn" onclick="markToPublic(\'' + m.id + '\')">ปักให้น้าๆ เห็น</button><button class="btn danger" onclick="markDel(\'' + m.id + '\')">ลบ</button></div>');
   if (map) map.setView([m.lat, m.lon], Math.max(map.getZoom(), 13));
+}
+function depthHtml(m) {
+  if (!m.depth) return "";
+  const d = depthNow(m);
+  if (!d) return "<p><b>ลึก</b> " + esc(m.depth) + " ม.</p>";
+  return '<div class="depthnow"><div><span>ลึกตอนนี้ประมาณ</span><b>' + d.now.toFixed(1) + ' ม.</b></div><div><span>วันนี้ตื้นสุด</span><b>' + d.lo.toFixed(1)
+    + '</b></div><div><span>ลึกสุด</span><b>' + d.hi.toFixed(1) + '</b></div></div><p class="muted small" style="margin:4px 0 10px">วัดได้ ' + esc(m.depth) + " ม. ตอนปัก ปรับตามระดับน้ำสถานี"
+    + esc(stName(d.st)) + " (ตอนนี้น้ำ" + (d.diff >= 0 ? "สูงกว่า" : "ต่ำกว่า") + "ตอนวัด " + Math.abs(d.diff).toFixed(1) + " ม.) ใช้คร่าวๆ เท่านั้น</p>";
 }
 function coordRow(label, v) {
   return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><span class="muted small">' + label
@@ -2716,7 +2784,7 @@ function anchorWatch() { navOpen(null); unlockAudio(); }
 function navClose() {
   nav.on = false; gps.fns.delete(navUpdate); compassStop(); wakeOff(); alarmStop(); nav.anchor = null;
   $("navscr").hidden = true; $("navscr").className = "navscr";
-  if (mx.nav) wakeOn(); else if (current !== "marks") gpsStop();
+  if (mx.nav) wakeOn(); else if (current !== "marks" && !trk.on && !dr.on) gpsStop();
 }
 function navShell() {
   const m = nav.target;
@@ -2914,7 +2982,7 @@ function logSheet(id) {
     + (mk ? "<p><b>หมาย</b> " + esc(mk.name) + "</p>" : "") + (e.kg ? "<p><b>น้ำหนัก</b> " + esc(e.kg) + " กก.</p>" : "")
     + (e.bait ? "<p><b>เหยื่อ</b> " + esc(e.bait) + "</p>" : "") + (e.depth ? "<p><b>ลึก</b> " + esc(e.depth) + " ม.</p>" : "")
     + (e.note ? '<p style="white-space:pre-wrap">' + esc(e.note) + "</p>" : "")
-    + '<div class="btns"><button class="btn" onclick="logForm(\'' + e.id + '\')">แก้ไข</button>' + (mk ? '<button class="btn" onclick="show(\'marks\');setTimeout(()=>markSheet(\'' + mk.id + '\'),300)">ดูหมาย</button>' : "")
+    + '<div class="btns"><button class="btn main" onclick="catchCard(\'' + e.id + '\')">ทำรูปแชร์</button><button class="btn" onclick="logForm(\'' + e.id + '\')">แก้ไข</button>' + (mk ? '<button class="btn" onclick="show(\'marks\');setTimeout(()=>markSheet(\'' + mk.id + '\'),300)">ดูหมาย</button>' : "")
     + '<button class="btn danger" onclick="logDel(\'' + e.id + '\')">ลบ</button></div>');
 }
 async function logDel(id) { if (!confirm("ลบบันทึกนี้?")) return; logs = logs.filter(q => q.id !== id); await logSave(); closeSheet(); logRender(); toast("ลบแล้ว"); }
@@ -2960,7 +3028,8 @@ async function installApp() {
 /* ================= app shell ================= */
 function show(name) {
   if (!document.getElementById(name) || !document.querySelector("#" + name + ".page")) name = "tide";
-  if (current === "marks" && name !== "marks" && !nav.on) gpsStop();
+  if (current === "marks" && name !== "marks" && dr.on) driftClose();
+  if (current === "marks" && name !== "marks" && !nav.on && !trk.on) gpsStop();
   if (current === "marks" && name !== "marks") { my.placing = false; if (ms.on) msToggle(false); if (mx.nav) mxNav(false); if (document.body.classList.contains("mapfull")) mapFull(); }
   if (current === "sea" && name !== "sea" && rad.on) radarToggle();
   current = name;
@@ -2981,6 +3050,315 @@ addEventListener("online", () => { netUi(); toast("ต่อเน็ตแล�
 addEventListener("offline", () => { netUi(); toast("ไม่มีเน็ต หน้าน้ำ หมายของฉัน และสมุดยังใช้ได้"); });
 let errAt = 0;
 addEventListener("error", e => { if (Date.now() - errAt > 10000 && e.message && !/Script error/i.test(e.message)) { errAt = Date.now(); console.error(e.error || e.message); } });
+
+/* ================= v2.4 sea tools: drift planner, track and track-back, emergency, night mode,
+   catch photo card, month calendar, depth now at a mark ================= */
+
+/* ---------- local metres <-> lat/lon around a point ---------- */
+function enu(o, p) { const r = Math.PI / 180; return { x: (p.lon - o.lon) * r * 6371000 * Math.cos(o.lat * r), y: (p.lat - o.lat) * r * 6371000 }; }
+function unenu(o, v) { const r = Math.PI / 180; return { lat: o.lat + v.y / 6371000 / r, lon: o.lon + v.x / (6371000 * Math.cos(o.lat * r)) / r }; }
+const dirTh = b => dir16(b);
+
+/* ================= drift: measure how the boat drifts, then where to start so it drifts over the mark ================= */
+const dr = { on: false, buf: [], v: null, lead: store.get("driftLead", 3), mark: null, layer: null };
+function driftFix(f) {
+  if (!f || !dr.on) return;
+  dr.buf.push({ t: f.t, lat: f.lat, lon: f.lon, acc: f.acc });
+  const cut = f.t - 120000; dr.buf = dr.buf.filter(p => p.t >= cut && p.acc <= 40);
+  dr.v = driftFit(dr.buf);
+  driftDraw();
+}
+/* Least-squares velocity over the last two minutes; needs 45 s and several fixes. */
+function driftFit(b) {
+  if (b.length < 5 || b[b.length - 1].t - b[0].t < 45000) return null;
+  const o = b[0], pts = b.map(p => ({ t: (p.t - o.t) / 1000, ...enu(o, p) }));
+  const n = pts.length, mt = pts.reduce((s, p) => s + p.t, 0) / n;
+  let stt = 0, sx = 0, sy = 0;
+  pts.forEach(p => { stt += (p.t - mt) ** 2; sx += (p.t - mt) * p.x; sy += (p.t - mt) * p.y; });
+  if (!stt) return null;
+  const vx = sx / stt, vy = sy / stt, sp = Math.hypot(vx, vy);
+  return { vx, vy, sp, dir: (Math.atan2(vx, vy) * 180 / Math.PI + 360) % 360, secs: Math.round(pts[n - 1].t), n };
+}
+async function driftOpen() {
+  await marksLoad();
+  if (current !== "marks") show("marks");
+  if (ms.on) msToggle(false);
+  if (mx.nav) mxNav(false);
+  dr.on = true; dr.buf = []; dr.v = null;
+  dr.mark = mx.tgt && mx.tgt.lat ? { name: mx.tgt.name, lat: mx.tgt.lat, lon: mx.tgt.lon } : null;
+  if (!dr.mark && gps.fix && my.list.length) { const m = my.list.slice().sort((p, q) => dist(gps.fix, p) - dist(gps.fix, q))[0]; dr.mark = { name: m.name, lat: m.lat, lon: m.lon }; }
+  gpsStart(); wakeOn(); gps.fns.add(driftFix);
+  if (!document.querySelector(".mapwrap").classList.contains("full")) mapFull();
+  document.querySelector(".mapwrap").classList.add("drifting");
+  if (!dr.layer) dr.layer = L.layerGroup();
+  dr.layer.addTo(map);
+  driftDraw();
+}
+function driftClose() {
+  dr.on = false; gps.fns.delete(driftFix); if (!mx.nav && !nav.on) wakeOff();
+  if (dr.layer) { dr.layer.clearLayers(); dr.layer.remove(); }
+  document.querySelector(".mapwrap").classList.remove("drifting");
+  $("mx-drift").hidden = true;
+}
+function driftMarkPick() {
+  if (!my.list.length) { toast("ยังไม่มีหมาย ปักหมายก่อน", true); return; }
+  const f = gps.fix;
+  openSheet("<h2>ลอยผ่านหมายไหน</h2>" + my.list.slice().sort((p, q) => f ? dist(f, p) - dist(f, q) : 0).map(m =>
+    '<button class="mk" onclick="driftSetMark(\'' + m.id + '\')"><span class="pin" style="background:' + mtype(m.type)[2] + '">' + esc(mtype(m.type)[1].slice(0, 1)) + "</span><span><b>"
+    + esc(m.name) + "</b><span>" + fmtDDM(m) + '</span></span><span class="dist">' + (f ? fmtDist(dist(f, m)) : "") + "</span></button>").join(""));
+}
+function driftSetMark(id) { const m = my.list.find(q => q.id === id); if (!m) return; dr.mark = { name: m.name, lat: m.lat, lon: m.lon }; closeSheet(); driftDraw(); }
+function driftLead(v) { dr.lead = +v; store.set("driftLead", dr.lead); driftDraw(); }
+/* Start point: back up from the mark against the drift for `lead` minutes. */
+function driftStart() {
+  const v = dr.v, m = dr.mark; if (!v || !m || v.sp < 0.03) return null;
+  const s = v.sp * dr.lead * 60;
+  return unenu(m, { x: -v.vx / v.sp * s, y: -v.vy / v.sp * s });
+}
+/* Where the boat passes the mark if it keeps drifting as now: closest approach and which side. */
+function driftPass() {
+  const v = dr.v, m = dr.mark, f = gps.fix; if (!v || !m || !f || v.sp < 0.03) return null;
+  const p = enu(f, m), ux = v.vx / v.sp, uy = v.vy / v.sp, along = p.x * ux + p.y * uy, cross = p.x * uy - p.y * ux;
+  return { along, miss: Math.abs(cross), side: cross > 0 ? "ซ้าย" : "ขวา", mins: along / v.sp / 60 };
+}
+function driftGo() {
+  const s = driftStart(); if (!s) return;
+  mxTgtSet({ name: "จุดปล่อยลอย → " + dr.mark.name, lat: s.lat, lon: s.lon });
+  const keep = { ...dr }; driftClose(); dr.v = keep.v; dr.mark = keep.mark;
+  mxNav(true);
+  toast("ขับไปจุดปล่อยลอย ถึงแล้วดับเครื่องปล่อยเรือลอยผ่านหมาย");
+}
+function driftDraw() {
+  const box = $("mx-drift");
+  if (!dr.on) { box.hidden = true; return; }
+  box.hidden = false;
+  const v = dr.v, m = dr.mark, f = gps.fix, st = driftStart(), ps = driftPass();
+  dr.layer.clearLayers();
+  if (m) L.marker([m.lat, m.lon], { interactive: false, icon: L.divIcon({ className: "tgtdot", html: "<i></i>", iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(dr.layer);
+  if (v && v.sp >= 0.03) {
+    if (f) {
+      const ahead = unenu(f, { x: v.vx * 600, y: v.vy * 600 });
+      L.polyline([[f.lat, f.lon], [ahead.lat, ahead.lon]], { color: "#fff", weight: 6, opacity: .85, interactive: false }).addTo(dr.layer);
+      L.polyline([[f.lat, f.lon], [ahead.lat, ahead.lon]], { color: "#1565D8", weight: 2.5, dashArray: "6 6", interactive: false }).addTo(dr.layer);
+    }
+    if (st && m) {
+      const past = unenu(m, { x: v.vx / v.sp * v.sp * dr.lead * 30, y: v.vy / v.sp * v.sp * dr.lead * 30 });
+      L.polyline([[st.lat, st.lon], [past.lat, past.lon]], { color: "#fff", weight: 7, opacity: .9, interactive: false }).addTo(dr.layer);
+      L.polyline([[st.lat, st.lon], [past.lat, past.lon]], { color: "#0E9A57", weight: 3, interactive: false }).addTo(dr.layer);
+      L.marker([st.lat, st.lon], { interactive: false, zIndexOffset: 2500, icon: L.divIcon({ className: "drstart", html: "<i></i><b>จุดปล่อยลอย</b>", iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(dr.layer);
+    }
+  }
+  const secs = dr.buf.length ? Math.round((dr.buf[dr.buf.length - 1].t - dr.buf[0].t) / 1000) : 0;
+  box.innerHTML = '<div class="hd1"><b>วัดเรือลอย</b><button class="lnk" onclick="driftMarkPick()">' + (m ? "หมาย: " + esc(m.name) : "เลือกหมาย") + " ▾</button></div>"
+    + (!f ? '<p class="mhint">กำลังจับสัญญาณ GPS</p>'
+      : !v ? '<p class="mhint">ดับเครื่อง ปล่อยเรือลอยนิ่งๆ แอปกำลังวัดทิศที่เรือลอย ' + Math.min(45, secs) + "/45 วินาที</p>"
+      : '<div class="hgrid"><div><b>' + (v.sp * 1.94384).toFixed(1) + "</b><span>นอต</span></div><div><b>" + Math.round(v.sp * 60) + "</b><span>ม./นาที</span></div>"
+        + "<div><b>" + Math.round(v.dir) + '°</b><span>ลอยไป' + dirTh(v.dir) + "</span></div></div>"
+        + (v.sp < 0.03 ? '<p class="mhint">เรือแทบไม่ลอย ทิ้งสมอหรือหย่อนเหยื่อตรงหมายได้เลย</p>'
+          : ps ? '<p class="mhint">' + (ps.along > 0 ? "ถ้าลอยแบบนี้ จะผ่านหมายห่าง <b>" + fmtDist(ps.miss) + "</b> ทาง" + ps.side + "ของเรือ ในอีก " + Math.max(1, Math.round(ps.mins)) + " นาที"
+            : "เรือลอยเลยหมายมาแล้ว") + "</p>" : ""))
+    + '<div class="hbtns"><select onchange="driftLead(this.value)" aria-label="เวลาก่อนถึงหมาย">' + [1, 2, 3, 5, 8].map(k => '<option value="' + k + '"' + (k === dr.lead ? " selected" : "") + ">ปล่อยก่อนถึง " + k + " นาที</option>").join("") + "</select>"
+    + '<button class="go" onclick="driftGo()"' + (st ? "" : " disabled") + '>ไปจุดปล่อยลอย</button><button class="stop" onclick="driftClose()">ปิด</button></div>';
+}
+
+/* ================= track: record where the boat went, draw it, follow it back home ================= */
+const trk = { on: false, pts: [], line: null, cas: null, back: false, loaded: false, t0: 0 };
+async function trkLoad() {
+  if (trk.loaded) return;
+  const a = await idb.get("track"); trk.pts = a && Array.isArray(a.pts) ? a.pts : []; trk.on = !!(a && a.on); trk.t0 = a && a.t0 || 0; trk.loaded = true;
+  if (trk.on) { gpsStart(); gps.fns.add(trkFix); }
+}
+function trkSave() { idb.set("track", { on: trk.on, pts: trk.pts, t0: trk.t0 }); }
+function trkFix(f) {
+  if (!f || !trk.on || f.acc > 50) return;
+  const last = trk.pts[trk.pts.length - 1];
+  if (last && dist(last, f) < Math.max(15, f.acc) && f.t - last.t < 60000) return;
+  trk.pts.push({ lat: +f.lat.toFixed(6), lon: +f.lon.toFixed(6), t: f.t });
+  if (trk.pts.length % 5 === 1 || !last) trkSave();
+  trkDraw();
+  if (trk.back) trkBackStep(f);
+}
+function trkLen(p) { let d = 0; for (let k = 1; k < p.length; k++) d += dist(p[k - 1], p[k]); return d; }
+async function trkToggle() {
+  await trkLoad();
+  if (trk.on) {
+    trk.on = false; gps.fns.delete(trkFix); trkSave(); trkUi();
+    toast("หยุดบันทึกเส้นทาง " + fmtDist(trkLen(trk.pts)));
+    return;
+  }
+  if (trk.pts.length && !confirm("เริ่มเส้นทางใหม่ เส้นทางเดิมจะถูกลบ (ส่งออก GPX ไว้ก่อนได้) ต่อเลยไหม?")) return;
+  trk.pts = []; trk.on = true; trk.t0 = Date.now(); gpsStart(); wakeOn(); gps.fns.add(trkFix);
+  if (gps.fix) trkFix(gps.fix);
+  trkSave(); trkUi(); trkDraw();
+  toast("เริ่มบันทึกเส้นทางแล้ว เปิดแอปค้างไว้ระหว่างออกเรือ");
+}
+function trkDraw() {
+  if (!map) return;
+  const ll = trk.pts.map(p => [p.lat, p.lon]);
+  if (!trk.line) {
+    trk.cas = L.polyline([], { color: "#fff", weight: 6, opacity: .8, interactive: false, lineJoin: "round" }).addTo(map);
+    trk.line = L.polyline([], { color: "#F08A24", weight: 3, interactive: false, lineJoin: "round" }).addTo(map);
+  }
+  trk.cas.setLatLngs(ll); trk.line.setLatLngs(ll);
+  trkUi();
+}
+function trkUi() {
+  const el = $("trk-info"); if (!el) return;
+  const b = $("trk-btn");
+  b.textContent = trk.on ? "หยุดบันทึกเส้นทาง" : "บันทึกเส้นทาง";
+  b.classList.toggle("rec", trk.on);
+  const n = trk.pts.length, len = trkLen(trk.pts);
+  el.innerHTML = n > 1 ? (trk.on ? '<span class="recdot"></span>กำลังบันทึก ' : "เส้นทางล่าสุด ") + fmtDist(len) + " · "
+    + Math.max(0, Math.round(((trk.on ? Math.max(Date.now(), trk.pts[n - 1].t) : trk.pts[n - 1].t) - trk.pts[0].t) / 60000)) + " นาที"
+    + ' <button class="lnk" onclick="trkBack()">ย้อนกลับตามเส้นทาง</button> <button class="lnk" onclick="trkGpx()">GPX</button>'
+    : trk.on ? '<span class="recdot"></span>กำลังบันทึก รอเรือเริ่มวิ่ง' : "บันทึกเส้นทางที่เรือวิ่ง ไว้ย้อนกลับทางเดิมตอนหมอกลงหรือกลางคืน";
+}
+/* Track-back: aim at a point ~250 m further back along the recorded line, so the boat retraces it. */
+function trkBack() {
+  if (trk.pts.length < 2) { toast("ยังไม่มีเส้นทางให้ย้อน", true); return; }
+  trk.back = true; gpsStart();
+  const f = gps.fix || trk.pts[trk.pts.length - 1];
+  trkBackStep(f, true);
+  mxNav(true);
+}
+function trkBackStep(f, first) {
+  if (!trk.back || !f) return;
+  const p = trk.pts;
+  let near = 0, bd = 1e12;
+  for (let k = 0; k < p.length; k++) { const d = dist(f, p[k]); if (d < bd) { bd = d; near = k; } }
+  if (trk.backIdx != null && !first) near = Math.min(near, trk.backIdx);
+  trk.backIdx = near;
+  let k = near, acc = 0;
+  while (k > 0 && acc < 250) { acc += dist(p[k], p[k - 1]); k--; }
+  const left = trkLen(p.slice(0, near + 1)) + bd;
+  mx.tgt = { name: "ย้อนเส้นทาง เหลือ " + fmtDist(left), lat: p[k].lat, lon: p[k].lon };
+  if (k === 0 && dist(f, p[0]) < 40) { trk.back = false; trk.backIdx = null; toast("ถึงจุดเริ่มเส้นทางแล้ว"); }
+  mxTgtDraw(); mxCenter(); mxNavHud();
+}
+function trkGpx() {
+  if (trk.pts.length < 2) return;
+  const gpx = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="เช็คน้ำ เช็คลม" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>เส้นทาง '
+    + isoDay(new Date(trk.pts[0].t)) + "</name><trkseg>\n" + trk.pts.map(p => '<trkpt lat="' + p.lat + '" lon="' + p.lon + '"><time>' + new Date(p.t).toISOString() + "</time></trkpt>").join("\n")
+    + "\n</trkseg></trk>\n</gpx>\n";
+  if (download("เส้นทาง-" + isoDay(new Date(trk.pts[0].t)) + ".gpx", gpx, "application/gpx+xml")) toast("บันทึกไฟล์ GPX แล้ว");
+}
+
+/* ================= emergency: big coordinates for the radio, share and call ================= */
+const SOS_CALLS = [["1465", "ศรชล. เหตุฉุกเฉินทางทะเล"], ["1199", "กรมเจ้าท่า ความปลอดภัยทางน้ำ"], ["1669", "เจ็บป่วยฉุกเฉิน"], ["191", "ตำรวจ"]];
+function sosOpen() {
+  gpsStart();
+  const draw = f => {
+    if (!$("sos-c")) return;
+    $("sos-c").innerHTML = f ? "<b>" + esc(ddm(f.lat, "N", "S")) + "</b><b>" + esc(ddm(f.lon, "E", "W")) + "</b><span>" + fmtDD(f) + " · แม่นยำ ±" + Math.round(f.acc) + " ม.</span>"
+      : "<span>กำลังหาตำแหน่ง GPS…</span>";
+  };
+  openSheet('<div class="sosbox"><h2>ฉุกเฉิน ส่งพิกัด</h2><p class="muted small" style="margin:0 0 6px">อ่านพิกัดนี้ทางวิทยุหรือโทรศัพท์ได้เลย</p><div class="sosc" id="sos-c"></div>'
+    + '<div class="btns"><button class="btn main" onclick="sosShare()">แชร์พิกัด (LINE ฯลฯ)</button><button class="btn" onclick="sosSms()">ส่ง SMS</button></div>'
+    + '<div class="soscall">' + SOS_CALLS.map(c => '<a href="tel:' + c[0] + '"><b>' + c[0] + "</b><span>" + c[1] + "</span></a>").join("") + "</div>"
+    + '<p class="muted small">เบอร์ฉุกเฉินใช้โทรศัพท์ ต้องมีสัญญาณมือถือ กลางทะเลให้ใช้วิทยุ VHF ช่อง 16 คู่กันเสมอ</p></div>');
+  draw(gps.fix);
+  sosOpen.fn = f => draw(f); gps.fns.add(sosOpen.fn);
+  const stop = () => { gps.fns.delete(sosOpen.fn); };
+  setTimeout(() => { const x = document.querySelector("#sheet .x"); if (x) x.addEventListener("click", stop, { once: true }); }, 0);
+}
+function sosText() {
+  const f = gps.fix; if (!f) return null;
+  return "🆘 ขอความช่วยเหลือ ตำแหน่งเรือ\n" + ddm(f.lat, "N", "S") + " " + ddm(f.lon, "E", "W") + "\n" + fmtDD(f) + "\nhttps://www.google.com/maps?q=" + f.lat.toFixed(6) + "," + f.lon.toFixed(6)
+    + "\nเวลา " + new Date(f.t).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
+}
+function sosShare() { const t = sosText(); if (!t) { toast("ยังไม่มีตำแหน่ง GPS", true); return; } if (navigator.share) navigator.share({ text: t }).catch(() => {}); else copyText(t); }
+function sosSms() { const t = sosText(); if (!t) { toast("ยังไม่มีตำแหน่ง GPS", true); return; } location.href = "sms:?&body=" + encodeURIComponent(t); }
+
+/* ================= night mode: dark red screen that keeps night vision ================= */
+function nightSet(on) {
+  document.documentElement.classList.toggle("night", on); store.set("night", on);
+  document.querySelectorAll(".nightbtn").forEach(b => b.classList.toggle("on", on));
+}
+function nightToggle() { nightSet(!document.documentElement.classList.contains("night")); }
+nightSet(!!store.get("night", false));
+
+/* ================= catch photo card to share ================= */
+async function catchCard(id) {
+  const e = logs.find(q => q.id === id); if (!e) return;
+  const W = 1080, H = e.img ? 1350 : 1080, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"), font = getComputedStyle(document.body).getPropertyValue("--text") || "sans-serif";
+  const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const ph = e.img ? await load(e.img) : null, logo = await load((document.querySelector(".credit img") || {}).src || "");
+  if (ph) { const s = Math.max(W / ph.width, H / ph.height); g.drawImage(ph, (W - ph.width * s) / 2, (H - ph.height * s) / 2, ph.width * s, ph.height * s); }
+  else { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#4FB0E6"); gr.addColorStop(1, "#0B5E97"); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+  const band = g.createLinearGradient(0, H - 520, 0, H); band.addColorStop(0, "rgba(5,20,35,0)"); band.addColorStop(.45, "rgba(5,20,35,.72)"); band.addColorStop(1, "rgba(5,20,35,.92)");
+  g.fillStyle = band; g.fillRect(0, H - 520, W, 520);
+  g.fillStyle = "#fff"; g.textBaseline = "alphabetic";
+  g.font = "700 92px " + font; g.fillText(e.fish + (e.n > 1 ? " × " + e.n : ""), 60, H - 250);
+  const d = new Date(e.t);
+  const sub = [e.kg ? e.kg + " กก." : "", d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" }) + " " + d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น."].filter(Boolean).join("  ·  ");
+  g.font = "600 44px " + font; g.fillText(sub, 62, H - 180);
+  const tags = [e.tide ? e.tide.dir : "", e.tide ? e.tide.range : "", e.moon || "", e.bait ? "เหยื่อ " + e.bait : ""].filter(Boolean);
+  g.font = "600 34px " + font; let x = 62;
+  tags.forEach(t => { const w = g.measureText(t).width + 40; if (x + w > W - 40) return; g.fillStyle = "rgba(255,255,255,.18)"; rr(g, x, H - 140, w, 56, 28); g.fill(); g.fillStyle = "#fff"; g.fillText(t, x + 20, H - 100); x += w + 14; });
+  if (logo) { g.save(); rr(g, W - 152, 40, 112, 112, 26); g.clip(); g.drawImage(logo, W - 152, 40, 112, 112); g.restore(); }
+  g.font = "600 30px " + font; g.fillStyle = "rgba(255,255,255,.9)"; g.textAlign = "right";
+  g.fillText("เช็คน้ำ เช็คลม · Toey Seafishingclub", W - 60, H - 36); g.textAlign = "left";
+  const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", .9));
+  const file = new File([blob], "catch-" + isoDay(d) + ".jpg", { type: "image/jpeg" });
+  openSheet('<h2>รูปพร้อมแชร์</h2><img src="' + URL.createObjectURL(blob) + '" alt="" style="width:100%;border-radius:14px">'
+    + '<p class="muted small">ไม่ใส่พิกัดหมายในรูป หมายไม่รั่ว</p><div class="btns"><button class="btn main" id="cc-share">แชร์</button><button class="btn" id="cc-save">บันทึกรูป</button></div>');
+  $("cc-share").onclick = () => {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: e.fish + " จากแอป เช็คน้ำ เช็คลม" }).catch(() => {});
+    else $("cc-save").click();
+  };
+  $("cc-save").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); };
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+/* ================= month calendar: spring/neap, moon and sea forecast for planning trips ================= */
+let calMonth = null;
+function calOpen(dm) {
+  const now = new Date();
+  if (!calMonth) calMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  if (dm) calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + dm, 1);
+  const y = calMonth.getFullYear(), mo = calMonth.getMonth(), n = new Date(y, mo + 1, 0).getDate();
+  const days = [];
+  for (let d = 1; d <= n; d++) {
+    const dt = new Date(y, mo, d);
+    if (!inRange(dt)) { days.push(null); continue; }
+    const x = dayIndex(dt) * 24; let a = 99, b = -99;
+    for (let q = 0; q <= 96; q += 2) { const v = level(x + q / 4); if (v < a) a = v; if (v > b) b = v; }
+    const r = (b - a) / station.maxRange, m = moon(new Date(y, mo, d, 12));
+    days.push({ d, dt, rng: b - a, cls: r > 0.72 ? "sp" : r < 0.45 ? "np" : "md", moon: m, v: wxDayVerdict(isoDay(dt)) });
+  }
+  const first = new Date(y, mo, 1).getDay(), today = isoDay(now);
+  const cells = Array(first).fill('<div class="cd e"></div>').concat(days.map(z => !z ? '<div class="cd e"></div>' :
+    '<button class="cd ' + z.cls + (isoDay(z.dt) === today ? " today" : "") + '" onclick="calPick(\'' + isoDay(z.dt) + '\')"><b>' + z.d + "</b><small>" + z.moon.text.replace("ขึ้น ", "ข").replace("แรม ", "ร").replace(" ค่ำ", "") + "</small>"
+    + '<i style="width:' + Math.round(z.rng / station.maxRange * 100) + '%"></i>' + (z.v ? '<span class="dot ' + z.v + '"></span>' : "") + "</button>"));
+  openSheet('<div class="cal"><div class="calhd"><button class="ibtn" onclick="calOpen(-1)" aria-label="เดือนก่อน">‹</button><h2>'
+    + calMonth.toLocaleDateString("th-TH", { month: "long", year: "numeric" }) + '</h2><button class="ibtn" onclick="calOpen(1)" aria-label="เดือนถัดไป">›</button></div>'
+    + '<p class="muted small" style="margin:0 0 8px">สถานี' + esc(stName(station)) + "</p>"
+    + '<div class="cgrid">' + ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"].map(w => '<div class="cw">' + w + "</div>").join("") + cells.join("") + "</div>"
+    + '<div class="legend" style="margin-top:10px"><span><i class="sw sp"></i>น้ำเกิด ขึ้นลงมาก</span><span><i class="sw md"></i>น้ำกลาง</span><span><i class="sw np"></i>น้ำตาย ขึ้นลงน้อย</span>'
+    + '<span><span class="dot good"></span>ทะเลดี (มีพยากรณ์ 7 วัน)</span></div><p class="muted small">ข = ข้างขึ้น ร = ข้างแรม ตัวเลขคือค่ำ แถบใต้วันคือน้ำขึ้นลงมากน้อย แตะวันเพื่อดูกราฟ</p></div>');
+}
+function calPick(day) {
+  const [y, m, d] = day.split("-").map(Number), now = new Date();
+  closeSheet(); show("tide");
+  dayOffset = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  cursorX = null; drawTide(); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ================= depth now at a mark: the depth you measured, corrected by today's tide ================= */
+function depthNow(m) {
+  const dep = parseFloat(String(m.depth || "").replace(",", "."));
+  if (!isFinite(dep) || dep <= 0) return null;
+  const st = nearStation(m.lat, m.lon).s, then = new Date(m.dt || m.t), now = new Date();
+  const a = tideAt(st.id, then), b = tideAt(st.id, now);
+  if (!a || !b) return null;
+  const x0 = dayIndex(now) * 24;
+  let lo = 99, hi = -99;
+  withStation(st.id, () => { for (let q = 0; q <= 96; q++) { const v = level(x0 + q / 4); if (v < lo) lo = v; if (v > hi) hi = v; } });
+  const base = dep - a.lv;
+  return { now: base + b.lv, lo: base + lo, hi: base + hi, diff: b.lv - a.lv, st };
+}
+setTimeout(() => { trkLoad().then(trkUi).catch(() => {}); }, 600);
 
 /* ---------- reports from the water (Firebase, free Spark plan) ---------- */
 const FB = {

@@ -99,6 +99,7 @@ js = "\n".join([
     open(os.path.join(D, "app1.js"), encoding="utf8").read(),
     harmf, maths, fishv, fishf, sunm,
     open(os.path.join(D, "app2.js"), encoding="utf8").read(),
+    open(os.path.join(D, "app4.js"), encoding="utf8").read(),
     reports, spots, users,
     open(os.path.join(D, "app3.js"), encoding="utf8").read(),
 ])

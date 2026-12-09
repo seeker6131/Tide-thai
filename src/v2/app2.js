@@ -494,7 +494,7 @@ function mxNav(on) {
       else map.setView([t.lat, t.lon], Math.max(map.getZoom(), 12), { animate: false });
       mapFollow(true);
     }, 80);
-  } else { if (!nav.on) wakeOff(); }
+  } else { trk.back = false; trk.backIdx = null; if (!nav.on && !trk.on) wakeOff(); }
   mxNavHud();
 }
 function mxNavHud() {
@@ -513,7 +513,7 @@ function mxNavHud() {
   h.innerHTML = '<div class="hd1"><b>' + esc(t.name) + "</b>" + (mx.arrived ? '<span class="arr">ถึงแล้ว</span>' : "") + "</div>"
     + '<div class="hgrid"><div><b>' + (d != null ? fmtDist(d) : "–") + "</b><span>ระยะ</span></div><div><b>" + (b != null ? Math.round(b) + "°" : "–") + "</b><span>" + (b != null ? dir16(b) : "ทิศ") + "</span></div>"
     + "<div><b>" + spd + "</b><span>นอต</span></div><div><b>" + eta + "</b><span>ถึงใน</span></div></div>"
-    + '<div class="hbtns"><button onclick="navOpen(mx.tgt)">เข็มทิศ</button><button onclick="mapFollow(true)">ตามเรือ</button><button class="stop" onclick="mxNav(false)">หยุดนำทาง</button></div>';
+    + '<div class="hbtns"><button onclick="navOpen(mx.tgt)">เข็มทิศ</button><button onclick="mapFollow(true)">ตามเรือ</button><button class="sosb" onclick="sosOpen()">SOS</button><button class="stop" onclick="mxNav(false)">หยุดนำทาง</button></div>';
 }
 function mxRefresh() { mxCenter(); mxTgtDraw(); mxNavHud(); msDraw(); try { marksList(); } catch (e) {} }
 
@@ -648,6 +648,7 @@ async function marksOpen() {
   await marksLoad();
   mapInit(); setTimeout(() => map.invalidateSize(), 60);
   marksDraw(); marksList(); markMode(mMode);
+  await trkLoad(); trkDraw();
   gpsStart(); gpsUi();
 }
 async function pinHere() {
@@ -713,7 +714,9 @@ async function markSave() {
   const e = my.editing; if (!e) return;
   const name = $("mf-name").value.trim() || "หมาย " + (my.list.length + 1);
   const data = { name, type: e.type, fish: $("mf-fish").value.trim(), depth: $("mf-depth").value.trim(), note: $("mf-note").value.trim() };
-  if (e.id) Object.assign(my.list.find(q => q.id === e.id), data);
+  const old = e.id ? my.list.find(q => q.id === e.id) : null;
+  if (data.depth && (!old || old.depth !== data.depth)) data.dt = Date.now();
+  if (e.id) Object.assign(old, data);
   else my.list.push(Object.assign({ id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), lat: +e.lat.toFixed(6), lon: +e.lon.toFixed(6), acc: e.acc, t: Date.now() }, data));
   await marksSave(); closeSheet(); marksDraw(); marksList();
   toast(e.id ? "แก้ไขแล้ว" : "ปักหมาย " + name + " แล้ว");
@@ -726,13 +729,21 @@ function markSheet(id) {
     + new Date(m.t).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" }) + (m.acc ? " แม่นยำ ±" + m.acc + " ม." : "") + "</p>"
     + (f ? '<p class="note blue" style="margin:0 0 10px">ห่างจากคุณ <b>' + fmtDist(dist(f, m)) + "</b> ทิศ " + Math.round(bearing(f, m)) + "° (" + dir16(bearing(f, m)) + ")</p>" : "")
     + coordRow("องศา ลิปดา (โซนาร์)", fmtDDM(m)) + coordRow("ทศนิยม", fmtDD(m)) + coordRow("องศา ลิปดา ฟิลิปดา", fmtDMS(m))
-    + (m.fish ? "<p><b>ปลา</b> " + esc(m.fish) + "</p>" : "") + (m.depth ? "<p><b>ลึก</b> " + esc(m.depth) + " ม.</p>" : "")
+    + (m.fish ? "<p><b>ปลา</b> " + esc(m.fish) + "</p>" : "") + depthHtml(m)
     + (m.note ? '<p style="white-space:pre-wrap">' + esc(m.note) + "</p>" : "")
     + '<div class="btns"><button class="btn main" onclick="mxNavMark(\'' + m.id + '\')">นำทางบนแผนที่</button><button class="btn" onclick="navOpen(\'' + m.id + '\')">เข็มทิศชี้ทาง</button>'
     + '<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=' + m.lat + "," + m.lon + '" target="_blank" rel="noopener">Google Maps</a></div>'
     + '<div class="btns"><button class="btn" onclick="shareMark(\'' + m.id + '\')">แชร์พิกัด</button><button class="btn" onclick="markForm(null,\'' + m.id + '\')">แก้ไข</button>'
     + '<button class="btn" onclick="markToPublic(\'' + m.id + '\')">ปักให้น้าๆ เห็น</button><button class="btn danger" onclick="markDel(\'' + m.id + '\')">ลบ</button></div>');
   if (map) map.setView([m.lat, m.lon], Math.max(map.getZoom(), 13));
+}
+function depthHtml(m) {
+  if (!m.depth) return "";
+  const d = depthNow(m);
+  if (!d) return "<p><b>ลึก</b> " + esc(m.depth) + " ม.</p>";
+  return '<div class="depthnow"><div><span>ลึกตอนนี้ประมาณ</span><b>' + d.now.toFixed(1) + ' ม.</b></div><div><span>วันนี้ตื้นสุด</span><b>' + d.lo.toFixed(1)
+    + '</b></div><div><span>ลึกสุด</span><b>' + d.hi.toFixed(1) + '</b></div></div><p class="muted small" style="margin:4px 0 10px">วัดได้ ' + esc(m.depth) + " ม. ตอนปัก ปรับตามระดับน้ำสถานี"
+    + esc(stName(d.st)) + " (ตอนนี้น้ำ" + (d.diff >= 0 ? "สูงกว่า" : "ต่ำกว่า") + "ตอนวัด " + Math.abs(d.diff).toFixed(1) + " ม.) ใช้คร่าวๆ เท่านั้น</p>";
 }
 function coordRow(label, v) {
   return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><span class="muted small">' + label
@@ -804,7 +815,7 @@ function anchorWatch() { navOpen(null); unlockAudio(); }
 function navClose() {
   nav.on = false; gps.fns.delete(navUpdate); compassStop(); wakeOff(); alarmStop(); nav.anchor = null;
   $("navscr").hidden = true; $("navscr").className = "navscr";
-  if (mx.nav) wakeOn(); else if (current !== "marks") gpsStop();
+  if (mx.nav) wakeOn(); else if (current !== "marks" && !trk.on && !dr.on) gpsStop();
 }
 function navShell() {
   const m = nav.target;
@@ -1002,7 +1013,7 @@ function logSheet(id) {
     + (mk ? "<p><b>หมาย</b> " + esc(mk.name) + "</p>" : "") + (e.kg ? "<p><b>น้ำหนัก</b> " + esc(e.kg) + " กก.</p>" : "")
     + (e.bait ? "<p><b>เหยื่อ</b> " + esc(e.bait) + "</p>" : "") + (e.depth ? "<p><b>ลึก</b> " + esc(e.depth) + " ม.</p>" : "")
     + (e.note ? '<p style="white-space:pre-wrap">' + esc(e.note) + "</p>" : "")
-    + '<div class="btns"><button class="btn" onclick="logForm(\'' + e.id + '\')">แก้ไข</button>' + (mk ? '<button class="btn" onclick="show(\'marks\');setTimeout(()=>markSheet(\'' + mk.id + '\'),300)">ดูหมาย</button>' : "")
+    + '<div class="btns"><button class="btn main" onclick="catchCard(\'' + e.id + '\')">ทำรูปแชร์</button><button class="btn" onclick="logForm(\'' + e.id + '\')">แก้ไข</button>' + (mk ? '<button class="btn" onclick="show(\'marks\');setTimeout(()=>markSheet(\'' + mk.id + '\'),300)">ดูหมาย</button>' : "")
     + '<button class="btn danger" onclick="logDel(\'' + e.id + '\')">ลบ</button></div>');
 }
 async function logDel(id) { if (!confirm("ลบบันทึกนี้?")) return; logs = logs.filter(q => q.id !== id); await logSave(); closeSheet(); logRender(); toast("ลบแล้ว"); }
@@ -1048,7 +1059,8 @@ async function installApp() {
 /* ================= app shell ================= */
 function show(name) {
   if (!document.getElementById(name) || !document.querySelector("#" + name + ".page")) name = "tide";
-  if (current === "marks" && name !== "marks" && !nav.on) gpsStop();
+  if (current === "marks" && name !== "marks" && dr.on) driftClose();
+  if (current === "marks" && name !== "marks" && !nav.on && !trk.on) gpsStop();
   if (current === "marks" && name !== "marks") { my.placing = false; if (ms.on) msToggle(false); if (mx.nav) mxNav(false); if (document.body.classList.contains("mapfull")) mapFull(); }
   if (current === "sea" && name !== "sea" && rad.on) radarToggle();
   current = name;

@@ -10,6 +10,8 @@
     <span class="offline" id="offpill" hidden>ออฟไลน์</span>
     <button class="ibtn" id="favbtn" onclick="toggleFav()" aria-label="ปักดาวสถานีนี้" aria-pressed="false">
       <svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
+    <button class="ibtn nightbtn" onclick="nightToggle()" aria-label="โหมดกลางคืนจอแดง">
+      <svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <button class="ibtn" onclick="nearMe()" aria-label="เลือกสถานีใกล้ฉัน">
       <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
   </div>
@@ -64,7 +66,7 @@
   </div>
 
   <div class="card">
-    <h2>15 วันข้างหน้า</h2>
+    <h2 style="display:flex;align-items:center">15 วันข้างหน้า<button class="lnk" style="margin-left:auto;font-size:15px" onclick="calOpen()">ดูทั้งเดือน ›</button></h2>
     <p class="sub">แถบยาว น้ำขึ้นลงมาก (น้ำเกิด) จุดสีคือสภาพทะเลจากพยากรณ์ แตะวันเพื่อดูกราฟ</p>
     <div id="week"></div>
   </div>
@@ -85,7 +87,7 @@
   </div>
   <p class="credit"><img src="@@LOGOSRC@@" width="34" height="34" alt=""><span>สร้างโดย <b>Toey Seafishingclub</b></span></p>
   <p class="foot" id="users" hidden></p>
-  <p class="foot">เวอร์ชัน 2.3</p>
+  <p class="foot">เวอร์ชัน 2.4</p>
 </section>
 
 <!-- ===================== ทะเล ===================== -->
@@ -148,7 +150,9 @@
     <div class="mx-menu" id="mx-menu" hidden></div>
     <div class="mx-hud" id="mx-hud" hidden></div>
     <div class="mx-hud mx-measbox" id="mx-measbox" hidden></div>
+    <div class="mx-hud mx-drift" id="mx-drift" hidden></div>
     <div class="mapbtns">
+      <button class="ibtn nightbtn" onclick="nightToggle()" aria-label="โหมดกลางคืนจอแดง"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
       <button class="ibtn" id="mx-full" onclick="mapFull()" aria-label="ขยายแผนที่เต็มจอ"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="ibtn" id="mx-follow" onclick="mapFollow()" aria-label="ล็อกแผนที่ตามตำแหน่งเรือ"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
       <button class="ibtn" id="mx-meas" onclick="msToggle()" aria-label="วัดระยะ"><svg class="i" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></button>
@@ -157,6 +161,12 @@
   </div>
 
   <div id="mine-panel">
+    <div class="tools">
+      <button onclick="driftOpen()"><svg class="i" viewBox="0 0 24 24"><path d="M3 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/><path d="M7 11l5-6 5 6M12 5v8"/></svg>วัดเรือลอย<small>หาจุดปล่อยลอยผ่านหมาย</small></button>
+      <button onclick="trkToggle()" id="trk-btn2"><svg class="i" viewBox="0 0 24 24"><path d="M4 19c4 0 3-6 7-6s3-6 7-6"/><circle cx="4" cy="19" r="1.6"/><circle cx="18" cy="7" r="1.6"/></svg><span id="trk-btn">บันทึกเส้นทาง</span><small>ย้อนกลับทางเดิมได้</small></button>
+      <button class="sos" onclick="sosOpen()"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>ฉุกเฉิน<small>ส่งพิกัด โทรแจ้ง</small></button>
+    </div>
+    <p class="trkinfo" id="trk-info"></p>
     <div class="card" style="margin-top:12px">
       <div class="gpsbar">
         <b>GPS ของเครื่อง</b>
