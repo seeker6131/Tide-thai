@@ -68,7 +68,7 @@ async function liveTidy() {
 
 /* ---------- the bell ---------- */
 function bellOpen() {
-  openSheet('<h2>การแจ้งเตือน</h2><div id="bell-list"></div><p class="muted small">แจ้งเตือนเก็บไว้ 7 วัน</p>');
+  openSheet('<h2>การแจ้งเตือน</h2><div id="push-box">' + pushBox() + '</div><div id="bell-list"></div><p class="muted small">แจ้งเตือนเก็บไว้ 7 วัน</p>');
   bellRender();
   store.set("seenNotes", Date.now()); liveBadge();
 }
@@ -82,10 +82,15 @@ function bellRender() {
 async function noteGo(id) {
   const n = live.notes.find(q => q.id === id); closeSheet();
   if (current !== "report") show("report");
-  if (!n) return;
-  live.open[n.post] = true;
-  await liveWait(n.post);
-  const el = document.getElementById("post-" + n.post);
+  if (n) await postGo(n.post);
+}
+/* open the community page at one post (from the bell or from a phone notification) */
+async function postGo(post) {
+  if (current !== "report") show("report");
+  rpOpen();
+  live.open[post] = true;
+  await liveWait(post);
+  const el = document.getElementById("post-" + post);
   if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); }
   else toast("โพสต์นี้ถูกลบหรือหมดอายุแล้ว", true);
 }
@@ -175,7 +180,6 @@ async function comSend(id) {
     who.delete(rp.uid); who.delete(undefined); who.delete("");
     [...who].slice(0, 20).forEach(u => b.set(fs.doc(fs.collection(db, "notes")), { to: u, from: rp.uid, name, kind: u === p.uid ? "comment" : "reply", post: id, text: text.slice(0, 120), t: fs.serverTimestamp() }));
     await b.commit();
-    pushPing("comment", id);
   } catch (e) { i.value = text; toast(rpErr(e), true); }
   finally { i.disabled = false; }
 }
@@ -195,14 +199,8 @@ async function feedAdd(post, place) {
   try {
     const { fs, db } = await rpInit();
     await fs.addDoc(fs.collection(db, "feed"), { post, uid: rp.uid, name: rp.name, place: place || "", t: fs.serverTimestamp() });
-    pushPing("post", post);
   } catch (e) {}
 }
-/* Web push (phase 2, Cloudflare Worker): set PUSH_URL to switch it on. Until then this does nothing. */
-const PUSH_URL = "";
-function pushPing(kind, post) {
-  if (!PUSH_URL) return;
-  fetch(PUSH_URL + "/ping", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, post, uid: rp.uid }) }).catch(() => {});
-}
+/* Phone notifications are sent by the server when a comment or a feed record is written (cf.js, worker.js). */
 addEventListener("online", () => { if (!live.started) setTimeout(liveStart, 2000); });
 setTimeout(liveStart, 2500);

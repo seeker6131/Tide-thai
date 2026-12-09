@@ -55,6 +55,18 @@ reports = rep(reports, """  const app = a.initializeApp(FB), auth = au.getAuth(a
 reports = rep(reports, "  fb = { fs, db: fs.getFirestore(app) };", """  const db = fs.getFirestore(app);
   if (emu) fs.connectFirestoreEmulator(db, emu, 8080);
   fb = { fs: Object.assign({}, fs, { getCount: fs.getCountFromServer }), db };""")
+# v2.6: the community runs on our own Cloudflare Worker (cf.js), not Firebase
+reports = re.sub(r'async function rpInit\(\) \{.*?\n\}\n', """async function rpInit() {
+  if (fb) return fb;
+  await cfDev();
+  fb = { fs: cfFs, db: cfDb };
+  rp.uid = cfMe.uid;
+  const ad = await cfFs.getDoc(cfFs.doc(cfDb, "admins", rp.uid)).catch(() => null);
+  rp.admin = !!(ad && ad.exists());
+  return fb;
+}
+""", reports, count=1, flags=re.S)
+assert "cfDev()" in reports and "initializeApp" not in reports
 reports = re.sub(r'async function rpLoad\(force\) \{.*?\n\}\n', '', reports, flags=re.S)
 reports = re.sub(r'function rpRender\(\) \{.*?\n\}\n', '', reports, flags=re.S)
 assert "function rpLoad" not in reports and "function rpRender" not in reports
@@ -114,7 +126,7 @@ js = "\n".join([
     harmf, maths, fishv, fishf, sunm,
     open(os.path.join(D, "app2.js"), encoding="utf8").read(),
     open(os.path.join(D, "app4.js"), encoding="utf8").read(),
-    reports, open(os.path.join(D, "app5.js"), encoding="utf8").read(), spots, users,
+    reports, open(os.path.join(D, "app5.js"), encoding="utf8").read(), open(os.path.join(D, "cf.js"), encoding="utf8").read(), spots, users,
     open(os.path.join(D, "app3.js"), encoding="utf8").read(),
 ])
 html = (head + body

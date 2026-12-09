@@ -1,0 +1,199 @@
+/* ================= Cloudflare backend (v2.6, replaces Firebase) =================
+   The app's community code still makes Firestore-style calls (collection, query, onSnapshot...).
+   cfFs answers them with requests to our own Worker. Live updates come over one WebSocket:
+   when something changes the server says which collection, and each open listener reloads. */
+const CF_API = (() => { try { return localStorage.getItem("cfApi"); } catch (e) { return null; } })() || "https://sfc-app-test.egowenit.workers.dev";
+let cfMe = null;
+const cfDb = { api: CF_API };
+class CfTs {
+  constructor(ms) { this.ms = ms; this.seconds = Math.floor(ms / 1000); this.nanoseconds = (ms % 1000) * 1e6; }
+  toMillis() { return this.ms; }
+  toDate() { return new Date(this.ms); }
+  toJSON() { return { __ts: this.ms }; }
+  static fromMillis(ms) { return new CfTs(ms); }
+  static now() { return new CfTs(Date.now()); }
+}
+function cfId() {
+  const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", r = crypto.getRandomValues(new Uint8Array(20));
+  return Array.from(r, x => a[x % 62]).join("");
+}
+function cfDec(d) {
+  const o = Object.assign({}, d);
+  for (const k in o) if (o[k] && typeof o[k] === "object" && "__ts" in o[k]) o[k] = new CfTs(o[k].__ts);
+  return o;
+}
+function cfErr(code, msg) { const e = new Error(msg || code); e.code = code; return e; }
+async function cfCall(path, body) {
+  const h = { "content-type": "application/json" };
+  if (cfMe) { h["x-uid"] = cfMe.uid; h["x-key"] = cfMe.key; }
+  let r;
+  try { r = await fetch(CF_API + path, { method: "POST", headers: h, body: JSON.stringify(body || {}) }); }
+  catch (e) { throw cfErr("unavailable"); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw cfErr(j.error || "unavailable", j.msg);
+  return j;
+}
+/* each phone or browser gets its own id and a secret key, made by the server once and kept on the device */
+async function cfDev() {
+  if (cfMe) return cfMe;
+  try { cfMe = JSON.parse(localStorage.getItem("cfDev")); } catch (e) {}
+  if (!cfMe || !cfMe.uid || !cfMe.key) {
+    cfMe = null;
+    const r = await cfCall("/reg");
+    cfMe = { uid: r.uid, key: r.key };
+    try { localStorage.setItem("cfDev", JSON.stringify(cfMe)); } catch (e) {}
+  }
+  return cfMe;
+}
+function cfSnap(col, docs, prev) {
+  const list = docs.map(x => {
+    const data = cfDec(x.data), ref = { kind: "doc", col, id: x.id };
+    return { id: x.id, ref, exists: () => true, data: () => data, metadata: { hasPendingWrites: false, fromCache: false }, _j: JSON.stringify(x.data) };
+  });
+  const changes = [];
+  if (prev) {
+    const seen = new Set();
+    list.forEach(d => { seen.add(d.id); const p = prev.get(d.id); if (p === undefined) changes.push({ type: "added", doc: d }); else if (p !== d._j) changes.push({ type: "modified", doc: d }); });
+    prev.forEach((j, id) => { if (!seen.has(id)) changes.push({ type: "removed", doc: { id, data: () => cfDec(JSON.parse(j)), metadata: { hasPendingWrites: false } } }); });
+  } else list.forEach(d => changes.push({ type: "added", doc: d }));
+  return { docs: list, size: list.length, empty: !list.length, forEach: f => list.forEach(f), docChanges: () => changes, metadata: { fromCache: false, hasPendingWrites: false } };
+}
+const cfQ = q => q.kind === "col" ? { col: q.col, where: [], order: null, limit: 0 } : q;
+const cfFs = {
+  Timestamp: CfTs,
+  collection: (db, col) => ({ kind: "col", col }),
+  doc: (a, col, id) => a && a.kind === "col" ? { kind: "doc", col: a.col, id: col || cfId() } : { kind: "doc", col, id },
+  where: (f, op, v) => ({ w: [f, op, v] }),
+  orderBy: (f, dir) => ({ o: [f, dir || "asc"] }),
+  limit: n => ({ l: n }),
+  query: (c, ...cs) => {
+    const q = { kind: "q", col: c.col, where: [], order: null, limit: 0 };
+    cs.forEach(x => { if (x.w) q.where.push(x.w); if (x.o) q.order = x.o; if (x.l) q.limit = x.l; });
+    return q;
+  },
+  serverTimestamp: () => ({ __st: 1 }),
+  deleteField: () => ({ __del: 1 }),
+  async getDocs(q) { q = cfQ(q); const r = await cfCall("/q", q); return cfSnap(q.col, r.docs, null); },
+  async getDoc(ref) {
+    const r = await cfCall("/get", { col: ref.col, id: ref.id }), d = r.doc ? cfDec(r.doc.data) : undefined;
+    return { id: ref.id, ref, exists: () => !!r.doc, data: () => d };
+  },
+  async addDoc(c, data) { const id = cfId(); await cfCall("/w", { ops: [{ op: "add", col: c.col, id, data }] }); live.cfKick(c.col); return { kind: "doc", col: c.col, id }; },
+  async setDoc(ref, data) { await cfCall("/w", { ops: [{ op: "set", col: ref.col, id: ref.id, data }] }); live.cfKick(ref.col); },
+  async updateDoc(ref, data) { await cfCall("/w", { ops: [{ op: "update", col: ref.col, id: ref.id, data }] }); live.cfKick(ref.col); },
+  async deleteDoc(ref) { await cfCall("/w", { ops: [{ op: "delete", col: ref.col, id: ref.id }] }); live.cfKick(ref.col); },
+  writeBatch() {
+    const ops = [];
+    return {
+      set(ref, data) { ops.push({ op: "set", col: ref.col, id: ref.id, data }); return this; },
+      update(ref, data) { ops.push({ op: "update", col: ref.col, id: ref.id, data }); return this; },
+      delete(ref) { ops.push({ op: "delete", col: ref.col, id: ref.id }); return this; },
+      async commit() { if (ops.length) await cfCall("/w", { ops }); ops.forEach(o => live.cfKick(o.col)); },
+    };
+  },
+  async getCount(c) { const r = await cfCall("/count", { col: c.col }); return { data: () => ({ count: r.count }) }; },
+  /* a live query: load now, then again whenever the server says this collection changed */
+  onSnapshot(q, cb, onErr) {
+    q = cfQ(q);
+    const L = { q, cb, onErr, prev: null, timer: 0, busy: false, again: false, off: false };
+    L.load = async () => {
+      if (L.off) return;
+      if (L.busy) { L.again = true; return; }
+      L.busy = true;
+      try {
+        const r = await cfCall("/q", q);
+        if (!L.off) { const s = cfSnap(q.col, r.docs, L.prev); L.prev = new Map(s.docs.map(d => [d.id, d._j])); cb(s); }
+      } catch (e) { if (onErr && !L.off) onErr(e); }
+      L.busy = false;
+      if (L.again) { L.again = false; L.load(); }
+    };
+    live.cfL.add(L); cfSock(); L.load();
+    return () => { L.off = true; live.cfL.delete(L); };
+  },
+};
+live.cfL = new Set();
+/* reload listeners of a collection, a moment later and spread out so 700 phones do not all ask at once */
+live.cfKick = (col, spread) => live.cfL.forEach(L => {
+  if (L.q.col !== col) return;
+  clearTimeout(L.timer);
+  L.timer = setTimeout(L.load, spread ? 150 + Math.random() * 900 : 30);
+});
+function cfSock() {
+  if (live.ws || !cfMe || document.hidden) return;
+  let ws;
+  try { ws = new WebSocket(CF_API.replace(/^http/, "ws") + "/ws?uid=" + encodeURIComponent(cfMe.uid)); } catch (e) { return; }
+  live.ws = ws;
+  ws.onopen = () => {
+    live.wsTry = 0;
+    if (live.wsWasDown) live.cfL.forEach(L => L.load());
+    live.wsWasDown = false;
+    clearInterval(live.wsPing); live.wsPing = setInterval(() => { try { ws.send("ping"); } catch (e) {} }, 45000);
+  };
+  ws.onmessage = ev => { let m = null; try { m = JSON.parse(ev.data); } catch (e) {} if (m && m.cols) m.cols.forEach(c => live.cfKick(c, true)); };
+  ws.onclose = () => {
+    clearInterval(live.wsPing);
+    if (live.ws === ws) live.ws = null;
+    live.wsWasDown = true;
+    if (!live.cfL.size || document.hidden) return;
+    live.wsTry = Math.min((live.wsTry || 0) + 1, 6);
+    setTimeout(cfSock, 1000 * Math.pow(2, live.wsTry));
+  };
+}
+/* close the connection while the app is in the background (push takes over), reopen and catch up on return */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (live.ws) { const w = live.ws; live.ws = null; live.wsWasDown = true; try { w.close(); } catch (e) {} } }
+  else if (live.cfL.size) { cfSock(); live.cfL.forEach(L => L.load()); }
+});
+
+/* ---------- notifications on the phone (web push) ---------- */
+function pushSupported() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+function pushIsIos() { return /iPhone|iPad|iPod/.test(navigator.userAgent); }
+function pushStandalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+function pushState() {
+  if (!pushSupported()) return pushIsIos() && !pushStandalone() ? "ios-install" : "no";
+  if (Notification.permission === "denied") return "denied";
+  try { return localStorage.getItem("pushOn") === "1" && Notification.permission === "granted" ? "on" : "off"; } catch (e) { return "off"; }
+}
+function pushBox() {
+  const s = pushState();
+  const t = {
+    on: '<div class="pushbox on"><b>แจ้งเตือนเข้ามือถือ: เปิดอยู่</b><small>เด้งเตือนเมื่อมีคนคอมเมนต์ ตอบกลับ หรือโพสต์รายงานใหม่ แม้ปิดแอป</small><button class="lnk" onclick="pushOff()">ปิดแจ้งเตือน</button></div>',
+    off: '<div class="pushbox"><b>เปิดแจ้งเตือนเข้ามือถือ</b><small>รู้ทันทีเมื่อมีคนคอมเมนต์โพสต์ของคุณ หรือมีรายงานใหม่จากทะเล แม้ปิดแอปอยู่</small><button class="btn pri" onclick="pushOn()">เปิดแจ้งเตือน</button></div>',
+    "ios-install": '<div class="pushbox"><b>iPhone: ติดตั้งแอปก่อนจึงจะเด้งแจ้งเตือนได้</b><small>กดปุ่มแชร์ ⬆ ใน Safari เลือก “เพิ่มไปยังหน้าจอโฮม” แล้วเปิดแอปจากหน้าโฮม (iOS 16.4 ขึ้นไป)</small></div>',
+    denied: '<div class="pushbox"><b>แจ้งเตือนถูกปิดไว้ในเครื่อง</b><small>เปิดได้ที่ ตั้งค่าเครื่อง › การแจ้งเตือน › แอปนี้ (หรือเว็บไซต์นี้ในเบราว์เซอร์)</small></div>',
+    no: "",
+  };
+  return t[s] || "";
+}
+async function pushOn() {
+  try {
+    if (Notification.permission !== "granted" && (await Notification.requestPermission()) !== "granted") { toast("ยังไม่ได้อนุญาตการแจ้งเตือน", true); bellRender(); return; }
+    await rpInit();
+    const reg = await navigator.serviceWorker.ready, vk = (await (await fetch(CF_API + "/vapid")).json()).key;
+    if (!vk) throw cfErr("unavailable");
+    const raw = atob(vk.replace(/-/g, "+").replace(/_/g, "/")), key = Uint8Array.from(raw, c => c.charCodeAt(0));
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    await cfCall("/push/sub", { sub: sub.toJSON(), posts: true });
+    try { localStorage.setItem("pushOn", "1"); } catch (e) {}
+    toast("เปิดแจ้งเตือนแล้ว");
+  } catch (e) { toast("เปิดแจ้งเตือนไม่สำเร็จ " + (e && e.code ? rpErr(e) : ""), true); }
+  if ($("push-box")) $("push-box").innerHTML = pushBox();
+}
+async function pushOff() {
+  try {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub) { await cfCall("/push/unsub", { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); }
+  } catch (e) {}
+  try { localStorage.setItem("pushOn", "0"); } catch (e) {}
+  if ($("push-box")) $("push-box").innerHTML = pushBox();
+}
+/* tapping a notification opens the app at #post=<id> */
+function pushOpenFromHash() {
+  const m = /[#&]post=([A-Za-z0-9]+)/.exec(location.hash || "");
+  if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  setTimeout(() => { postGo(m[1]).catch(() => {}); }, 800);
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", ev => { if (ev.data && ev.data.post) postGo(ev.data.post).catch(() => {}); });
+setTimeout(pushOpenFromHash, 1200);

@@ -2,7 +2,7 @@
    The app page is network-first so updates arrive at once, with the cached copy
    used when there is no signal. Map tiles the user has already looked at are kept
    (no bulk download: OpenStreetMap does not allow it). */
-const V = "sfc-v2.5";
+const V = "sfc-v2.6";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
@@ -38,4 +38,22 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (u.origin === location.origin) e.respondWith(caches.match(r).then(hit => hit || fetch(r)));
+});
+/* Phone notifications from the community server (comments, replies, new reports). */
+self.addEventListener("push", e => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch (x) { m = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(m.title || "เช็คน้ำ เช็คลม", {
+    body: m.body || "", icon: "./icon.png", badge: "./icon.png", tag: m.post ? "post-" + m.post : undefined, renotify: !!m.post,
+    data: { post: m.post || "" },
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const post = (e.notification.data && e.notification.data.post) || "";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    const w = list.find(c => "focus" in c);
+    if (w) { w.postMessage({ post }); return w.focus(); }
+    return self.clients.openWindow("./" + (post ? "#post=" + post : ""));
+  }));
 });
