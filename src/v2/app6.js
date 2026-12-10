@@ -1,5 +1,5 @@
 /* ================= ตำราหมึก: a squid fishing guide for beginners (v2.7) =================
-   Everything is drawn here as SVG (no product photos: those belong to the makers).
+   Drawn as SVG, plus cartoon pictures the owner supplied (sqimg.js); no product photos: those belong to the makers.
    Facts follow common Japanese eging practice as published by Yamashita, Daiwa and Shimano
    and Japanese fishing guides; shown with a "beginner's guide only" note. */
 
@@ -15,7 +15,14 @@ const SQ_TAPE = {
 };
 let sqSeq = 0;
 /* side view of an egi: lead under the nose on the left, the crown of hooks on the right */
+/* a cartoon picture fitted into an svg box, so it also works inside the drawn scenes */
+function sqImgSvg(key, vw, vh, w) {
+  const m = SQ_IMG[key], iw = Math.min(vw, vh * m[1] / m[2]), ih = iw * m[2] / m[1];
+  return '<svg viewBox="0 0 ' + vw + ' ' + vh + '" width="' + w + '" aria-hidden="true"><image href="' + m[0] + '" x="' + ((vw - iw) / 2).toFixed(1)
+    + '" y="' + ((vh - ih) / 2).toFixed(1) + '" width="' + iw.toFixed(1) + '" height="' + ih.toFixed(1) + '"/></svg>';
+}
 function egiSvg(cloth, tape, w) {
+  if (typeof SQ_IMG !== "undefined" && SQ_IMG[cloth + "_" + tape]) return sqImgSvg(cloth + "_" + tape, 220, 84, w || 200).replace("<svg ", '<svg class="egi" ');
   const c = SQ_CLOTH[cloth] || SQ_CLOTH.orange, t = SQ_TAPE[tape] || SQ_TAPE.gold, id = "eg" + (++sqSeq);
   const stops = t[1].map((col, i) => '<stop offset="' + Math.round(i * 100 / (t[1].length - 1)) + '%" stop-color="' + col + '"/>').join("");
   return '<svg class="egi" viewBox="0 0 220 84" width="' + (w || 200) + '" aria-hidden="true"><defs>'
@@ -43,6 +50,7 @@ function egiSvg(cloth, tape, w) {
 /* the three squids a Thai beginner meets */
 function squidSvg(kind, w) {
   const W = w || 120;
+  if (typeof SQ_IMG !== "undefined" && SQ_IMG[kind === "kradong" ? "kradong" : ""]) return sqImgSvg("kradong", 160, 96, W);
   if (kind === "hom") return '<svg viewBox="0 0 160 70" width="' + W + '" aria-hidden="true"><path d="M20 35 Q60 4 112 18 Q122 35 112 52 Q60 66 20 35 Z" fill="#E9B88F"/>'
     + '<path d="M28 26 Q70 -2 116 16 L112 22 Q70 8 32 30 Z M28 44 Q70 72 116 54 L112 48 Q70 62 32 40 Z" fill="#D9966A" opacity=".9"/>'
     + '<circle cx="104" cy="31" r="4" fill="#233"/><path d="M114 30 Q140 24 156 18 M114 34 Q140 34 158 34 M114 38 Q140 44 156 50 M116 32 Q136 28 150 26 M116 36 Q136 40 150 42" stroke="#D9966A" stroke-width="3" fill="none" stroke-linecap="round"/>'
@@ -69,7 +77,7 @@ function moveSvg(kind) {
     + '<path d="M0 126 Q60 120 120 126 T240 124 T320 126 V150 H0Z" fill="#D9C08A"/><g fill="#C2A46E"><circle cx="40" cy="134" r="3"/><circle cx="150" cy="138" r="2.4"/><circle cx="260" cy="134" r="3"/></g>'
     + '<path d="M300 30 L280 118 Q240 122 210 120 L200 120 M170 121 Q140 122 120 121 M90 121 Q70 122 50 121" stroke="#FF7A1A" stroke-width="2.4" fill="none" stroke-dasharray="5 4"/>'
     + lbl(150, 106, "หยุด 3-5 วิ") + lbl(60, 106, "หยุด") + lbl(206, 60, "ลากช้าๆ") + lbl(206, 74, "ให้โยแตะพื้นทราย")
-    + '<g transform="translate(14 104) scale(.3)">' + egiSvg("orange", "red", 120).replace(/^<svg[^>]*>|<\/svg>$/g, "") + '</g>'
+    + '<g transform="translate(14 104) scale(.3)">' + egiSvg("brown", "red", 120).replace(/^<svg[^>]*>|<\/svg>$/g, "") + '</g>'
     + '<g transform="translate(220 112) scale(.45)">' + squidSvg("kradong", 120).replace(/^<svg[^>]*>|<\/svg>$/g, "") + '</g></svg>';
   if (kind === "tiprun") return '<svg viewBox="0 0 320 150" class="ill" aria-hidden="true">' + sea
     + '<path d="M0 132 Q80 124 160 130 T320 128 V150 H0Z" fill="#D9C08A"/>'
@@ -91,8 +99,8 @@ function moveSvg(kind) {
 function egiParts() {
   return '<div class="egiparts">' + egiSvg("pink", "gold", 300)
     + '<span style="left:0;top:92%">ตะกั่วหัว<br><small>ทำให้จมหัวลง</small></span><span style="left:12%;top:-2%">ตา</span>'
-    + '<span style="left:40%;top:-4%">ผ้า (สีผ้า)</span><span style="left:36%;top:92%">เทปท้อง (สีพื้นใต้ผ้า)</span>'
-    + '<span style="left:58%;top:-4%">ครีบขนนก</span><span style="left:80%;top:84%">ตะขอร่ม<br><small>ไม่มีเงี่ยง</small></span></div>';
+    + '<span style="left:42%;top:-4%">ผ้า (สีผ้า)</span><span style="left:52%;top:90%">เทปท้อง<br><small>สีพื้นใต้ผ้า</small></span>'
+    + '<span style="left:27%;top:90%">ครีบ</span><span style="left:80%;top:84%">ตะขอร่ม<br><small>ไม่มีเงี่ยง</small></span></div>';
 }
 
 /* ---------- lessons ---------- */
@@ -122,7 +130,7 @@ const SQ_LESSONS = [
     + '<li>ถ้าสายหย่อนก่อนนับครบ แปลว่าถึงพื้นแล้ว หรือหมึกกอดโยกลางทาง ลองตวัดเบาๆ</li></ul>'
     + '<button class="btn main full" onclick="sqTimer()">⏱️ เปิดตัวนับจมโย</button>'],
   ["color", "สีโย เลือกยังไง", () => '<div class="egirow">'
-    + [["brown", "gold", "แดดจ้า น้ำใส"], ["pink", "gold", "เช้ามืด โพล้เพล้"], ["orange", "red", "น้ำขุ่น ครึ้ม"], ["white", "glow", "กลางคืนมืด"]]
+    + [["olive", "silver", "แดดจ้า น้ำใส"], ["pink", "gold", "เช้ามืด โพล้เพล้"], ["orange", "gold", "ครึ้ม น้ำขุ่นนิดๆ"], ["purple", "rainbow", "คืนเดือนหงาย"], ["brown", "red", "คืนมืด น้ำขุ่น"], ["white", "glow", "คืนมืดมาก น้ำลึก"]]
       .map(r => '<div>' + egiSvg(r[0], r[1], 140) + '<small>' + SQ_CLOTH[r[0]][0] + ' + ' + SQ_TAPE[r[1]][0] + '<br><b>' + r[2] + '</b></small></div>').join("") + '</div>'
     + '<p class="sqp"><b>สีโยมี 2 ชั้น:</b> สีผ้า (ข้างนอก) กับ <b>เทปท้อง</b> (ข้างใต้ผ้า สะท้อนแสงออกมา) โปรญี่ปุ่นบอกว่าเทปท้องสำคัญพอๆ กับสีผ้า</p>'
     + '<table class="sqt"><tr><th>เทปท้อง</th><th>เหมาะกับ</th></tr><tr><td>ทอง</td><td>ใช้ได้ทุกสภาพ แดด เช้า เย็น น้ำขุ่นนิดๆ เริ่มที่สีนี้</td></tr>'
@@ -332,14 +340,14 @@ const SQ_LIGHT = [["sun", "☀️ แดดจ้า"], ["dim", "⛅ ครึ�
 const SQ_WATER = [["clear", "ใส"], ["mid", "ปกติ"], ["murky", "ขุ่น"]];
 function sqColorPick(light, water) {
   const T = {
-    sun: [["brown", "gold", "แสงเยอะ น้ำเห็นชัด ใช้สีธรรมชาติเหมือนกุ้งจริง เทปทองสะท้อนแดด"], ["olive", "silver", "สำรอง: ดูเป็นเหยื่อตามธรรมชาติ"]],
-    dim: [["pink", "gold", "ช่วงแสงน้อย สีชมพูเห็นง่าย เทปทองใช้ได้ทุกสภาพ"], ["orange", "uv", "สำรอง: เคมุระเรืองรับแสง UV ตอนฟ้าครึ้ม"]],
-    port: [["brown", "gold", "ใต้ไฟ หมึกเห็นโยชัด สีธรรมชาติกับทองสะท้อนแสงไฟ"], ["pink", "uv", "สำรอง: ถ้าไม่มีตอดลองสีสด"]],
-    moon: [["pink", "rainbow", "แสงจันทร์ เทปรุ้งสะท้อนแสงนุ่มๆ"], ["brown", "gold", "สำรอง: สีธรรมชาติกับทอง"]],
-    dark: [["orange", "red", "คืนมืด เทปแดงดูเป็นเงาดำตัดกับน้ำ หมึกมองเห็นรูปร่างชัด"], ["white", "glow", "สำรอง: เรืองแสงช่วยในที่มืดมากหรือน้ำลึก"]],
+    sun: [["olive", "silver", "แสงเยอะ น้ำเห็นชัด ใช้สีธรรมชาติ เทปเงินวาวเหมือนปลาเหยื่อ"], ["orange", "gold", "สำรอง: ถ้าไม่มีตอด ลองสีสดเทปทอง"]],
+    dim: [["pink", "gold", "ช่วงแสงน้อย สีชมพูเห็นง่าย เทปทองใช้ได้ทุกสภาพ"], ["orange", "gold", "สำรอง: สีส้มเห็นชัดตอนฟ้าครึ้ม"]],
+    port: [["orange", "gold", "ใต้ไฟ หมึกเห็นโยชัด เทปทองสะท้อนแสงไฟ"], ["pink", "gold", "สำรอง: สลับสีเมื่อหมึกเลิกตอด"]],
+    moon: [["purple", "rainbow", "แสงจันทร์ เทปรุ้งสะท้อนแสงนุ่มๆ"], ["pink", "gold", "สำรอง: สีสดกับทอง"]],
+    dark: [["brown", "red", "คืนมืด เทปแดงดูเป็นเงาดำตัดกับน้ำ หมึกมองเห็นรูปร่างชัด"], ["white", "glow", "สำรอง: เรืองแสงช่วยในที่มืดมากหรือน้ำลึก"]],
   }[light].map(r => r.slice());
-  if (water === "murky") T.forEach(r => { if (r[0] === "brown" || r[0] === "olive") { r[0] = "orange"; r[2] += " · น้ำขุ่นเลยเปลี่ยนเป็นสีส้มให้เห็นชัดขึ้น"; } });
-  if (water === "clear" && light !== "sun") T[1] = ["brown", T[1][1], "สำรอง: น้ำใส ลองสีธรรมชาติ หมึกไม่ระแวง"];
+  if (water === "murky") T.forEach(r => { if (r[0] === "olive") { r[0] = "orange"; r[1] = "gold"; r[2] += " · น้ำขุ่นเลยเปลี่ยนเป็นสีส้มเทปทองให้เห็นชัดขึ้น"; } });
+  if (water === "clear" && light !== "sun") T[1] = ["olive", "silver", "สำรอง: น้ำใส ลองสีธรรมชาติ หมึกไม่ระแวง"];
   return T;
 }
 function sqColor(light, water) {
