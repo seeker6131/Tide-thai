@@ -50,7 +50,7 @@ function egiSvg(cloth, tape, w) {
 /* the three squids a Thai beginner meets */
 function squidSvg(kind, w) {
   const W = w || 120;
-  if (typeof SQ_IMG !== "undefined" && (kind === "kradong" || kind === "kluai") && SQ_IMG[kind]) return sqImgSvg(kind, 160, kind === "kradong" ? 96 : 70, W);
+  if (typeof SQ_IMG !== "undefined" && ["hom", "kradong", "kluai"].includes(kind) && SQ_IMG[kind]) return sqImgSvg(kind, 160, kind === "kluai" ? 70 : 96, W);
   if (kind === "hom") return '<svg viewBox="0 0 160 70" width="' + W + '" aria-hidden="true"><path d="M20 35 Q60 4 112 18 Q122 35 112 52 Q60 66 20 35 Z" fill="#E9B88F"/>'
     + '<path d="M28 26 Q70 -2 116 16 L112 22 Q70 8 32 30 Z M28 44 Q70 72 116 54 L112 48 Q70 62 32 40 Z" fill="#D9966A" opacity=".9"/>'
     + '<circle cx="104" cy="31" r="4" fill="#233"/><path d="M114 30 Q140 24 156 18 M114 34 Q140 34 158 34 M114 38 Q140 44 156 50 M116 32 Q136 28 150 26 M116 36 Q136 40 150 42" stroke="#D9966A" stroke-width="3" fill="none" stroke-linecap="round"/>'
