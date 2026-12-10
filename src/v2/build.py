@@ -16,6 +16,16 @@ def find(pat):
 
 stations = find(r'const STATIONS = \[.*?\];')
 harm = find(r'const HARM = \{.*?\};')
+# v2.8: extra stations (src/v2/st_extra.json), e.g. เกาะตะเภาน้อย (ภูเก็ต) fitted to the Navy's 2027 high/low table
+import json
+_ex = json.load(open(os.path.join(D, "st_extra.json"), encoding="utf8"))
+_ex = _ex if isinstance(_ex, list) else [_ex]
+_st = json.loads(stations[len("const STATIONS = "):-1]); _hm = json.loads(harm[len("const HARM = "):-1])
+for e in _ex:
+    if any(q["id"] == e["station"]["id"] for q in _st): continue
+    _st.insert([q["id"] for q in _st].index(e["after"]) + 1, e["station"]); _hm["st"][e["station"]["id"]] = e["harm"]
+stations = "const STATIONS = " + json.dumps(_st, ensure_ascii=False, separators=(",", ":")) + ";"
+harm = "const HARM = " + json.dumps(_hm, separators=(",", ":")) + ";"
 appicon = find(r'<link rel="icon" id="appicon" href="data:image/png;base64,[A-Za-z0-9+/=]+">')
 logo = re.search(r'<img class="logo" src="(data:image/png;base64,[A-Za-z0-9+/=]+)"', src).group(1)
 assets = "\n".join(re.findall(r'<!--ASSET:[^>]*-->', src))
@@ -25,6 +35,9 @@ def check(block, first, last):
     assert block.rstrip().endswith(last), (last, block[-60:])
     return block
 harmf = check(lines(447, 485), "const T0_DAYS", "LAST_YEAR; }")
+# a station fitted to another year's table (station.tbl) counts that year as the table year
+assert harmf.count("function predicted(d) { return d.getFullYear() !== YEAR; }") == 1
+harmf = harmf.replace("function predicted(d) { return d.getFullYear() !== YEAR; }", "function predicted(d) { return d.getFullYear() !== (station.tbl || YEAR); }")
 maths = check(lines(506, 562), "/* ---------- tide maths", "}")
 fishv = check(lines(568, 569), "let fishMode", "catch (e) {}")
 fishf = check(lines(575, 610), "function fishInfo", "}")

@@ -188,7 +188,9 @@ function drawTide() {
   $("date").textContent = (isToday ? "วันนี้ " : "") + base.toLocaleDateString("th-TH", { weekday: "short", day: "numeric", month: "short", year: "2-digit" });
   const din = $("datein"); din.min = YEAR + "-01-01"; din.max = LAST_YEAR + "-12-31"; din.value = isoDay(base);
   $("pred").hidden = !ok || !predicted(base);
-  $("pred").textContent = "ปี " + (base.getFullYear() + 543) + " ยังไม่มีตารางจากกรมอุทกศาสตร์ ค่านี้แอปคำนวณต่อจากรูปแบบน้ำปี 2569 อาจคลาดราว 10 ซม. และ 15 ถึง 30 นาที";
+  $("pred").textContent = station.tbl
+    ? "ปี " + (base.getFullYear() + 543) + " สถานีนี้แอปคำนวณจากมาตราน้ำ กรมอุทกศาสตร์ ปี " + (station.tbl + 543) + " อาจคลาดราว 5 ถึง 10 ซม. และ 10 ถึง 20 นาที"
+    : "ปี " + (base.getFullYear() + 543) + " ยังไม่มีตารางจากกรมอุทกศาสตร์ ค่านี้แอปคำนวณต่อจากรูปแบบน้ำปี 2569 อาจคลาดราว 10 ซม. และ 15 ถึง 30 นาที";
   $("fishsw").setAttribute("aria-checked", fishMode ? "true" : "false");
   $("legend").hidden = !fishMode; $("fishnote").hidden = !fishMode;
 
