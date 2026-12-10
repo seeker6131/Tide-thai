@@ -107,6 +107,26 @@ spots = rep(spots, """function spTide(id) { sel.value = id; setStation(); try { 
 spots = rep(spots, '$("sp-fab").textContent = on ? "ย้ายหมุดมากลางจอ" : "กดเพื่อปักหมุด";',
             '$("sp-fab").textContent = on ? "ย้ายหมุดมากลางจอ" : "ปักหมายให้น้าๆ เห็น";')
 spots = rep(spots, "function spMe() {", "function spMeOld() {")
+# v2.9: community spots as small round dots like "my marks", each spot its own colour (keeps the map tidy)
+spots = re.sub(r'function spIcon\(on, drop\) \{.*?\n\}\n', """const SP_COLS = ["#E5484D", "#F76B15", "#FFB224", "#30A46C", "#12A594", "#0091FF", "#3E63DD", "#8E4EC6", "#D6409F", "#A18072", "#00A2C7", "#5B5BD6"];
+function spCol(id) {
+  const k = String(id || "");
+  let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+  return SP_COLS[h % SP_COLS.length];
+}
+function spIcon(on, drop, id) {
+  const r = drop ? 11 : on ? 10 : 6.5, s = r * 2 + 10, col = drop ? "#D81E26" : spCol(id);
+  return L.divIcon({ className: drop ? "sppin spdrop" : "sppin", iconSize: [s, s], iconAnchor: [s / 2, s / 2],
+    html: '<svg width="' + s + '" height="' + s + '" viewBox="' + (-s / 2) + " " + (-s / 2) + " " + s + " " + s + '">'
+      + (on || drop ? '<circle r="' + (r + 4) + '" fill="' + col + '" opacity=".25"/>' : "")
+      + '<circle r="' + (r + 1.5) + '" fill="rgba(12,34,54,.18)" cy="1"/><circle r="' + r + '" fill="' + col + '" stroke="#fff" stroke-width="2.5"/></svg>' });
+}
+""", spots, count=1, flags=re.S)
+assert "SP_COLS" in spots
+spots = rep(spots, "icon: spIcon(p.id === sp.pick), title", "icon: spIcon(p.id === sp.pick, false, p.id), title")
+spots = rep(spots, "sp.marks[sp.pick].setIcon(spIcon(false));", "sp.marks[sp.pick].setIcon(spIcon(false, false, sp.pick));")
+spots = rep(spots, "sp.marks[id].setIcon(spIcon(true));", "sp.marks[id].setIcon(spIcon(true, false, id));")
+spots = spots.replace('"แตะหมุดเพื่อดูรายละเอียด', '"แตะจุดเพื่อดูรายละเอียด')
 
 css_extra = """<style>
   .strow { display: flex; align-items: center; border-bottom: 1px solid var(--line); }

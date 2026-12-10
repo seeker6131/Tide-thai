@@ -230,6 +230,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) setT
 /* ---------- what's new: shown once after every update (rule from the owner: every update gets this popup) ----------
    Add the newest version at the top of NEW_LOG. A user who skipped versions sees everything since the last one they saw. */
 const NEW_LOG = [
+  ["2.9", [
+    ["🟢", "หมายของน้าๆ เป็นจุดกลม", "เปลี่ยนหมุดเป็นจุดสีเล็กๆ หลายสี ไม่รกจอ แตะจุดเพื่อดูรายละเอียดเหมือนเดิม จุดที่เลือกจะใหญ่ขึ้น"],
+  ]],
   ["2.8", [
     ["📍", "เพิ่มสถานีน้ำ ภูเก็ต", "สถานีเกาะตะเภาน้อย (ภูเก็ต) คำนวณจากมาตราน้ำ กรมอุทกศาสตร์ ปี 2570 ดูได้ถึงปี 2573 ขอบคุณน้องไอซ์ที่ขอมาครับ"],
     ["✅", "เช็คความแม่นปีหน้าแล้ว", "เทียบค่าคำนวณปี 2570 ของแอปกับตารางจริงของกรมอุทกศาสตร์ครบทุกสถานี ระดับน้ำคลาด 2–7 ซม. เวลาคลาดราว 10 นาที (อันดามัน) ถึง 20 นาที (อ่าวไทย)"],
