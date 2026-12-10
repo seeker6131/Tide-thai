@@ -1074,6 +1074,7 @@ function show(name) {
     if (name === "marks") marksOpen();
     if (name === "log") logRender();
     if (name === "report") rpOpen();
+    if (name === "squid") sqOpen();
   } catch (e) { console.error(e); toast("หน้านี้มีปัญหา ลองเปิดใหม่อีกครั้ง", true); }
 }
 function netUi() { $("offpill").hidden = navigator.onLine !== false; }

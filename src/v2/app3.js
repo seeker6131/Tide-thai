@@ -12,7 +12,7 @@ async function wxBackground() {
   try { $("rp-name").value = localStorage.getItem("rpname") || ""; } catch (e) {}
   netUi(); installCheck(); markMode(mMode);
   const want = location.hash.slice(1);
-  show(["sea", "marks", "log", "report"].includes(want) ? want : "tide");
+  show(["sea", "marks", "squid", "log", "report"].includes(want) ? want : "tide");
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (current === "tide") drawTide(); });
   setTimeout(usersCount, 1500);
   setTimeout(wxBackground, 2500);
