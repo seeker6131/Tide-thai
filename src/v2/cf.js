@@ -230,6 +230,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) setT
 /* ---------- what's new: shown once after every update (rule from the owner: every update gets this popup) ----------
    Add the newest version at the top of NEW_LOG. A user who skipped versions sees everything since the last one they saw. */
 const NEW_LOG = [
+  ["2.11", [
+    ["📍", "เพิ่มสถานีน้ำ ชุมพร", "สถานีเกาะมัตโพน (ชุมพร) คำนวณจากมาตราน้ำ กรมอุทกศาสตร์ ปี 2570 ดูได้ถึงปี 2573 ขอบคุณน้ามิตรที่ขอมาครับ"],
+  ]],
   ["2.10", [
     ["📍", "เพิ่มสถานีน้ำ ตราด", "สถานีแหลมงอบ (ตราด) คำนวณจากมาตราน้ำ กรมอุทกศาสตร์ ปี 2570 ดูได้ถึงปี 2573 ขอบคุณคุณ Peerada ที่ขอมาครับ"],
   ]],
