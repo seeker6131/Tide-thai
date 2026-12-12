@@ -4746,10 +4746,6 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) setT
 /* ---------- what's new: shown once after every update (rule from the owner: every update gets this popup) ----------
    Add the newest version at the top of NEW_LOG. A user who skipped versions sees everything since the last one they saw. */
 const NEW_LOG = [
-  ["2.14", [
-    ["🔧", "แก้บัคเล็กน้อย", "แก้ปุ่มบางปุ่มในแท็บร้านค้าไม่ขึ้นในบางเครื่อง รายการร้านตกปลาอัปเดตทันทีเมื่อมีร้านใหม่"],
-    ["🐟", "ยังไม่ได้ลอง ตำราอาจิ?", "แท็บ “ตำรา” กดปุ่ม 🐟 ตำราอาจิ มีฉบับญี่ปุ่นและฉบับไทยไมโครเกม พร้อมตัวช่วยเลือกจิ๊กหัว"],
-  ]],
   ["2.13", [
     ["🐟", "ตำราอาจิ มาแล้ว", "แท็บ “ตำรา” มีตำราอาจิ 2 ฉบับ ฉบับญี่ปุ่น และฉบับไทยไมโครเกมตามสะพาน ท่าเรือ เน้นตกกลางวัน พร้อมรูปการ์ตูน ตัวช่วยเลือกน้ำหนักจิ๊กหัว และดูช่วงน้ำไหลวันนี้"],
     ["🛒", "แท็บร้านค้า", "อุปกรณ์ที่แอดมินคัดมาให้ กดดูแล้วสั่งในร้านค้าออนไลน์ได้เลย"],
@@ -4799,6 +4795,7 @@ function whatsNew(force) {
   if (!force && !$("sheet").hidden) { setTimeout(whatsNew, 4000); return; }
   const fresh = NEW_LOG.filter(v => force ? v === NEW_LOG[0] : !seen || verNum(v[0]) > verNum(seen));
   const list = [].concat(...fresh.map(v => v[1]));
+  if (!list.length) { try { localStorage.setItem("whatsNew", NEW_VER); } catch (e) {} return; }
   openSheet('<div class="wnew"><span class="wtag">อัปเดตเวอร์ชัน ' + NEW_VER + '</span><h2>มีอะไรใหม่ในแอป</h2>'
     + list.map(r => '<div class="wrow"><span class="wi">' + r[0] + '</span><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span></div>').join("")
     + (pushStandalone() || window.Capacitor ? "" : '<p class="wtip">💡 กด “ติดตั้ง” หรือ “เพิ่มไปยังหน้าจอโฮม” จะได้เปิดเร็วเหมือนแอป และรับแจ้งเตือนได้</p>')
