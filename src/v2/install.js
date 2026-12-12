@@ -7,7 +7,10 @@ const IG = {
   dots: '<svg class="igi" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>',
   hdots: '<svg class="igi" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
 };
-function instBar() { const b = $("instbar"); if (b) b.hidden = standalone() || !!window.Capacitor; }
+function instBar() {
+  const b = $("instbar"); if (!b) return; b.hidden = false;
+  if (standalone() || window.Capacitor) b.querySelector(".ib-t").innerHTML = "<b>วิธีติดตั้งแอป ส่งให้เพื่อน</b><small>เครื่องนี้ติดตั้งแล้ว ✅ เปิดดูวิธี iPhone / Android แล้วส่งลิงก์ให้เพื่อนได้</small>";
+}
 function instGuide(os) {
   os = os || (isIOS() ? "ios" : "android");
   const step = (n, t, sub) => '<li><span class="ign">' + n + "</span><div><b>" + t + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div></li>";
