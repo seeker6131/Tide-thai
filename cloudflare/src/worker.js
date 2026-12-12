@@ -15,8 +15,8 @@
    POST /admin/import   copy data over from Firebase (header x-admin: ADMIN_CODE)
 */
 
-const COLS = ["posts", "spots", "spotimgs", "comments", "notes", "feed", "admins", "visitors"];
-const PUBLIC_READ = ["posts", "spots", "spotimgs", "comments", "feed"];
+const COLS = ["posts", "spots", "spotimgs", "comments", "notes", "feed", "admins", "visitors", "shops", "cfg"];
+const PUBLIC_READ = ["posts", "spots", "spotimgs", "comments", "feed", "shops", "cfg"];
 const DAY = 86400000;
 const enc = new TextEncoder();
 
@@ -103,6 +103,7 @@ async function getOne(env, me, col, id, origin) {
 const isStr = (v, lo, hi) => typeof v === "string" && v.length >= lo && v.length <= hi;
 const isNum = (v, lo, hi) => typeof v === "number" && isFinite(v) && v >= lo && v <= hi;
 function only(d, keys) { for (const k of Object.keys(d)) if (!keys.includes(k)) deny("field " + k); }
+const isUrl = v => typeof v === "string" && v.length <= 400 && /^https:\/\/[^\s"'<>]+$/.test(v);
 const isImg = v => v === "" || (typeof v === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= 520000);
 
 function checkCreate(col, id, d, me, env) {
@@ -136,6 +137,20 @@ function checkCreate(col, id, d, me, env) {
       if (!own || !isStr(d.post, 1, 39) || !isStr(d.name, 0, 30) || !isStr(d.place, 0, 80)) deny("feed"); return;
     case "visitors":
       only(d, ["t"]); if (id !== me.uid) deny("visitor"); d.uid = me.uid; return;
+    case "shops": /* sponsored tackle shops and fishing boats, admin only */
+      only(d, ["name", "kind", "prov", "lat", "lon", "phone", "line", "fb", "note", "img", "until", "t"]);
+      if (!me.admin || !isStr(d.name, 1, 60) || !["shop", "boat"].includes(d.kind) || !isStr(d.prov || "", 0, 40)
+        || !isNum(d.lat, -90, 90) || !isNum(d.lon, -180, 180) || !isStr(d.phone || "", 0, 20) || !isStr(d.line || "", 0, 60)
+        || !(d.fb === undefined || d.fb === "" || isUrl(d.fb)) || !isStr(d.note || "", 0, 300) || !isImg(d.img || "") || !isNum(d.until || 0, 0, 9e15)) deny("shop");
+      d.uid = me.uid; return;
+    case "cfg": /* money settings: PromptPay QR and affiliate links, admin only */
+      only(d, ["pp", "ppName", "img", "aff", "t"]);
+      if (!me.admin || id !== "money" || !isStr(d.pp || "", 0, 30) || !isStr(d.ppName || "", 0, 60) || !isImg(d.img || "")) deny("cfg");
+      if (d.aff !== undefined) {
+        if (!d.aff || typeof d.aff !== "object" || Array.isArray(d.aff) || Object.keys(d.aff).length > 30) deny("cfg");
+        for (const [k, v] of Object.entries(d.aff)) if (!/^[a-z_]{1,30}$/.test(k) || !isUrl(v)) deny("cfg");
+      }
+      d.uid = me.uid; return;
     case "admins":
       only(d, ["code", "t"]);
       if (id !== me.uid || !env.ADMIN_CODE || String(d.code || "").trim() !== env.ADMIN_CODE) deny("admin");
@@ -157,7 +172,7 @@ function applyUpdate(col, old, patch, me) {
   return Object.assign({}, old, { [field]: bag });
 }
 function canDelete(col, old, me) {
-  if (me.admin && ["posts", "spots", "spotimgs", "comments", "feed"].includes(col)) return true;
+  if (me.admin && ["posts", "spots", "spotimgs", "comments", "feed", "shops", "cfg"].includes(col)) return true;
   if (col === "notes") return old.to === me.uid;
   if (col === "comments") return old.uid === me.uid || old.to === me.uid;
   if (["posts", "spots", "spotimgs", "feed"].includes(col)) return old.uid === me.uid;
@@ -179,7 +194,7 @@ async function write(env, me, ops, origin) {
       if (!old) { ids.push(id); continue; }
       if (!canDelete(col, old, me)) deny("delete");
       st.push(env.DB.prepare("DELETE FROM docs WHERE col = ? AND id = ?").bind(col, id));
-      if (col === "posts" || col === "spotimgs") st.push(env.DB.prepare("DELETE FROM imgs WHERE k = ?").bind(col + "-" + id));
+      if (["posts", "spotimgs", "shops", "cfg"].includes(col)) st.push(env.DB.prepare("DELETE FROM imgs WHERE k = ?").bind(col + "-" + id));
       if (col === "posts") st.push(env.DB.prepare("DELETE FROM docs WHERE col IN ('comments', 'feed') AND json_extract(data, '$.post') = ?").bind(id));
       if (col === "spots") st.push(env.DB.prepare("DELETE FROM docs WHERE col = 'spotimgs' AND id = ?").bind(id), env.DB.prepare("DELETE FROM imgs WHERE k = ?").bind("spotimgs-" + id));
       changed.add(col); if (col === "posts") { changed.add("comments"); changed.add("feed"); }
@@ -191,8 +206,14 @@ async function write(env, me, ops, origin) {
       if (!old) throw new Bad("not-found");
       d = applyUpdate(col, old, o.data || {}, me); t = row.t;
     } else if (o.op === "add" || o.op === "set") {
-      if (old && !(col === "visitors" || col === "admins")) deny("exists");
+      if (old && !(col === "visitors" || col === "admins" || col === "shops" || col === "cfg")) deny("exists");
       d = Object.assign({}, o.data || {});
+      /* shops and cfg are edited in place: an unchanged picture comes back as its link, keep the stored one */
+      let keepImg = "";
+      if ((col === "shops" || col === "cfg") && typeof d.img === "string" && d.img && !d.img.startsWith("data:")) {
+        if (old && old.img && d.img.split("?")[0].endsWith(old.img.split("?")[0])) keepImg = old.img;
+        d.img = "";
+      }
       checkCreate(col, id, d, me, env);
       if (col === "spotimgs") {
         const spot = await env.DB.prepare("SELECT uid FROM docs WHERE col = 'spots' AND id = ?").bind(id).first();
@@ -202,7 +223,8 @@ async function write(env, me, ops, origin) {
         const last = await env.DB.prepare("SELECT MAX(t) AS m FROM docs WHERE col = ? AND uid = ?").bind(col, me.uid).first();
         if (last && last.m && now - last.m < 4000) throw new Bad("resource-exhausted", "too fast");
       }
-      if ((col === "posts" || col === "spotimgs") && d.img) {
+      if (keepImg) d.img = keepImg;
+      else if (["posts", "spotimgs", "shops", "cfg"].includes(col) && d.img) {
         const m = /^data:(image\/\w+);base64,(.*)$/.exec(d.img), k = col + "-" + id;
         st.push(env.DB.prepare("INSERT OR REPLACE INTO imgs (k, mime, b64, t) VALUES (?, ?, ?, ?)").bind(k, m[1], m[2], now));
         d.img = "/img/" + k + "?v=" + now.toString(36);

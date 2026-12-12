@@ -166,7 +166,7 @@ js = "\n".join([
     open(os.path.join(D, "app4.js"), encoding="utf8").read(),
     open(os.path.join(D, "sqimg.js"), encoding="utf8").read(),
     open(os.path.join(D, "app6.js"), encoding="utf8").read(),
-    reports, open(os.path.join(D, "app5.js"), encoding="utf8").read(), open(os.path.join(D, "cf.js"), encoding="utf8").read(), spots, users,
+    reports, open(os.path.join(D, "app5.js"), encoding="utf8").read(), open(os.path.join(D, "cf.js"), encoding="utf8").read(), open(os.path.join(D, "money.js"), encoding="utf8").read(), spots, users,
     open(os.path.join(D, "app3.js"), encoding="utf8").read(),
 ])
 html = (head + body
