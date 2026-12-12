@@ -3,6 +3,8 @@
    cfFs answers them with requests to our own Worker. Live updates come over one WebSocket:
    when something changes the server says which collection, and each open listener reloads. */
 const CF_API = (() => { try { return localStorage.getItem("cfApi"); } catch (e) { return null; } })() || "https://sfc-app.egowenit.workers.dev";
+/* a photo we may show: an old Firebase data URL, or a picture served by our own server (/img/<key>) */
+function imgOk(src) { return typeof src === "string" && (src.startsWith("data:image/") || /^https:\/\/[a-z0-9-]+\.egowenit\.workers\.dev\/img\/[\w-]+(\?v=\w+)?$/.test(src)); }
 let cfMe = null;
 const cfDb = { api: CF_API };
 class CfTs {
@@ -230,6 +232,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) setT
 /* ---------- what's new: shown once after every update (rule from the owner: every update gets this popup) ----------
    Add the newest version at the top of NEW_LOG. A user who skipped versions sees everything since the last one they saw. */
 const NEW_LOG = [
+  ["2.12", [
+    ["🖼️", "แก้รูปในโพสต์ไม่ขึ้น", "รูปที่น้าๆ แนบในหน้าชุมชนและรูปหมาย ตอนนี้ขึ้นครบแล้ว รวมถึงรูปที่โพสต์ไว้ก่อนหน้านี้ ขออภัยที่ทำให้รอครับ 🙏"],
+  ]],
   ["2.11", [
     ["📍", "เพิ่มสถานีน้ำอีก 11 แห่ง รวมเป็น 28 สถานี", "ชุมพร (เกาะมัตโพน) ขอบคุณน้ามิตรที่ขอมาครับ · อ่าวไทย: สันดอนเจ้าพระยา บางปะกง มาบตาพุด บางสะพาน เกาะปราบ (สุราษฎร์) ปัตตานี นราธิวาส · อันดามัน: คุระบุรี ทับละมุ (พังงา) ปากน้ำตรัง"],
     ["🧭", "เลือกสถานีใกล้ฉัน", "กดชื่อสถานีด้านบน แล้วกด “เลือกสถานีใกล้ฉัน” แอปจะเลือกสถานีที่ใกล้ที่สุดให้ ทุกสถานีใหม่คำนวณจากมาตราน้ำ กรมอุทกศาสตร์ ปี 2570 ดูได้ถึงปี 2573"],

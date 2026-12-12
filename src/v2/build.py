@@ -127,6 +127,8 @@ spots = rep(spots, "icon: spIcon(p.id === sp.pick), title", "icon: spIcon(p.id =
 spots = rep(spots, "sp.marks[sp.pick].setIcon(spIcon(false));", "sp.marks[sp.pick].setIcon(spIcon(false, false, sp.pick));")
 spots = rep(spots, "sp.marks[id].setIcon(spIcon(true));", "sp.marks[id].setIcon(spIcon(true, false, id));")
 spots = spots.replace('"แตะหมุดเพื่อดูรายละเอียด', '"แตะจุดเพื่อดูรายละเอียด')
+# v2.12: photos now come from our server as https links, not only data: URLs
+spots = rep(spots, 'if (typeof src === "string" && src.startsWith("data:image/")) {', 'if (imgOk(src)) {')
 
 css_extra = """<style>
   .strow { display: flex; align-items: center; border-bottom: 1px solid var(--line); }

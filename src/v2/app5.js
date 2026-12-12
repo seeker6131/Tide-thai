@@ -138,7 +138,7 @@ function rpRender() {
   feed.innerHTML = rp.posts.map(p => {
     const ms = tms(p.t), rs = p.reacts || {}, mine = rs[rp.uid];
     const when = new Date(ms).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    const img = typeof p.img === "string" && p.img.startsWith("data:image/") ? '<img src="' + p.img + '" alt="รูปจาก ' + rpEsc(p.name) + '" loading="lazy">' : "";
+    const img = imgOk(p.img) ? '<img src="' + p.img + '" alt="รูปจาก ' + rpEsc(p.name) + '" loading="lazy">' : "";
     const cs = live.com[p.id] || [], open = live.open[p.id], shown = open ? cs : cs.slice(-2);
     return '<article class="post" id="post-' + p.id + '"><div class="who"><span class="av">' + rpEsc((p.name || "?").slice(0, 1)) + "</span><div><b>" + rpEsc(p.name) + "</b><span>" + rpAgo(ms) + " · " + when + " น.</span></div></div>"
       + (p.place ? '<p class="meta">📍 ' + rpEsc(p.place) + "</p>" : "")
