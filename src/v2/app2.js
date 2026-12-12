@@ -1045,15 +1045,7 @@ addEventListener("appinstalled", () => { instEvt = null; installCheck(); toast("
 function installCheck() { $("installcard").hidden = standalone() || !!window.Capacitor || location.protocol === "file:"; }
 async function installApp() {
   if (instEvt) { instEvt.prompt(); try { await instEvt.userChoice; } catch (e) {} instEvt = null; installCheck(); return; }
-  const shareIc = '<svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
-  if (inAppBrowser()) openSheet('<h2>เปิดในเบราว์เซอร์ก่อน</h2><p>แอป Facebook หรือ LINE เปิดเว็บในตัวเอง จึงติดตั้งไม่ได้</p><ol style="padding-left:20px;line-height:1.8">'
-    + "<li>กดปุ่ม ⋯ หรือ ⋮ มุมขวา</li><li>เลือก <b>เปิดในเบราว์เซอร์</b> (" + (isIOS() ? "Safari" : "Chrome") + ")</li><li>กดปุ่ม <b>ติดตั้ง</b> ในแอปอีกครั้ง</li></ol>"
-    + '<button class="btn full" onclick="copyText(location.href,\'คัดลอกลิงก์แล้ว ไปวางในเบราว์เซอร์\')">คัดลอกลิงก์</button>');
-  else if (isIOS()) openSheet('<h2>ติดตั้งบน iPhone / iPad</h2><ol style="padding-left:20px;line-height:2">'
-    + "<li>เปิดหน้านี้ใน <b>Safari</b></li><li>กดปุ่มแชร์ " + shareIc + " ด้านล่างจอ</li><li>เลื่อนลงแล้วแตะ <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>กด <b>เพิ่ม</b> มุมขวาบน</li></ol>"
-    + '<p class="muted small">ไอคอนแอปจะอยู่บนหน้าจอโฮม เปิดได้เหมือนแอปทั่วไป</p>');
-  else openSheet('<h2>ติดตั้งบน Android</h2><ol style="padding-left:20px;line-height:2"><li>เปิดหน้านี้ใน <b>Chrome</b></li><li>กดเมนู ⋮ มุมขวาบน</li>'
-    + "<li>แตะ <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b></li><li>กด <b>ติดตั้ง</b></li></ol>");
+  instGuide();
 }
 
 /* ================= app shell ================= */

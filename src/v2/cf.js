@@ -232,6 +232,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) setT
 /* ---------- what's new: shown once after every update (rule from the owner: every update gets this popup) ----------
    Add the newest version at the top of NEW_LOG. A user who skipped versions sees everything since the last one they saw. */
 const NEW_LOG = [
+  ["2.15", [
+    ["📲", "วิธีติดตั้งแอปแบบละเอียด", "ปุ่มใหม่ด้านบนหน้ากราฟน้ำ สอนติดตั้งลงมือถือทีละขั้น ทั้ง iPhone และ Android มีรูปปุ่มให้ดู เปิดจากไลน์หรือเฟซก็มีวิธีบอก ติดตั้งแล้วเปิดเร็ว ใช้ได้แม้ไม่มีเน็ต ส่งลิงก์ให้เพื่อนได้ด้วย"],
+  ]],
   ["2.13", [
     ["🐟", "ตำราอาจิ มาแล้ว", "แท็บ “ตำรา” มีตำราอาจิ 2 ฉบับ ฉบับญี่ปุ่น และฉบับไทยไมโครเกมตามสะพาน ท่าเรือ เน้นตกกลางวัน พร้อมรูปการ์ตูน ตัวช่วยเลือกน้ำหนักจิ๊กหัว และดูช่วงน้ำไหลวันนี้"],
     ["🛒", "แท็บร้านค้า", "อุปกรณ์ที่แอดมินคัดมาให้ กดดูแล้วสั่งในร้านค้าออนไลน์ได้เลย"],
