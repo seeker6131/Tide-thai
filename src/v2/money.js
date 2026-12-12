@@ -205,14 +205,18 @@ function mnSettings() {
   if (!rp.admin) return;
   const c = mn.cfg || {};
   mn.qr = c.img || "";
-  openSheet('<h2>ตั้งค่ารายได้ (แอดมิน)</h2>'
+  openSheet('<h2>☕ ค่ากาแฟ / พร้อมเพย์</h2><p class="muted small">คิวอาร์นี้ใช้ทั้งปุ่มเลี้ยงกาแฟ และหน้าสมัครฝากร้าน</p>'
     + '<h3 class="mnprov">☕ เลี้ยงกาแฟ</h3><label class="mnl">เลขพร้อมเพย์ (เบอร์โทรหรือเลขบัตร)<input class="in" id="mn-pp" maxlength="30" value="' + esc(c.pp || "") + '"></label>'
     + '<label class="mnl">ชื่อบัญชี<input class="in" id="mn-ppn" maxlength="60" value="' + esc(c.ppName || "") + '"></label>'
     + '<label class="mnl">รูปคิวอาร์พร้อมเพย์<input type="file" accept="image/*" onchange="mnPic(this.files[0],\'qr\')"></label>'
     + '<img id="mn-qrthumb" class="mnthumb" alt=""' + (imgOk(c.img) ? ' src="' + esc(c.img) + '"' : " hidden") + ">"
     + (c.img ? '<button class="lnk" onclick="mn.qr=\'\';$(\'mn-qrthumb\').hidden=true">เอารูปคิวอาร์ออก</button>' : "")
-    + '<p class="muted small" id="mn-msg"></p><button class="btn main" style="width:100%" onclick="mnSaveCfg()">บันทึกการตั้งค่ากาแฟ</button>'
-    + '<h3 class="mnprov">🏪 ปลดล็อคฝากร้าน (99 บาท/เดือน)</h3><ol class="sqp mnsteps">'
+    + '<p class="muted small" id="mn-msg"></p><button class="btn main" style="width:100%" onclick="mnSaveCfg()">บันทึกการตั้งค่ากาแฟ</button>');
+}
+function mnUnlockSheet() {
+  if (!rp.admin) return;
+  openSheet('<h2>🔓 ปลดล็อคฝากร้าน</h2>'
+    + '<p class="muted small">99 บาท/เดือน · ทำตามนี้ทุกครั้งที่มีคนส่งสลิปมา</p><ol class="sqp mnsteps">'
     + '<li>ลูกค้าส่งสลิป + รหัสเครื่อง 8 ตัว มาทาง LINE toey1106</li>'
     + '<li><b>เปิดแอปธนาคารเช็คว่าเงินเข้าจริง</b> ยอดถูก (อย่าดูแค่รูปสลิป สลิปปลอมได้)</li>'
     + '<li>คัดลอกรหัสจากไลน์ มาวางในช่องด้านล่าง (ตัวพิมพ์เล็กใหญ่ต้องตรง)</li>'
@@ -404,3 +408,40 @@ function shShopsRender() {
 }
 /* reload shops when the server says they changed (same live channel the community uses) */
 { const kick = live.cfKick; live.cfKick = (col, spread) => { kick(col, spread); if (col === "shops" && mn.at) setTimeout(() => mnLoad(true), spread ? 150 + Math.random() * 900 : 30); }; }
+
+/* ---------- the admin's back office: one button, only on the admin's phone ---------- */
+function adShow() {
+  const a = mnAdmin();
+  document.body.classList.toggle("isadmin", a);
+  const b = $("ad-fab"); if (b) b.hidden = !a;
+}
+async function adOpen() {
+  if (!mnAdmin()) return;
+  await Promise.all([mnLoad(true), shLoad(true)]).catch(() => {});
+  const now = Date.now(), c = mn.cfg || {};
+  const shops = mn.shops, off = shops.filter(x => x.ok === false || (x.paid !== undefined && x.paid < now)).length;
+  const sps = shops.filter(x => x.sp && mnActive(x));
+  const paid = shops.filter(x => x.paid !== undefined && x.paid >= now).length;
+  let st = {}; try { st = JSON.parse(localStorage.getItem("ustats")) || {}; } catch (e) {}
+  const tile = (ico, t, sub, fn) => '<button class="adt" onclick="' + fn + '"><span>' + ico + "</span><b>" + t + "</b><small>" + sub + "</small></button>";
+  openSheet('<h2>🛠️ หลังบ้าน (แอดมิน)</h2>'
+    + '<div class="adstats"><div><b>' + (st.total || "–") + "</b><small>ผู้ใช้ทั้งหมด</small></div><div><b>" + (st.today || "–") + "</b><small>ใช้วันนี้</small></div><div><b>"
+    + (st.online || "–") + "</b><small>ออนไลน์</small></div></div>"
+    + '<h3 class="mnprov">💰 รายได้</h3><div class="adgrid">'
+    + tile("☕", "ค่ากาแฟ / พร้อมเพย์", c.pp || imgOk(c.img) ? "ตั้งค่าแล้ว ✓" : "⚠️ ยังไม่ได้ใส่คิวอาร์", "mnSettings()")
+    + tile("🔓", "ปลดล็อคฝากร้าน", "สมาชิกที่จ่ายอยู่ " + paid + " ร้าน", "mnUnlockSheet()") + "</div>"
+    + '<h3 class="mnprov">🛒 สินค้าช้อปปี้</h3><div class="adgrid">'
+    + tile("➕", "เพิ่มสินค้า", "ใส่ลิงก์ รูป ราคา", "shEdit()")
+    + tile("📦", "จัดการสินค้า", "มีอยู่ " + sh.items.length + " ชิ้น", "closeSheet();shGo('','items')") + "</div>"
+    + '<h3 class="mnprov">🏪 ร้านและเรือ</h3><div class="adgrid">'
+    + tile("📍", "ลงร้าน / เรือ", "ลงได้ไม่จำกัด ปักหมุดได้", "mnEdit()")
+    + tile("🗂️", "จัดการร้าน", "ทั้งหมด " + shops.length + " · ซ่อน/หมดอายุ " + off, "closeSheet();shGo('','shops')") + "</div>"
+    + (sps.length ? '<p class="muted small">⭐ สปอนเซอร์ที่แสดงอยู่: ' + sps.map(x => esc(x.name) + (x.until ? " (ถึง " + mnDate(x.until) + ")" : "")).join(", ") + "</p>"
+      : '<p class="muted small">⭐ ยังไม่มีสปอนเซอร์ (ติ๊ก “สปอนเซอร์” ในหน้าแก้ไขร้าน)</p>')
+    + '<h3 class="mnprov">📋 อื่นๆ</h3><div class="adgrid">'
+    + tile("💬", "ชุมชน", "ลบโพสต์ คอมเมนต์ได้ทุกอัน", "closeSheet();show('report')")
+    + tile("📢", "ดูป๊อปอัปมีอะไรใหม่", "หน้าที่ผู้ใช้เห็นตอนอัพเดท", "whatsNew(true)") + "</div>"
+    + '<p class="muted small">ปุ่ม 🛠️ นี้เห็นเฉพาะเครื่องแอดมิน (รหัสเครื่อง ' + esc(mnCode()) + ")</p>");
+}
+setTimeout(() => { rpInit().then(adShow).catch(() => {}); }, 1300);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && fb) { const was = rp.admin; cfFs.getDoc(cfFs.doc(cfDb, "admins", rp.uid)).then(d => { rp.admin = d.exists(); if (rp.admin !== was) { mn.st = ""; mnRender(); shFlag(); } adShow(); }).catch(() => {}); } });

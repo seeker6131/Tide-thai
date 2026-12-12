@@ -2,7 +2,7 @@
    The app page is network-first so updates arrive at once, with the cached copy
    used when there is no signal. Map tiles the user has already looked at are kept
    (no bulk download: OpenStreetMap does not allow it). */
-const V = "sfc-v2.13";
+const V = "sfc-v2.14";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));

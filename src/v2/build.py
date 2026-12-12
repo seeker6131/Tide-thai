@@ -74,12 +74,16 @@ reports = rep(reports, "  fb = { fs, db: fs.getFirestore(app) };", """  const db
 # v2.6: the community runs on our own Cloudflare Worker (cf.js), not Firebase
 reports = re.sub(r'async function rpInit\(\) \{.*?\n\}\n', """async function rpInit() {
   if (fb) return fb;
-  await cfDev();
-  fb = { fs: cfFs, db: cfDb };
-  rp.uid = cfMe.uid;
-  const ad = await cfFs.getDoc(cfFs.doc(cfDb, "admins", rp.uid)).catch(() => null);
-  rp.admin = !!(ad && ad.exists());
-  return fb;
+  /* one check at a time: callers that arrive while it runs wait for the same answer (v2.14: the admin buttons missed it) */
+  if (!rp.initP) rp.initP = (async () => {
+    await cfDev();
+    rp.uid = cfMe.uid;
+    const ad = await cfFs.getDoc(cfFs.doc(cfDb, "admins", rp.uid)).catch(() => null);
+    rp.admin = !!(ad && ad.exists());
+    fb = { fs: cfFs, db: cfDb };
+    return fb;
+  })().finally(() => { rp.initP = null; });
+  return rp.initP;
 }
 """, reports, count=1, flags=re.S)
 assert "cfDev()" in reports and "initializeApp" not in reports
