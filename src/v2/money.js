@@ -1,25 +1,30 @@
 /* ================= v2.13 helping the app pay its way =================
-   1. sponsored tackle shops and fishing boats near the chosen station (admin adds them)
+   1. tackle shops and fishing boats: anyone may post theirs ("ฝากร้าน", the admin approves first);
+      sponsors the admin marks show on the tide page near the chosen station
    2. the shop tab: gear the admin posts with a picture, a note and a shop (affiliate) link
    3. "buy the admin a coffee": PromptPay QR and number
    Nothing shows until the admin fills it in, so the app looks the same as before until then. */
 const mn = { cfg: null, shops: [], at: 0, busy: null, st: "" };
-const mnActive = s => !s.until || s.until > Date.now();
+const mnActive = s => s.ok !== false && (!s.until || s.until > Date.now());
+const mnAdmin = () => !!(typeof rp !== "undefined" && rp.admin);
 async function mnLoad(force) {
-  if (mn.busy) return mn.busy;
+  if (mn.busy) { if (!force) return mn.busy; await mn.busy; }
   if (!force && mn.at && Date.now() - mn.at < 600000) return;
   mn.busy = (async () => {
     try {
+      await cfDev();
       const [c, s] = await Promise.all([cfFs.getDoc(cfFs.doc(cfDb, "cfg", "money")), cfFs.getDocs(cfFs.collection(cfDb, "shops"))]);
       mn.cfg = c.exists() ? c.data() : {};
       mn.shops = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
       mn.at = Date.now();
     } catch (e) {}
     mn.busy = null; mn.st = "";
-    mnRender();
+    mnRender(); if (current === "shop" && sh.seg === "shops") shRender();
   })();
   return mn.busy;
 }
+const mnDate = ms => new Date(ms).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" });
+const mnCode = () => cfMe ? cfMe.uid.slice(0, 8) : "";
 const mnTel = p => String(p || "").replace(/[^\d+]/g, "");
 function mnLine(l) {
   l = String(l || "").trim();
@@ -29,56 +34,55 @@ function mnLine(l) {
 }
 const mnUrl = u => typeof u === "string" && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : "";
 function mnNear(lat, lon, n, km) {
-  return mn.shops.filter(mnActive).map(s => Object.assign({ km: distKm({ lat, lon }, { lat: s.lat, lon: s.lon }) }, s))
+  return mn.shops.filter(s => s.sp && mnActive(s)).map(s => Object.assign({ km: distKm({ lat, lon }, { lat: s.lat, lon: s.lon }) }, s))
     .filter(s => !km || s.km <= km).sort((a, b) => a.km - b.km).slice(0, n || 99);
 }
-function mnShopHtml(s, admin) {
+function mnShopHtml(s, manage) {
   const img = imgOk(s.img) ? '<img src="' + esc(s.img) + '" alt="" loading="lazy">' : '<span class="mnico">' + (s.kind === "boat" ? "🚤" : "🏪") + "</span>";
-  const b = [];
+  const b = [], admin = mnAdmin();
   if (mnTel(s.phone)) b.push('<a class="mnb" href="tel:' + esc(mnTel(s.phone)) + '">📞 โทร</a>');
   if (mnLine(s.line)) b.push('<a class="mnb line" href="' + esc(mnLine(s.line)) + '" target="_blank" rel="noopener">LINE</a>');
   if (mnUrl(s.fb)) b.push('<a class="mnb fb" href="' + esc(s.fb) + '" target="_blank" rel="noopener">เพจ</a>');
   b.push('<a class="mnb" href="https://www.google.com/maps/dir/?api=1&destination=' + (+s.lat).toFixed(5) + "," + (+s.lon).toFixed(5) + '" target="_blank" rel="noopener">🧭 นำทาง</a>');
-  return '<div class="mnshop">' + img + '<div class="mntx"><b>' + esc(s.name) + "</b><small>" + (s.kind === "boat" ? "เรือตกปลา" : "ร้านอุปกรณ์") + (s.prov ? " · จ." + esc(s.prov) : "")
+  const now = Date.now(), unpaid = s.paid !== undefined && s.paid < now;
+  const tools = manage && (admin || s.mine) ? '<div class="mnadm">'
+    + (s.ok === false ? '<span class="mnwait">แอดมินซ่อนไว้</span> ' : "")
+    + (s.paid !== undefined ? '<span class="' + (unpaid ? "mnwait" : "mnpaid") + '">' + (unpaid ? "หมดอายุ ไม่ขึ้นให้คนอื่นเห็น" : "ฝากร้านถึง " + mnDate(s.paid)) + "</span> " : "")
+    + (admin && s.code ? '<span class="muted small">รหัส ' + esc(s.code) + "</span> " : "")
+    + (s.mine && !admin && s.paid !== undefined ? '<button class="lnk" onclick="mnSubSheet()">ต่ออายุ</button> ' : "")
+    + '<button class="lnk" onclick="mnEdit(\'' + s.id + '\')">แก้ไข</button>'
+    + (admin && s.ok !== false && s.sp && s.until && s.until < now ? ' <span class="muted small">หมดเวลาสปอนเซอร์แล้ว</span>' : "") + "</div>" : "";
+  return '<div class="mnshop">' + img + '<div class="mntx"><b>' + esc(s.name) + (s.sp && mnActive(s) ? ' <span class="mntag sm">แนะนำ</span>' : "") + "</b><small>" + (s.kind === "boat" ? "เรือตกปลา" : "ร้านอุปกรณ์") + (s.prov ? " · จ." + esc(s.prov) : "")
     + (s.km != null ? " · ห่าง " + (s.km < 10 ? s.km.toFixed(1) : Math.round(s.km)) + " กม." : "") + "</small>"
-    + (s.note ? '<p>' + esc(s.note) + "</p>" : "") + '<div class="mnbs">' + b.join("") + "</div>"
-    + (admin ? '<div class="mnadm"><button class="lnk" onclick="mnEdit(\'' + s.id + '\')">แก้ไข</button>'
-      + (mnActive(s) ? "" : ' <span class="muted small">หมดอายุแล้ว ไม่โชว์ให้ผู้ใช้เห็น</span>') + "</div>" : "") + "</div></div>";
+    + (s.note ? '<p>' + esc(s.note) + "</p>" : "") + '<div class="mnbs">' + b.join("") + "</div>" + tools + "</div></div>";
 }
 /* the card on the tide page: up to 3 sponsors within 120 km of the chosen station */
 function mnRender() {
   const box = $("mn-shops"), cof = $("mn-coffee"), adm = $("mn-admin");
   if (!box || !station) return;
-  const admin = !!(typeof rp !== "undefined" && rp.admin);
+  const admin = mnAdmin();
   const near = mnNear(station.lat, station.lon, 3, 120);
   if (adm) adm.hidden = !admin;
   if (cof) cof.hidden = !(mn.cfg && (mn.cfg.pp || imgOk(mn.cfg.img)));
-  if (mn.st === station.id + near.length + admin) return;
-  mn.st = station.id + near.length + admin;
+  const key = station.id + near.map(s => s.id).join() + admin;
+  if (mn.st === key) return;
+  mn.st = key;
   if (!near.length && !admin) { box.hidden = true; box.innerHTML = ""; return; }
   box.hidden = false;
   box.innerHTML = '<h2 class="mnh">ร้าน เรือ แนะนำใกล้' + esc(stName(station)) + '<span class="mntag">ผู้สนับสนุน</span></h2>'
-    + (near.length ? near.map(s => mnShopHtml(s)).join("") : '<p class="muted small">ยังไม่มีร้านหรือเรือแถวนี้ (ข้อความนี้แอดมินเห็นคนเดียว)</p>')
-    + '<div class="mnfoot"><button class="lnk" onclick="mnAll()">ดูร้านและเรือทั้งหมด ›</button>'
-    + (admin ? '<button class="lnk" onclick="mnEdit()">+ เพิ่มร้าน/เรือ</button>' : "") + "</div>";
-}
-function mnAll() {
-  const admin = !!rp.admin, list = (admin ? mn.shops : mn.shops.filter(mnActive)).map(s => Object.assign({ km: distKm({ lat: station.lat, lon: station.lon }, { lat: s.lat, lon: s.lon }) }, s));
-  const prov = {};
-  list.sort((a, b) => a.km - b.km).forEach(s => { (prov[s.prov || "อื่นๆ"] = prov[s.prov || "อื่นๆ"] || []).push(s); });
-  openSheet('<h2>ร้านอุปกรณ์ และเรือตกปลา</h2><p class="muted small">ร้านและเรือที่สนับสนุนแอป เรียงจากใกล้สถานี' + esc(stName(station)) + "</p>"
-    + (admin ? '<button class="btn main" style="width:100%;margin:6px 0 10px" onclick="mnEdit()">+ เพิ่มร้าน/เรือ</button>' : "")
-    + (list.length ? Object.keys(prov).map(p => '<h3 class="mnprov">' + (p === "อื่นๆ" ? p : "จ." + esc(p)) + "</h3>" + prov[p].map(s => mnShopHtml(s, admin)).join("")).join("") : '<p class="muted">ยังไม่มีรายการ</p>')
-    + '<p class="muted small">อยากให้ร้านหรือเรือของคุณขึ้นที่นี่ ทักเพจ Toey Seafishingclub</p>');
+    + (near.length ? near.map(s => mnShopHtml(s)).join("") : '<p class="muted small">ยังไม่มีสปอนเซอร์แถวนี้ (ข้อความนี้แอดมินเห็นคนเดียว) ติ๊ก “สปอนเซอร์” ในร้านที่ต้องการให้ขึ้นตรงนี้</p>')
+    + '<div class="mnfoot"><button class="lnk" onclick="shGo(\'\', \'shops\')">ดูร้านตกปลาทั้งหมด ›</button></div>';
 }
 
 /* ---------- admin: add or edit a shop / boat ---------- */
-function mnEdit(id) {
-  if (!rp.admin) return;
+async function mnEdit(id) {
+  try { await rpInit(); } catch (e) { return toast(rpErr(e), true); }
+  const admin = mnAdmin();
   const s = mn.shops.find(x => x.id === id) || { kind: "shop", lat: station.lat, lon: station.lon, prov: stProv(station) };
   mn.form = { id: s.id || "", img: s.img || "", lat: s.lat, lon: s.lon };
   const until = s.until ? new Date(s.until - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) : "";
-  openSheet('<h2>' + (s.id ? "แก้ไข" : "เพิ่ม") + 'ร้าน/เรือ (แอดมิน)</h2>'
+  openSheet('<h2>' + (s.id ? "แก้ไขร้าน/เรือ" : "ฝากร้าน / เรือของคุณ") + (admin ? " (แอดมิน)" : "") + "</h2>"
+    + (admin ? "" : '<p class="note yellow small">บันทึกแล้วร้านขึ้นแอปทันที ฝากได้ 1 ร้านหรือ 1 เรือต่อสมาชิก แก้ไขได้ตลอด</p>')
     + '<div class="sqseg"><button id="mn-k-shop" class="' + (s.kind === "shop" ? "on" : "") + '" onclick="mnKind(\'shop\')">🏪 ร้านอุปกรณ์</button><button id="mn-k-boat" class="' + (s.kind === "boat" ? "on" : "") + '" onclick="mnKind(\'boat\')">🚤 เรือตกปลา</button></div>'
     + '<label class="mnl">ชื่อ<input class="in" id="mn-name" maxlength="60" value="' + esc(s.name || "") + '"></label>'
     + '<label class="mnl">จังหวัด<input class="in" id="mn-prov" maxlength="40" value="' + esc(s.prov || "") + '"></label>'
@@ -86,15 +90,33 @@ function mnEdit(id) {
     + '<label class="mnl">LINE (ไอดี เช่น @shop หรือลิงก์)<input class="in" id="mn-line" maxlength="60" value="' + esc(s.line || "") + '"></label>'
     + '<label class="mnl">ลิงก์เพจเฟซบุ๊ก (https://…)<input class="in" id="mn-fb" maxlength="400" value="' + esc(s.fb || "") + '"></label>'
     + '<label class="mnl">รายละเอียดสั้นๆ<textarea class="in" id="mn-note" maxlength="300">' + esc(s.note || "") + "</textarea></label>"
-    + '<label class="mnl">ตำแหน่ง (วางพิกัด หรือลิงก์ Google Maps ได้)<input class="in" id="mn-pos" value="' + (+s.lat).toFixed(5) + ", " + (+s.lon).toFixed(5) + '"></label>'
-    + '<button class="lnk" onclick="mnGps()">📍 ใช้ตำแหน่งที่ยืนอยู่ตอนนี้</button>'
-    + '<label class="mnl">โชว์ถึงวันที่ (เว้นว่าง = ไม่มีกำหนด)<input class="in" type="date" id="mn-until" value="' + until + '"></label>'
+    + '<p class="mnl">ตำแหน่งร้าน: แตะแผนที่หรือลากหมุด 📍</p><div id="mn-map" class="mnmap"></div>'
+    + '<div class="mnposrow"><input class="in" id="mn-pos" onchange="mnPosSet()" value="' + (+s.lat).toFixed(5) + ", " + (+s.lon).toFixed(5) + '"><button class="btn" onclick="mnGps()">📍 ที่ฉันยืน</button></div>'
+    + '<p class="muted small">วางพิกัดหรือลิงก์ Google Maps ในช่องนี้ได้</p>'
+    + (admin ? '<div class="mnchk"><label><input type="checkbox" id="mn-ok"' + (s.ok !== false ? " checked" : "") + '> อนุมัติแล้ว (ทุกคนเห็น)</label>'
+      + '<label><input type="checkbox" id="mn-sp"' + (s.sp ? " checked" : "") + '> สปอนเซอร์ (ขึ้นการ์ดหน้าน้ำ)</label></div>'
+      + '<label class="mnl">สปอนเซอร์ถึงวันที่ (เว้นว่าง = ไม่มีกำหนด)<input class="in" type="date" id="mn-until" value="' + until + '"></label>' : "")
     + '<label class="mnl">รูปร้าน/เรือ<input type="file" accept="image/*" onchange="mnPic(this.files[0],\'form\')"></label>'
     + '<img id="mn-thumb" class="mnthumb" alt=""' + (imgOk(s.img) ? ' src="' + esc(s.img) + '"' : " hidden") + ">"
     + '<p class="muted small" id="mn-msg"></p><button class="btn main" style="width:100%" onclick="mnSave()">บันทึก</button>'
     + (s.id ? '<button class="btn" style="width:100%;margin-top:8px;color:var(--bad)" onclick="mnDel(\'' + s.id + '\')">ลบรายการนี้</button>' : ""));
   mn.form.kind = s.kind;
+  setTimeout(() => mnMap(s.lat, s.lon, !s.id), 60);
 }
+/* a small map in the form: tap or drag the pin to place the shop */
+function mnMap(lat, lon, far) {
+  const el = $("mn-map");
+  if (!el || typeof L === "undefined") return;
+  if (mn.map) { try { mn.map.remove(); } catch (e) {} }
+  mn.map = L.map(el, { zoomControl: true, attributionControl: false }).setView([lat, lon], far ? 11 : 15);
+  L.tileLayer(typeof TILES !== "undefined" ? TILES.url : "https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(mn.map);
+  mn.pin = L.marker([lat, lon], { draggable: true }).addTo(mn.map);
+  const put = ll => { mn.pin.setLatLng(ll); $("mn-pos").value = ll.lat.toFixed(5) + ", " + ll.lng.toFixed(5); };
+  mn.map.on("click", e => put(e.latlng));
+  mn.pin.on("dragend", () => put(mn.pin.getLatLng()));
+  setTimeout(() => mn.map && mn.map.invalidateSize(), 250);
+}
+function mnPosSet() { const p = mnPos($("mn-pos").value); if (p && mn.map) { mn.pin.setLatLng([p.lat, p.lon]); mn.map.setView([p.lat, p.lon], 15); } }
 function mnKind(k) { mn.form.kind = k; $("mn-k-shop").classList.toggle("on", k === "shop"); $("mn-k-boat").classList.toggle("on", k === "boat"); }
 function mnPos(t) {
   const m = String(t).match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/) || String(t).match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/);
@@ -102,7 +124,7 @@ function mnPos(t) {
 }
 function mnGps() {
   if (!navigator.geolocation) return toast("เครื่องนี้หาตำแหน่งไม่ได้", true);
-  navigator.geolocation.getCurrentPosition(p => { $("mn-pos").value = p.coords.latitude.toFixed(5) + ", " + p.coords.longitude.toFixed(5); toast("ได้ตำแหน่งแล้ว"); },
+  navigator.geolocation.getCurrentPosition(p => { $("mn-pos").value = p.coords.latitude.toFixed(5) + ", " + p.coords.longitude.toFixed(5); mnPosSet(); toast("ได้ตำแหน่งแล้ว"); },
     () => toast("หาตำแหน่งไม่ได้", true), { enableHighAccuracy: true, timeout: 15000 });
 }
 async function mnPic(file, where) {
@@ -113,20 +135,55 @@ async function mnPic(file, where) {
   else { mn.qr = out; $("mn-qrthumb").src = out; $("mn-qrthumb").hidden = false; }
 }
 async function mnSave() {
-  const f = mn.form, pos = mnPos($("mn-pos").value), name = $("mn-name").value.trim(), fb = $("mn-fb").value.trim(), u = $("mn-until").value;
+  const f = mn.form, pos = mnPos($("mn-pos").value), name = $("mn-name").value.trim(), fb = $("mn-fb").value.trim(), admin = mnAdmin(), u = admin ? $("mn-until").value : "";
   const say = (t, bad) => { $("mn-msg").textContent = t; $("mn-msg").style.color = bad ? "var(--bad)" : ""; };
   if (!name) return say("ใส่ชื่อร้านหรือเรือก่อน", true);
   if (!pos) return say("ตำแหน่งไม่ถูก ใส่เป็น ละติจูด, ลองจิจูด เช่น 12.67, 101.27", true);
   if (fb && !mnUrl(fb)) return say("ลิงก์เพจต้องขึ้นต้นด้วย https://", true);
   const d = { name, kind: f.kind || "shop", prov: $("mn-prov").value.trim().replace(/^จ\.\s*/, ""), lat: pos.lat, lon: pos.lon, phone: $("mn-phone").value.trim(),
     line: $("mn-line").value.trim(), fb, note: $("mn-note").value.trim(), img: f.img || "", until: u ? new Date(u + "T23:59:59").getTime() : 0, t: cfFs.serverTimestamp() };
+  if (admin) { d.ok = $("mn-ok").checked; d.sp = $("mn-sp").checked; }
   say("กำลังบันทึก…");
   try {
     const { fs, db } = await rpInit();
     await fs.setDoc(fs.doc(db, "shops", f.id || cfId()), d);
-    await mnLoad(true); closeSheet(); toast("บันทึกแล้ว");
-  } catch (e) { say(rpErr(e), true); }
+    await mnLoad(true); closeSheet(); toast(admin ? "บันทึกแล้ว" : "บันทึกแล้ว ร้านของคุณขึ้นแอปแล้ว 🎉");
+  } catch (e) { say(e.code === "resource-exhausted" ? "ฝากได้ 1 ร้านต่อสมาชิก แก้ไขร้านเดิมแทนได้" : e.code === "permission-denied" && !admin ? "สมาชิกฝากร้านหมดอายุ ต่ออายุก่อนนะครับ" : rpErr(e), true); }
 }
+/* "ฝากร้าน" costs 99 baht a month: pay by PromptPay, send the slip with your code, the admin unlocks your phone */
+async function mnPost() {
+  let me;
+  try { await rpInit(); me = cfMe; } catch (e) { return toast(rpErr(e), true); }
+  if (mnAdmin()) return mnEdit();
+  await mnLoad(true);
+  const own = mn.shops.find(x => x.mine);
+  const sub = await cfFs.getDoc(cfFs.doc(cfDb, "subs", me.uid)).catch(() => null), until = sub && sub.exists() ? sub.data().until || 0 : 0;
+  if (until > Date.now()) return mnEdit(own && own.id);
+  mnSubSheet(until);
+}
+function mnSubSheet(until) {
+  const c = mn.cfg || {}, code = mnCode();
+  openSheet('<div class="mncof"><h2>🏪 ฝากร้าน / เรือ</h2><p class="mnprice"><b>99</b> บาท / เดือน</p>'
+    + '<ul class="sqp" style="text-align:left"><li>ร้านหรือเรือของคุณขึ้นในแท็บร้านค้า ให้นักตกปลาทั่วไทยเห็น</li><li>มีปุ่มโทร LINE เพจ และนำทางไปร้าน ปักหมุดบนแผนที่</li><li>ใส่รูป รายละเอียด แก้ไขเองได้ตลอด</li></ul>'
+    + (until ? '<p class="mnwait">สมาชิกหมดอายุเมื่อ ' + mnDate(until) + "</p>" : "")
+    + '<h3 class="mnprov">วิธีสมัคร ทีละขั้น</h3><ol class="sqp mnsteps" style="text-align:left">'
+    + '<li><b>คัดลอกรหัสเครื่อง</b> ด้านล่าง (กดปุ่ม “คัดลอกรหัส”) รหัสนี้เป็นของเครื่องนี้เครื่องเดียว</li>'
+    + '<li><b>โอนเงิน</b> ทางพร้อมเพย์ด้านล่าง 1 เดือน 99 บาท · 3 เดือน 297 บาท · 1 ปี 1,188 บาท (บันทึกรูปคิวอาร์ แล้วเปิดแอปธนาคาร เลือกสแกนจากรูปในเครื่อง)</li>'
+    + '<li><b>ส่งสลิป + รหัสเครื่อง</b> ทาง LINE ไอดี <b>toey1106</b> (กดปุ่มเขียว “ส่งสลิปทาง LINE”) บอกด้วยว่าโอนกี่เดือน</li>'
+    + '<li><b>รอแอดมินปลดล็อค</b> ปกติภายในวัน แอดมินจะตอบกลับทางไลน์</li>'
+    + '<li>กลับมาหน้านี้ กด <b>“ปลดล็อคแล้ว? กดเช็คอีกครั้ง”</b> จะเจอฟอร์มลงร้าน</li>'
+    + '<li><b>กรอกร้าน</b>: เลือกร้านอุปกรณ์หรือเรือตกปลา ใส่ชื่อ จังหวัด เบอร์โทร ไลน์ เพจ รายละเอียด</li>'
+    + '<li><b>ปักหมุด</b>: แตะแผนที่หรือลากหมุดไปที่ร้าน (หรือกด “ที่ฉันยืน” ถ้ายืนอยู่หน้าร้าน) แล้วใส่รูปร้าน</li>'
+    + '<li>กด <b>บันทึก</b> ร้านขึ้นแอปทันที แก้ไขได้ตลอดที่แท็บร้านค้า › ร้านตกปลา › ปุ่ม “แก้ไข” ใต้ร้านของคุณ</li>'
+    + '<li><b>ต่ออายุ</b>: ใต้ร้านจะบอกวันหมดอายุ ใกล้หมดกด “ต่ออายุ” แล้วทำข้อ 2–3 อีกครั้ง ระบบนับต่อจากวันเดิม ถ้าหมดอายุร้านจะซ่อนไว้ ไม่หาย ต่ออายุแล้วกลับมาเหมือนเดิม</li></ol>'
+    + '<p class="mncode">รหัสเครื่องของคุณ<b>' + esc(code) + '</b></p><button class="btn" onclick="copyText(\'' + esc(code) + '\',\'คัดลอกรหัสแล้ว\')">คัดลอกรหัส</button>'
+    + (imgOk(c.img) ? '<img class="mnqr" src="' + esc(c.img) + '" alt="คิวอาร์ พร้อมเพย์">' : "")
+    + (c.pp ? '<p class="mnpp">พร้อมเพย์ <b>' + esc(c.pp) + "</b>" + (c.ppName ? "<br><small>" + esc(c.ppName) + "</small>" : "") + "</p>" : "")
+    + '<a class="btn main" style="display:block;margin:8px 0" href="https://line.me/R/ti/p/~toey1106" target="_blank" rel="noopener">💬 ส่งสลิปทาง LINE (toey1106)</a>'
+    + '<button class="btn" style="width:100%" onclick="mnPost()">ปลดล็อคแล้ว? กดเช็คอีกครั้ง</button>'
+    + '<p class="muted small">ใช้รหัสเครื่องนี้ในเครื่องนี้เท่านั้น ถ้าเปลี่ยนเครื่องหรือล้างข้อมูลแอป ทัก LINE toey1106 ให้แอดมินย้ายให้</p></div>');
+}
+
 async function mnDel(id) {
   if (!confirm("ลบรายการนี้?")) return;
   try { const { fs, db } = await rpInit(); await fs.deleteDoc(fs.doc(db, "shops", id)); await mnLoad(true); closeSheet(); toast("ลบแล้ว"); }
@@ -154,7 +211,41 @@ function mnSettings() {
     + '<label class="mnl">รูปคิวอาร์พร้อมเพย์<input type="file" accept="image/*" onchange="mnPic(this.files[0],\'qr\')"></label>'
     + '<img id="mn-qrthumb" class="mnthumb" alt=""' + (imgOk(c.img) ? ' src="' + esc(c.img) + '"' : " hidden") + ">"
     + (c.img ? '<button class="lnk" onclick="mn.qr=\'\';$(\'mn-qrthumb\').hidden=true">เอารูปคิวอาร์ออก</button>' : "")
-    + '<p class="muted small" id="mn-msg"></p><button class="btn main" style="width:100%" onclick="mnSaveCfg()">บันทึก</button>');
+    + '<p class="muted small" id="mn-msg"></p><button class="btn main" style="width:100%" onclick="mnSaveCfg()">บันทึกการตั้งค่ากาแฟ</button>'
+    + '<h3 class="mnprov">🏪 ปลดล็อคฝากร้าน (99 บาท/เดือน)</h3><ol class="sqp mnsteps">'
+    + '<li>ลูกค้าส่งสลิป + รหัสเครื่อง 8 ตัว มาทาง LINE toey1106</li>'
+    + '<li><b>เปิดแอปธนาคารเช็คว่าเงินเข้าจริง</b> ยอดถูก (อย่าดูแค่รูปสลิป สลิปปลอมได้)</li>'
+    + '<li>คัดลอกรหัสจากไลน์ มาวางในช่องด้านล่าง (ตัวพิมพ์เล็กใหญ่ต้องตรง)</li>'
+    + '<li>กดตามที่ลูกค้าจ่าย: 99 = +1 เดือน · 297 = +3 เดือน · 1,188 = +1 ปี ระบบนับต่อจากวันหมดอายุเดิมให้เอง</li>'
+    + '<li>ขึ้นข้อความสีเขียว “ปลดล็อคแล้ว” = เสร็จ ตอบลูกค้าว่าเข้าแอป ไปที่ร้านค้า › ร้านตกปลา › กดฝากร้าน › กดเช็คอีกครั้ง</li>'
+    + '<li>กด “ยกเลิก” = ปิดสมาชิกทันที ร้านซ่อนไว้ (เช่น โอนผิด ขอคืนเงิน)</li>'
+    + '<li>อยากให้ร้านไหนขึ้นการ์ด “แนะนำ” ในหน้าน้ำ: ไปที่ร้านนั้น › แก้ไข › ติ๊ก “สปอนเซอร์” ใส่วันหมด</li>'
+    + '<li>แอดมินลงร้านเองได้ไม่จำกัด ไม่ต้องปลดล็อค: ร้านค้า › ร้านตกปลา › ฝากร้าน</li></ol>'
+    + '<input class="in" id="mn-code" maxlength="8" placeholder="รหัสเครื่อง 8 ตัว" autocapitalize="off" autocomplete="off">'
+    + '<div class="sqseg" style="grid-template-columns:repeat(4,1fr)"><button onclick="mnUnlock(30)">+1 เดือน</button><button onclick="mnUnlock(90)">+3 เดือน</button><button onclick="mnUnlock(365)">+1 ปี</button><button onclick="mnUnlock(0)">ยกเลิก</button></div>'
+    + '<p class="muted small" id="mn-umsg"></p><div id="mn-subs"></div>');
+  mnSubs();
+}
+async function mnUnlock(days) {
+  const code = $("mn-code").value.trim(), say = (t, bad) => { $("mn-umsg").textContent = t; $("mn-umsg").style.color = bad ? "var(--bad)" : "var(--good)"; };
+  if (!/^[A-Za-z0-9]{8}$/.test(code)) return say("รหัสต้องมี 8 ตัว", true);
+  if (!days && !confirm("ยกเลิกสมาชิกฝากร้านของรหัส " + code + "?")) return;
+  try {
+    const r = await cfCall("/admin/sub", { code, days });
+    say(days ? "ปลดล็อคแล้ว ใช้ได้ถึง " + mnDate(r.until) : "ยกเลิกแล้ว");
+    $("mn-code").value = ""; mnSubs(); mnLoad(true);
+  } catch (e) { say(e.code === "not-found" ? "ไม่พบรหัสนี้ ตรวจตัวพิมพ์เล็กใหญ่อีกที" : rpErr(e), true); }
+}
+async function mnSubs() {
+  try {
+    const r = await cfFs.getDocs(cfFs.collection(cfDb, "subs")), now = Date.now();
+    const list = r.docs.map(d => d.data()).sort((a, b) => b.until - a.until);
+    const box = $("mn-subs"); if (!box) return;
+    box.innerHTML = list.length ? '<table class="sqt"><tr><th>รหัส</th><th>ถึง</th><th>ร้าน</th></tr>' + list.map(x => {
+      const shop = mn.shops.find(s => s.code === x.code);
+      return "<tr><td>" + esc(x.code || "-") + '</td><td style="color:' + (x.until > now ? "var(--good)" : "var(--bad)") + '">' + mnDate(x.until) + "</td><td>" + esc(shop ? shop.name : "ยังไม่ลงร้าน") + "</td></tr>";
+    }).join("") + "</table>" : '<p class="muted small">ยังไม่มีสมาชิก</p>';
+  } catch (e) {}
 }
 async function mnSaveCfg() {
   const say = (t, bad) => { $("mn-msg").textContent = t; $("mn-msg").style.color = bad ? "var(--bad)" : ""; };
@@ -162,7 +253,7 @@ async function mnSaveCfg() {
   try {
     const { fs, db } = await rpInit();
     await fs.setDoc(fs.doc(db, "cfg", "money"), { pp: $("mn-pp").value.trim(), ppName: $("mn-ppn").value.trim(), img: mn.qr || "", t: fs.serverTimestamp() });
-    await mnLoad(true); closeSheet(); toast("บันทึกแล้ว");
+    await mnLoad(true); closeSheet(); toast("บันทึกการตั้งค่าแล้ว");
   } catch (e) { say(rpErr(e), true); }
 }
 
@@ -173,7 +264,7 @@ drawTide = function () { const r = mnDraw.apply(this, arguments); mnRender(); re
 setTimeout(() => { mnLoad(); rpInit().then(() => { mn.st = ""; mnRender(); }).catch(() => {}); }, 1200);
 
 /* ---------- the shop tab: products the admin posts (picture, note, shop link) ---------- */
-const sh = { items: [], at: 0, cat: "", busy: null };
+const sh = { items: [], at: 0, cat: "", busy: null, seg: "", kind: "" };
 const SH_CATS = ["อาจิ", "หมึก", "สาย", "เหยื่อ", "คัน รอก", "อุปกรณ์"];
 async function shLoad(force) {
   if (sh.busy) return sh.busy;
@@ -190,17 +281,24 @@ async function shLoad(force) {
   })();
   return sh.busy;
 }
-async function shOpen(cat) {
+async function shOpen(cat, seg) {
   if (cat !== undefined) sh.cat = cat;
+  if (seg) sh.seg = seg;
+  if (!sh.seg) sh.seg = sh.items.length ? "items" : "shops";
+  if (sh.seg === "shops") mnLoad(true);
   shRender();
   try { await rpInit(); } catch (e) {}
   await shLoad();
   shRender();
 }
-function shGo(cat) { show("shop"); shOpen(cat || ""); }
+function shGo(cat, seg) { show("shop"); shOpen(cat || "", seg || "items"); }
+function shSeg(k) { sh.seg = k; shRender(); if (k === "shops") mnLoad(true); }
 function shRender() {
   const box = $("sh-list");
   if (!box) return;
+  $("sh-s-items").classList.toggle("on", sh.seg === "items"); $("sh-s-shops").classList.toggle("on", sh.seg === "shops");
+  $("sh-items").hidden = sh.seg !== "items"; $("sh-shops").hidden = sh.seg !== "shops";
+  if (sh.seg === "shops") return shShopsRender();
   const admin = !!(typeof rp !== "undefined" && rp.admin);
   const cats = SH_CATS.concat(sh.items.map(i => i.cat).filter(c => c && !SH_CATS.includes(c))).filter((c, i, a) => a.indexOf(c) === i && sh.items.some(x => x.cat === c));
   if (sh.cat && !cats.includes(sh.cat)) sh.cat = "";
@@ -260,7 +358,7 @@ async function shDel(id) {
   try { const { fs, db } = await rpInit(); await fs.deleteDoc(fs.doc(db, "items", id)); await shLoad(true); closeSheet(); shRender(); toast("ลบแล้ว"); }
   catch (e) { toast(rpErr(e), true); }
 }
-function shFlag() { document.body.classList.toggle("noshop", !sh.items.length && !(typeof rp !== "undefined" && rp.admin)); }
+function shFlag() { document.body.classList.toggle("noshop", !sh.items.length && !mnAdmin()); }
 document.body.classList.add("noshop");
 setTimeout(() => { shLoad().then(() => rpInit()).then(shFlag).catch(() => {}); }, 1500);
 /* like shrinkPhoto, on a white page: product pictures often have a see-through background, which turns black in a JPEG */
@@ -287,3 +385,22 @@ function mnShrink(file) {
     img.src = url;
   });
 }
+/* the shops part of the shop tab: everyone's shops and boats, nearest to the chosen station first */
+function shShopsRender() {
+  const admin = mnAdmin(), box = $("sh-shoplist");
+  const all = mn.shops.map(x => Object.assign({ km: distKm({ lat: station.lat, lon: station.lon }, { lat: x.lat, lon: x.lon }) }, x));
+  const now = Date.now(), off = x => x.ok === false || (x.paid !== undefined && x.paid < now);
+  const wait = all.filter(off), live = all.filter(x => !off(x) && (!sh.kind || x.kind === sh.kind));
+  $("sh-kinds").innerHTML = [["", "ทั้งหมด"], ["shop", "🏪 ร้านอุปกรณ์"], ["boat", "🚤 เรือตกปลา"]]
+    .map(k => '<button class="chip' + (sh.kind === k[0] ? " on" : "") + '" onclick="sh.kind=\'' + k[0] + '\';shShopsRender()">' + k[1] + "</button>").join("");
+  if (!mn.at) { box.innerHTML = '<p class="muted">กำลังโหลด…</p>'; return; }
+  const prov = {};
+  live.sort((a, b) => (b.sp && mnActive(b) ? 1 : 0) - (a.sp && mnActive(a) ? 1 : 0) || a.km - b.km)
+    .forEach(x => { (prov[x.prov || "อื่นๆ"] = prov[x.prov || "อื่นๆ"] || []).push(x); });
+  box.innerHTML = (wait.length ? '<h3 class="mnprov">' + (admin ? "ซ่อนอยู่ / หมดอายุ (" + wait.length + ")" : "ร้านของคุณ (ตอนนี้คนอื่นยังไม่เห็น)") + "</h3>" + wait.map(x => mnShopHtml(x, true)).join("") : "")
+    + (live.length ? '<p class="muted small">เรียงจากใกล้สถานี' + esc(stName(station)) + ' (เปลี่ยนสถานีได้ที่หน้าน้ำ)</p>'
+      + Object.keys(prov).map(p => '<h3 class="mnprov">' + (p === "อื่นๆ" ? p : "จ." + esc(p)) + "</h3>" + prov[p].map(x => mnShopHtml(x, true)).join("")).join("")
+      : '<p class="muted">ยังไม่มีร้านหรือเรือ' + (sh.kind ? "ในหมวดนี้" : "") + " เป็นคนแรกที่ฝากร้านได้เลย</p>");
+}
+/* reload shops when the server says they changed (same live channel the community uses) */
+{ const kick = live.cfKick; live.cfKick = (col, spread) => { kick(col, spread); if (col === "shops" && mn.at) setTimeout(() => mnLoad(true), spread ? 150 + Math.random() * 900 : 30); }; }

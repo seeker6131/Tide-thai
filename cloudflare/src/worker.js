@@ -15,7 +15,7 @@
    POST /admin/import   copy data over from Firebase (header x-admin: ADMIN_CODE)
 */
 
-const COLS = ["posts", "spots", "spotimgs", "comments", "notes", "feed", "admins", "visitors", "shops", "cfg", "items"];
+const COLS = ["posts", "spots", "spotimgs", "comments", "notes", "feed", "admins", "visitors", "shops", "cfg", "items", "subs"];
 const PUBLIC_READ = ["posts", "spots", "spotimgs", "comments", "feed", "shops", "cfg", "items"];
 const DAY = 86400000;
 const enc = new TextEncoder();
@@ -71,10 +71,10 @@ function out(row, origin) {
 async function query(env, me, b, origin) {
   const col = b.col, where = Array.isArray(b.where) ? b.where.slice(0, 4) : [];
   if (!COLS.includes(col)) throw new Bad("invalid-argument", "col");
-  if (!PUBLIC_READ.includes(col)) {
+  if (!PUBLIC_READ.includes(col) && !(col === "subs" && me && me.admin)) {
     if (col !== "notes" || !me || !where.some(w => w[0] === "to" && w[1] === "==" && w[2] === me.uid)) deny("read");
   }
-  const sql = ["SELECT id, t, data FROM docs WHERE col = ?"], args = [col];
+  const sql = ["SELECT id, t, data, uid FROM docs WHERE col = ?"], args = [col];
   for (const [f, op, v] of where) {
     const fs = fieldSql(f);
     if (op === "in") {
@@ -88,11 +88,29 @@ async function query(env, me, b, origin) {
   if (b.order) sql.push("ORDER BY " + fieldSql(b.order[0]) + (b.order[1] === "desc" ? " DESC" : " ASC"));
   sql.push("LIMIT ?"); args.push(Math.max(1, Math.min(400, +b.limit || 400)));
   const r = await env.DB.prepare(sql.join(" ")).bind(...args).all();
+  if (col === "shops") { const sc = await shopCtx(env); return r.results.filter(x => shopSee(x, me, sc)).map(x => shopOut(x, me, origin, sc)); }
   return r.results.map(x => out(x, origin));
+}
+/* shops: the admin's are always on; a shop owner's ("ฝากร้าน", 99 baht a month) shows while their month is paid.
+   The owner and the admin still see an expired or hidden one, so it can be renewed. */
+async function shopCtx(env) {
+  const r = await env.DB.prepare("SELECT col, id, data FROM docs WHERE col IN ('subs', 'admins')").all(), now = Date.now(), sc = { admins: new Set(), subs: new Map() };
+  for (const x of r.results) { if (x.col === "admins") sc.admins.add(x.id); else sc.subs.set(x.id, JSON.parse(x.data).until || 0); }
+  sc.paid = uid => sc.admins.has(uid) || (sc.subs.get(uid) || 0) > now;
+  return sc;
+}
+function shopSee(row, me, sc) { return (JSON.parse(row.data).ok !== false && sc.paid(row.uid)) || (me && (me.admin || me.uid === row.uid)); }
+function shopOut(row, me, origin, sc) {
+  const o = out(row, origin);
+  o.data.mine = !!me && me.uid === row.uid;
+  if (me && (me.admin || o.data.mine) && !sc.admins.has(row.uid)) { o.data.paid = sc.subs.get(row.uid) || 0; o.data.code = row.uid.slice(0, 8); }
+  return o;
 }
 async function getOne(env, me, col, id, origin) {
   if (!COLS.includes(col) || typeof id !== "string") throw new Bad("invalid-argument", "col");
-  const row = await env.DB.prepare("SELECT id, t, data FROM docs WHERE col = ? AND id = ?").bind(col, id).first();
+  const row = await env.DB.prepare("SELECT id, t, data, uid FROM docs WHERE col = ? AND id = ?").bind(col, id).first();
+  if (col === "shops") { const sc = await shopCtx(env); return row && shopSee(row, me, sc) ? shopOut(row, me, origin, sc) : null; }
+  if (col === "subs" && (!me || (me.uid !== id && !me.admin))) deny("read");
   if (col === "admins") { if (!me || id !== me.uid) deny("read"); return row ? { id, data: { t: { __ts: row.t } } } : null; }
   if (col === "visitors") deny("read");
   if (col === "notes") { if (!row) return null; if (!me || JSON.parse(row.data).to !== me.uid) deny("read"); }
@@ -137,12 +155,14 @@ function checkCreate(col, id, d, me, env) {
       if (!own || !isStr(d.post, 1, 39) || !isStr(d.name, 0, 30) || !isStr(d.place, 0, 80)) deny("feed"); return;
     case "visitors":
       only(d, ["t"]); if (id !== me.uid) deny("visitor"); d.uid = me.uid; return;
-    case "shops": /* sponsored tackle shops and fishing boats, admin only */
-      only(d, ["name", "kind", "prov", "lat", "lon", "phone", "line", "fb", "note", "img", "until", "t"]);
-      if (!me.admin || !isStr(d.name, 1, 60) || !["shop", "boat"].includes(d.kind) || !isStr(d.prov || "", 0, 40)
+    case "shops": /* tackle shops and fishing boats: anyone may post their own ("ฝากร้าน"), the admin approves; sponsors (sp) only by the admin */
+      only(d, ["name", "kind", "prov", "lat", "lon", "phone", "line", "fb", "note", "img", "until", "ok", "sp", "t"]);
+      if (!isStr(d.name, 1, 60) || !["shop", "boat"].includes(d.kind) || !isStr(d.prov || "", 0, 40)
         || !isNum(d.lat, -90, 90) || !isNum(d.lon, -180, 180) || !isStr(d.phone || "", 0, 20) || !isStr(d.line || "", 0, 60)
         || !(d.fb === undefined || d.fb === "" || isUrl(d.fb)) || !isStr(d.note || "", 0, 300) || !isImg(d.img || "") || !isNum(d.until || 0, 0, 9e15)) deny("shop");
-      d.uid = me.uid; return;
+      if (me.admin) { d.ok = d.ok !== false; d.sp = d.sp === true; }
+      else { d.ok = true; d.sp = false; d.until = 0; }
+      delete d.uid; return;
     case "items": /* the app's shop page: products with a shop link, admin only */
       only(d, ["title", "note", "url", "img", "cat", "price", "ord", "t"]);
       if (!me.admin || !isStr(d.title, 1, 80) || !isStr(d.note || "", 0, 600) || !isUrl(d.url) || !isImg(d.img || "")
@@ -179,6 +199,7 @@ function applyUpdate(col, old, patch, me) {
 function canDelete(col, old, me) {
   if (me.admin && ["posts", "spots", "spotimgs", "comments", "feed", "shops", "cfg", "items"].includes(col)) return true;
   if (col === "notes") return old.to === me.uid;
+  if (col === "shops") return old.uid === me.uid;
   if (col === "comments") return old.uid === me.uid || old.to === me.uid;
   if (["posts", "spots", "spotimgs", "feed"].includes(col)) return old.uid === me.uid;
   return false;
@@ -219,7 +240,17 @@ async function write(env, me, ops, origin) {
         if (old && old.img && d.img.split("?")[0].endsWith(old.img.split("?")[0])) keepImg = old.img;
         d.img = "";
       }
+      if (col === "shops" && !me.admin) {
+        if (old && old.uid !== me.uid) deny("shop");
+        const sub = await env.DB.prepare("SELECT data FROM docs WHERE col = 'subs' AND id = ?").bind(me.uid).first();
+        if (!sub || !(JSON.parse(sub.data).until > now)) throw new Bad("permission-denied", "sub");
+        if (!old) {
+          const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM docs WHERE col = 'shops' AND uid = ?").bind(me.uid).first();
+          if (n && n.n >= 1) throw new Bad("resource-exhausted", "one shop");
+        }
+      }
       checkCreate(col, id, d, me, env);
+      if (col === "shops" && !me.admin && old && old.ok === false) d.ok = false; /* the admin hid it: editing does not bring it back */
       if (col === "spotimgs") {
         const spot = await env.DB.prepare("SELECT uid FROM docs WHERE col = 'spots' AND id = ?").bind(id).first();
         if (!spot || spot.uid !== me.uid) deny("spotimg");
@@ -445,6 +476,20 @@ export default {
       const origin = u.origin;
       if (p === "/q") return json({ docs: await query(env, me, b, origin) });
       if (p === "/get") return json({ doc: await getOne(env, me, b.col, b.id, origin) });
+      /* admin: unlock "ฝากร้าน" for a phone, by the 8-letter code the shop owner sends with their PromptPay slip */
+      if (p === "/admin/sub") {
+        if (!me || !me.admin) deny("admin");
+        const code = String(b.code || "").trim(), days = Math.round(+b.days);
+        if (!/^[A-Za-z0-9]{8}$/.test(code) || !isFinite(days) || days < 0 || days > 800) throw new Bad("invalid-argument", "code");
+        const r = await env.DB.prepare("SELECT uid FROM users WHERE substr(uid, 1, 8) = ?").bind(code).all();
+        if (r.results.length !== 1) throw new Bad("not-found", "code");
+        const uid = r.results[0].uid, now = Date.now();
+        const old = await env.DB.prepare("SELECT data FROM docs WHERE col = 'subs' AND id = ?").bind(uid).first();
+        const was = old ? JSON.parse(old.data).until || 0 : 0, until = days ? Math.max(now, was) + days * 86400000 : now;
+        await env.DB.prepare("INSERT OR REPLACE INTO docs (col, id, uid, t, data) VALUES ('subs', ?, ?, ?, ?)").bind(uid, uid, now, JSON.stringify({ until, code })).run();
+        ctx.waitUntil(hub(env).fetch("https://hub/notify", { method: "POST", body: JSON.stringify({ changed: ["shops"] }) }).catch(() => {}));
+        return json({ until, code });
+      }
       if (p === "/count") {
         if (b.col !== "visitors") deny("count");
         const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM docs WHERE col = 'visitors'").first();

@@ -276,11 +276,20 @@
 <!-- ===================== ร้านค้า ===================== -->
 <section id="shop" class="page">
   <div class="phead"><h1 class="ptitle">ร้านค้า 🛒</h1></div>
-  <p class="psub">อุปกรณ์ที่แอดมินคัดมาให้ กดดูสินค้าแล้วสั่งในร้านค้าออนไลน์ได้เลย</p>
-  <button class="btn main" id="sh-add" hidden style="width:100%;margin:0 0 10px" onclick="shEdit()">+ เพิ่มสินค้า (แอดมิน)</button>
-  <div class="chips" id="sh-cats"></div>
-  <div id="sh-list"></div>
-  <p class="muted small" style="margin-top:14px">ลิงก์ในหน้านี้เป็นลิงก์นายหน้า ถ้าซื้อผ่านลิงก์ แอปได้ค่าคอมเล็กน้อยไว้จ่ายค่าเซิร์ฟเวอร์ ราคาเท่าเดิม ขอบคุณที่ช่วยกันครับ 🙏</p>
+  <div class="sqseg shseg"><button id="sh-s-items" class="on" onclick="shSeg('items')">🛒 อุปกรณ์แนะนำ</button><button id="sh-s-shops" onclick="shSeg('shops')">🏪 ร้านตกปลา/ฝากร้าน</button></div>
+  <div id="sh-items">
+    <p class="psub">อุปกรณ์ที่แอดมินคัดมาให้ กดดูสินค้าแล้วสั่งในร้านค้าออนไลน์ได้เลย</p>
+    <button class="btn main" id="sh-add" hidden style="width:100%;margin:0 0 10px" onclick="shEdit()">+ เพิ่มสินค้า (แอดมิน)</button>
+    <div class="chips" id="sh-cats"></div>
+    <div id="sh-list"></div>
+    <p class="muted small" style="margin-top:14px">ลิงก์ในหน้านี้เป็นลิงก์นายหน้า ถ้าซื้อผ่านลิงก์ แอปได้ค่าคอมเล็กน้อยไว้จ่ายค่าเซิร์ฟเวอร์ ราคาเท่าเดิม ขอบคุณที่ช่วยกันครับ 🙏</p>
+  </div>
+  <div id="sh-shops" hidden>
+    <p class="psub">ร้านอุปกรณ์ตกปลาและเรือตกปลาทั่วไทย มีร้านหรือเรือ ฝากร้านได้ เดือนละ 99 บาท</p>
+    <button class="btn main" style="width:100%;margin:0 0 10px" onclick="mnPost()">+ ฝากร้าน / เรือของคุณ</button>
+    <div class="chips" id="sh-kinds"></div>
+    <div id="sh-shoplist"></div>
+  </div>
 </section>
 
 <nav class="tabs">
