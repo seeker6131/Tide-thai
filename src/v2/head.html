@@ -602,5 +602,28 @@
   .mncof { text-align: center; } .mnqr { width: min(260px, 80%); border-radius: 16px; margin: 6px auto; display: block; }
   .mnpp { font-size: 18px; margin: 8px 0; } .mnpp small { color: var(--muted); font-size: 14px; }
   .mnaff { display: block; margin: 8px auto 0; padding: 8px 14px; border-radius: 18px; background: #FF5722; color: #fff; font-weight: 600; text-decoration: none; text-align: center; max-width: 260px; }
+  /* v2.13 aji guide and shop tab */
+  .gsw { display: flex; margin: 0 0 8px; } .gsw button { flex: 1; font-size: 15px; white-space: nowrap; }
+  .ajtools { grid-template-columns: repeat(3, 1fr); }
+  .ajsc { display: block; width: 100%; height: auto; border-radius: 14px; margin: 4px 0 8px; }
+  .ajit { display: block; width: 72%; height: auto; margin: 6px auto; }
+  .ajfish { display: grid; gap: 10px; }
+  .ajfish > div { display: grid; grid-template-columns: 120px 1fr; column-gap: 10px; align-items: center; padding: 8px; border-radius: 14px; background: #F4F9FC; }
+  .ajf { grid-row: span 2; width: 120px; height: auto; } .ajfish b { font-size: 16px; } .ajfish small { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .ajshop { margin-top: 8px; background: #FFF1EB; color: #D2451B; border-color: #FFD3C2; }
+  .noshop .ajshop, .noshop #b-shop { display: none; }
+  .ajres { text-align: center; margin: 12px 0; padding: 12px; border-radius: 16px; background: #F1F7FC; }
+  .ajres b { display: block; font: 700 36px/1.2 var(--num); color: var(--sea); } .ajres small { display: block; color: var(--muted); }
+  .ajflow > div { display: grid; grid-template-columns: 48px 1fr 74px; align-items: center; gap: 8px; padding: 5px 0; }
+  .ajflow span { font: 600 14px var(--num); } .ajflow i { display: block; height: 12px; border-radius: 6px; } .ajflow small { color: var(--muted); }
+  .ajflow .good small { color: var(--good); font-weight: 700; }
+  .shgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .shitem { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
+  .shitem img, .shnoimg { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 12px; background: #F4F9FC; }
+  .shnoimg { display: grid; place-items: center; font-size: 40px; }
+  .shitem b { font-size: 14.5px; line-height: 1.35; } .shitem small { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+  .shprice { font: 700 15px var(--num); color: #D2451B; }
+  .shitem .mnaff { margin-top: auto; width: 100%; max-width: none; box-sizing: border-box; }
+  #sh-cats { margin: 0 0 10px; }
 </style>
 </head>

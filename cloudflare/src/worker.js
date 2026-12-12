@@ -15,8 +15,8 @@
    POST /admin/import   copy data over from Firebase (header x-admin: ADMIN_CODE)
 */
 
-const COLS = ["posts", "spots", "spotimgs", "comments", "notes", "feed", "admins", "visitors", "shops", "cfg"];
-const PUBLIC_READ = ["posts", "spots", "spotimgs", "comments", "feed", "shops", "cfg"];
+const COLS = ["posts", "spots", "spotimgs", "comments", "notes", "feed", "admins", "visitors", "shops", "cfg", "items"];
+const PUBLIC_READ = ["posts", "spots", "spotimgs", "comments", "feed", "shops", "cfg", "items"];
 const DAY = 86400000;
 const enc = new TextEncoder();
 
@@ -143,6 +143,11 @@ function checkCreate(col, id, d, me, env) {
         || !isNum(d.lat, -90, 90) || !isNum(d.lon, -180, 180) || !isStr(d.phone || "", 0, 20) || !isStr(d.line || "", 0, 60)
         || !(d.fb === undefined || d.fb === "" || isUrl(d.fb)) || !isStr(d.note || "", 0, 300) || !isImg(d.img || "") || !isNum(d.until || 0, 0, 9e15)) deny("shop");
       d.uid = me.uid; return;
+    case "items": /* the app's shop page: products with a shop link, admin only */
+      only(d, ["title", "note", "url", "img", "cat", "price", "ord", "t"]);
+      if (!me.admin || !isStr(d.title, 1, 80) || !isStr(d.note || "", 0, 600) || !isUrl(d.url) || !isImg(d.img || "")
+        || !isStr(d.cat || "", 0, 30) || !isStr(d.price || "", 0, 30) || !isNum(d.ord || 0, -1e6, 1e6)) deny("item");
+      d.uid = me.uid; return;
     case "cfg": /* money settings: PromptPay QR and affiliate links, admin only */
       only(d, ["pp", "ppName", "img", "aff", "t"]);
       if (!me.admin || id !== "money" || !isStr(d.pp || "", 0, 30) || !isStr(d.ppName || "", 0, 60) || !isImg(d.img || "")) deny("cfg");
@@ -172,7 +177,7 @@ function applyUpdate(col, old, patch, me) {
   return Object.assign({}, old, { [field]: bag });
 }
 function canDelete(col, old, me) {
-  if (me.admin && ["posts", "spots", "spotimgs", "comments", "feed", "shops", "cfg"].includes(col)) return true;
+  if (me.admin && ["posts", "spots", "spotimgs", "comments", "feed", "shops", "cfg", "items"].includes(col)) return true;
   if (col === "notes") return old.to === me.uid;
   if (col === "comments") return old.uid === me.uid || old.to === me.uid;
   if (["posts", "spots", "spotimgs", "feed"].includes(col)) return old.uid === me.uid;
@@ -194,7 +199,7 @@ async function write(env, me, ops, origin) {
       if (!old) { ids.push(id); continue; }
       if (!canDelete(col, old, me)) deny("delete");
       st.push(env.DB.prepare("DELETE FROM docs WHERE col = ? AND id = ?").bind(col, id));
-      if (["posts", "spotimgs", "shops", "cfg"].includes(col)) st.push(env.DB.prepare("DELETE FROM imgs WHERE k = ?").bind(col + "-" + id));
+      if (["posts", "spotimgs", "shops", "cfg", "items"].includes(col)) st.push(env.DB.prepare("DELETE FROM imgs WHERE k = ?").bind(col + "-" + id));
       if (col === "posts") st.push(env.DB.prepare("DELETE FROM docs WHERE col IN ('comments', 'feed') AND json_extract(data, '$.post') = ?").bind(id));
       if (col === "spots") st.push(env.DB.prepare("DELETE FROM docs WHERE col = 'spotimgs' AND id = ?").bind(id), env.DB.prepare("DELETE FROM imgs WHERE k = ?").bind("spotimgs-" + id));
       changed.add(col); if (col === "posts") { changed.add("comments"); changed.add("feed"); }
@@ -206,11 +211,11 @@ async function write(env, me, ops, origin) {
       if (!old) throw new Bad("not-found");
       d = applyUpdate(col, old, o.data || {}, me); t = row.t;
     } else if (o.op === "add" || o.op === "set") {
-      if (old && !(col === "visitors" || col === "admins" || col === "shops" || col === "cfg")) deny("exists");
+      if (old && !(col === "visitors" || col === "admins" || col === "shops" || col === "cfg" || col === "items")) deny("exists");
       d = Object.assign({}, o.data || {});
       /* shops and cfg are edited in place: an unchanged picture comes back as its link, keep the stored one */
       let keepImg = "";
-      if ((col === "shops" || col === "cfg") && typeof d.img === "string" && d.img && !d.img.startsWith("data:")) {
+      if ((col === "shops" || col === "cfg" || col === "items") && typeof d.img === "string" && d.img && !d.img.startsWith("data:")) {
         if (old && old.img && d.img.split("?")[0].endsWith(old.img.split("?")[0])) keepImg = old.img;
         d.img = "";
       }
@@ -224,7 +229,7 @@ async function write(env, me, ops, origin) {
         if (last && last.m && now - last.m < 4000) throw new Bad("resource-exhausted", "too fast");
       }
       if (keepImg) d.img = keepImg;
-      else if (["posts", "spotimgs", "shops", "cfg"].includes(col) && d.img) {
+      else if (["posts", "spotimgs", "shops", "cfg", "items"].includes(col) && d.img) {
         const m = /^data:(image\/\w+);base64,(.*)$/.exec(d.img), k = col + "-" + id;
         st.push(env.DB.prepare("INSERT OR REPLACE INTO imgs (k, mime, b64, t) VALUES (?, ?, ?, ?)").bind(k, m[1], m[2], now));
         d.img = "/img/" + k + "?v=" + now.toString(36);

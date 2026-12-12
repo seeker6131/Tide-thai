@@ -1,11 +1,9 @@
 /* ================= v2.13 helping the app pay its way =================
    1. sponsored tackle shops and fishing boats near the chosen station (admin adds them)
-   2. shop links next to the egi colours in the squid guide (affiliate links the admin pastes in)
+   2. the shop tab: gear the admin posts with a picture, a note and a shop (affiliate) link
    3. "buy the admin a coffee": PromptPay QR and number
    Nothing shows until the admin fills it in, so the app looks the same as before until then. */
 const mn = { cfg: null, shops: [], at: 0, busy: null, st: "" };
-const MN_AFF = [["pink_gold", "ผ้าชมพู เทปทอง"], ["orange_gold", "ผ้าส้ม เทปทอง"], ["brown_red", "ผ้าน้ำตาล เทปแดง"], ["olive_silver", "ผ้าเขียวขี้ม้า เทปเงิน"],
-  ["purple_rainbow", "ผ้าม่วง เทปรุ้ง"], ["white_glow", "ผ้าขาว เรืองแสง"], ["egi_any", "โยตกหมึก (ลิงก์รวม ใช้เมื่อสีนั้นไม่มีลิงก์)"]];
 const mnActive = s => !s.until || s.until > Date.now();
 async function mnLoad(force) {
   if (mn.busy) return mn.busy;
@@ -109,7 +107,7 @@ function mnGps() {
 }
 async function mnPic(file, where) {
   if (!file) return;
-  const out = await shrinkPhoto(file);
+  const out = await mnShrink(file);
   if (!out) return toast("ใช้รูปนี้ไม่ได้ ลองรูปอื่น", true);
   if (where === "form") { mn.form.img = out; $("mn-thumb").src = out; $("mn-thumb").hidden = false; }
   else { mn.qr = out; $("mn-qrthumb").src = out; $("mn-qrthumb").hidden = false; }
@@ -148,7 +146,7 @@ function mnCoffee() {
 /* ---------- admin: money settings ---------- */
 function mnSettings() {
   if (!rp.admin) return;
-  const c = mn.cfg || {}, aff = c.aff || {};
+  const c = mn.cfg || {};
   mn.qr = c.img || "";
   openSheet('<h2>ตั้งค่ารายได้ (แอดมิน)</h2>'
     + '<h3 class="mnprov">☕ เลี้ยงกาแฟ</h3><label class="mnl">เลขพร้อมเพย์ (เบอร์โทรหรือเลขบัตร)<input class="in" id="mn-pp" maxlength="30" value="' + esc(c.pp || "") + '"></label>'
@@ -156,42 +154,136 @@ function mnSettings() {
     + '<label class="mnl">รูปคิวอาร์พร้อมเพย์<input type="file" accept="image/*" onchange="mnPic(this.files[0],\'qr\')"></label>'
     + '<img id="mn-qrthumb" class="mnthumb" alt=""' + (imgOk(c.img) ? ' src="' + esc(c.img) + '"' : " hidden") + ">"
     + (c.img ? '<button class="lnk" onclick="mn.qr=\'\';$(\'mn-qrthumb\').hidden=true">เอารูปคิวอาร์ออก</button>' : "")
-    + '<h3 class="mnprov">🛒 ลิงก์นายหน้า ช้อปปี้/ลาซาด้า (ตำราหมึก)</h3><p class="muted small">วางลิงก์ที่ได้จากระบบ Affiliate ช่องไหนว่าง ปุ่มนั้นไม่ขึ้น</p>'
-    + MN_AFF.map(a => '<label class="mnl">' + a[1] + '<input class="in" id="mn-a-' + a[0] + '" placeholder="https://s.shopee.co.th/…" value="' + esc(aff[a[0]] || "") + '"></label>').join("")
     + '<p class="muted small" id="mn-msg"></p><button class="btn main" style="width:100%" onclick="mnSaveCfg()">บันทึก</button>');
 }
 async function mnSaveCfg() {
   const say = (t, bad) => { $("mn-msg").textContent = t; $("mn-msg").style.color = bad ? "var(--bad)" : ""; };
-  const aff = {};
-  for (const a of MN_AFF) {
-    const v = $("mn-a-" + a[0]).value.trim();
-    if (v && !mnUrl(v)) return say("ลิงก์ " + a[1] + " ต้องขึ้นต้นด้วย https://", true);
-    if (v) aff[a[0]] = v;
-  }
   say("กำลังบันทึก…");
   try {
     const { fs, db } = await rpInit();
-    await fs.setDoc(fs.doc(db, "cfg", "money"), { pp: $("mn-pp").value.trim(), ppName: $("mn-ppn").value.trim(), img: mn.qr || "", aff, t: fs.serverTimestamp() });
+    await fs.setDoc(fs.doc(db, "cfg", "money"), { pp: $("mn-pp").value.trim(), ppName: $("mn-ppn").value.trim(), img: mn.qr || "", t: fs.serverTimestamp() });
     await mnLoad(true); closeSheet(); toast("บันทึกแล้ว");
   } catch (e) { say(rpErr(e), true); }
 }
 
-/* ---------- shop link under each suggested egi colour ---------- */
-const mnSqColor = sqColor;
-sqColor = function (light, water) {
-  mnSqColor(light, water);
-  const aff = (mn.cfg && mn.cfg.aff) || {}, picks = sqColorPick(light || store.get("sqLight", "dim"), water || store.get("sqWater", "mid"));
-  let any = false;
-  document.querySelectorAll("#sheet .sqpick").forEach((el, i) => {
-    const k = picks[i] && picks[i][0] + "_" + picks[i][1], u = mnUrl(aff[k]) || mnUrl(aff.egi_any);
-    if (!u) return;
-    any = true;
-    el.insertAdjacentHTML("beforeend", '<a class="mnaff" href="' + esc(u) + '" target="_blank" rel="noopener sponsored">🛒 ดูโยสีนี้ในร้านค้าออนไลน์</a>');
-  });
-  if (any) document.querySelector("#sheet").insertAdjacentHTML("beforeend", '<p class="muted small">ลิงก์ร้านค้าเป็นลิงก์นายหน้า ถ้าซื้อผ่านลิงก์ แอปได้ค่าคอมเล็กน้อยไว้จ่ายค่าเซิร์ฟเวอร์ ราคาเท่าเดิมครับ</p>');
-};
 
 /* redraw the sponsor card when the station changes */
 const mnDraw = drawTide;
 drawTide = function () { const r = mnDraw.apply(this, arguments); mnRender(); return r; };
 setTimeout(() => { mnLoad(); rpInit().then(() => { mn.st = ""; mnRender(); }).catch(() => {}); }, 1200);
+
+/* ---------- the shop tab: products the admin posts (picture, note, shop link) ---------- */
+const sh = { items: [], at: 0, cat: "", busy: null };
+const SH_CATS = ["อาจิ", "หมึก", "สาย", "เหยื่อ", "คัน รอก", "อุปกรณ์"];
+async function shLoad(force) {
+  if (sh.busy) return sh.busy;
+  if (!force && sh.at && Date.now() - sh.at < 300000) return;
+  sh.busy = (async () => {
+    try {
+      const s = await cfFs.getDocs(cfFs.collection(cfDb, "items"));
+      sh.items = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      sh.items.sort((a, b) => (a.ord || 0) - (b.ord || 0) || ((b.t && b.t.ms) || 0) - ((a.t && a.t.ms) || 0));
+      sh.at = Date.now();
+      shFlag();
+    } catch (e) { if (!sh.at) $("sh-list").innerHTML = '<p class="muted">' + (navigator.onLine === false ? "ร้านค้าต้องต่อเน็ต" : "โหลดไม่ได้ ลองใหม่อีกครั้ง") + "</p>"; }
+    sh.busy = null;
+  })();
+  return sh.busy;
+}
+async function shOpen(cat) {
+  if (cat !== undefined) sh.cat = cat;
+  shRender();
+  try { await rpInit(); } catch (e) {}
+  await shLoad();
+  shRender();
+}
+function shGo(cat) { show("shop"); shOpen(cat || ""); }
+function shRender() {
+  const box = $("sh-list");
+  if (!box) return;
+  const admin = !!(typeof rp !== "undefined" && rp.admin);
+  const cats = SH_CATS.concat(sh.items.map(i => i.cat).filter(c => c && !SH_CATS.includes(c))).filter((c, i, a) => a.indexOf(c) === i && sh.items.some(x => x.cat === c));
+  if (sh.cat && !cats.includes(sh.cat)) sh.cat = "";
+  $("sh-cats").innerHTML = cats.length ? ['<button class="chip' + (sh.cat ? "" : " on") + '" onclick="shOpen(\'\')">ทั้งหมด</button>']
+    .concat(cats.map(c => '<button class="chip' + (sh.cat === c ? " on" : "") + '" onclick="shOpen(\'' + esc(c) + '\')">' + esc(c) + "</button>")).join("") : "";
+  $("sh-add").hidden = !admin;
+  const list = sh.items.filter(i => !sh.cat || i.cat === sh.cat);
+  if (!sh.at) { box.innerHTML = '<p class="muted">กำลังโหลด…</p>'; return; }
+  box.innerHTML = list.length ? '<div class="shgrid">' + list.map(i => '<div class="shitem">'
+      + (imgOk(i.img) ? '<img src="' + esc(i.img) + '" alt="" loading="lazy">' : '<div class="shnoimg">🎣</div>')
+      + '<b>' + esc(i.title) + "</b>" + (i.price ? '<span class="shprice">' + esc(i.price) + "</span>" : "")
+      + (i.note ? "<small>" + esc(i.note) + "</small>" : "")
+      + (mnUrl(i.url) ? '<a class="mnaff" href="' + esc(i.url) + '" target="_blank" rel="noopener sponsored">🛒 ดูสินค้า</a>' : "")
+      + (admin ? '<button class="lnk" onclick="shEdit(\'' + i.id + '\')">แก้ไข</button>' : "") + "</div>").join("") + "</div>"
+    : '<p class="muted">' + (admin ? "ยังไม่มีสินค้า กด “+ เพิ่มสินค้า” ด้านบน" : "ยังไม่มีสินค้าในหมวดนี้") + "</p>";
+}
+function shEdit(id) {
+  if (!rp.admin) return;
+  const i = sh.items.find(x => x.id === id) || { cat: sh.cat || "" };
+  sh.form = { id: i.id || "", img: i.img || "" };
+  openSheet('<h2>' + (i.id ? "แก้ไข" : "เพิ่ม") + "สินค้า (แอดมิน)</h2>"
+    + '<label class="mnl">ชื่อสินค้า<input class="in" id="sh-title" maxlength="80" value="' + esc(i.title || "") + '"></label>'
+    + '<label class="mnl">ลิงก์ร้านค้า (ลิงก์นายหน้าช้อปปี้/ลาซาด้า)<input class="in" id="sh-url" maxlength="400" placeholder="https://s.shopee.co.th/…" value="' + esc(i.url || "") + '"></label>'
+    + '<label class="mnl">หมวด<input class="in" id="sh-cat" maxlength="30" list="sh-catl" value="' + esc(i.cat || "") + '"></label>'
+    + '<datalist id="sh-catl">' + SH_CATS.map(c => '<option value="' + c + '">').join("") + "</datalist>"
+    + '<div class="chips" style="margin-top:6px">' + SH_CATS.map(c => '<button class="chip" onclick="$(\'sh-cat\').value=\'' + c + '\'">' + c + "</button>").join("") + "</div>"
+    + '<label class="mnl">ราคา (ไม่ใส่ก็ได้ เช่น 159 บาท)<input class="in" id="sh-price" maxlength="30" value="' + esc(i.price || "") + '"></label>'
+    + '<label class="mnl">รายละเอียด<textarea class="in" id="sh-note" maxlength="600">' + esc(i.note || "") + "</textarea></label>"
+    + '<label class="mnl">ลำดับ (เลขน้อยขึ้นก่อน)<input class="in" id="sh-ord" inputmode="numeric" value="' + (i.ord || 0) + '"></label>'
+    + '<label class="mnl">รูปสินค้า<input type="file" accept="image/*" onchange="shPic(this.files[0])"></label>'
+    + '<img id="sh-thumb" class="mnthumb" alt=""' + (imgOk(i.img) ? ' src="' + esc(i.img) + '"' : " hidden") + ">"
+    + '<p class="muted small" id="mn-msg"></p><button class="btn main" style="width:100%" onclick="shSave()">บันทึก</button>'
+    + (i.id ? '<button class="btn" style="width:100%;margin-top:8px;color:var(--bad)" onclick="shDel(\'' + i.id + '\')">ลบสินค้านี้</button>' : ""));
+}
+async function shPic(file) {
+  if (!file) return;
+  const out = await mnShrink(file);
+  if (!out) return toast("ใช้รูปนี้ไม่ได้ ลองรูปอื่น", true);
+  sh.form.img = out; $("sh-thumb").src = out; $("sh-thumb").hidden = false;
+}
+async function shSave() {
+  const say = (t, bad) => { $("mn-msg").textContent = t; $("mn-msg").style.color = bad ? "var(--bad)" : ""; };
+  const title = $("sh-title").value.trim(), url = $("sh-url").value.trim();
+  if (!title) return say("ใส่ชื่อสินค้าก่อน", true);
+  if (!mnUrl(url)) return say("ลิงก์ต้องขึ้นต้นด้วย https://", true);
+  const d = { title, url, cat: $("sh-cat").value.trim(), price: $("sh-price").value.trim(), note: $("sh-note").value.trim(),
+    ord: Math.round(+$("sh-ord").value || 0), img: sh.form.img || "", t: cfFs.serverTimestamp() };
+  say("กำลังบันทึก…");
+  try {
+    const { fs, db } = await rpInit();
+    await fs.setDoc(fs.doc(db, "items", sh.form.id || cfId()), d);
+    await shLoad(true); closeSheet(); shRender(); toast("บันทึกแล้ว");
+  } catch (e) { say(rpErr(e), true); }
+}
+async function shDel(id) {
+  if (!confirm("ลบสินค้านี้?")) return;
+  try { const { fs, db } = await rpInit(); await fs.deleteDoc(fs.doc(db, "items", id)); await shLoad(true); closeSheet(); shRender(); toast("ลบแล้ว"); }
+  catch (e) { toast(rpErr(e), true); }
+}
+function shFlag() { document.body.classList.toggle("noshop", !sh.items.length && !(typeof rp !== "undefined" && rp.admin)); }
+document.body.classList.add("noshop");
+setTimeout(() => { shLoad().then(() => rpInit()).then(shFlag).catch(() => {}); }, 1500);
+/* like shrinkPhoto, on a white page: product pictures often have a see-through background, which turns black in a JPEG */
+function mnShrink(file) {
+  return new Promise(done => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let out = "";
+      try {
+        let side = 900, q = 0.8;
+        for (let k = 0; k < 6; k++) {
+          const s = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+          const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+          out = c.toDataURL("image/jpeg", q);
+          if (out.length <= 300000) break;
+          side *= 0.8; q -= 0.08;
+        }
+      } catch (e) { out = ""; }
+      URL.revokeObjectURL(url);
+      done(out.startsWith("data:image/jpeg") && out.length >= 1000 && out.length <= 380000 ? out : "");
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); done(""); };
+    img.src = url;
+  });
+}
