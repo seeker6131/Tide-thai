@@ -40,15 +40,16 @@ function mnNear(lat, lon, n, km) {
 function mnShopHtml(s, manage) {
   const img = imgOk(s.img) ? '<img src="' + esc(s.img) + '" alt="" loading="lazy">' : '<span class="mnico">' + (s.kind === "boat" ? "🚤" : "🏪") + "</span>";
   const b = [], admin = mnAdmin();
-  if (mnTel(s.phone)) b.push('<a class="mnb" href="tel:' + esc(mnTel(s.phone)) + '">📞 โทร</a>');
-  if (mnLine(s.line)) b.push('<a class="mnb line" href="' + esc(mnLine(s.line)) + '" target="_blank" rel="noopener">LINE</a>');
-  if (mnUrl(s.fb)) b.push('<a class="mnb fb" href="' + esc(s.fb) + '" target="_blank" rel="noopener">เพจ</a>');
-  b.push('<a class="mnb" href="https://www.google.com/maps/dir/?api=1&destination=' + (+s.lat).toFixed(5) + "," + (+s.lon).toFixed(5) + '" target="_blank" rel="noopener">🧭 นำทาง</a>');
+  const hit = w => ' onclick="mnHit(\'shop:' + s.id + ":" + w + '\')"';
+  if (mnTel(s.phone)) b.push('<a class="mnb" href="tel:' + esc(mnTel(s.phone)) + '"' + hit("tel") + ">📞 โทร</a>");
+  if (mnLine(s.line)) b.push('<a class="mnb line" href="' + esc(mnLine(s.line)) + '" target="_blank" rel="noopener"' + hit("line") + ">LINE</a>");
+  if (mnUrl(s.fb)) b.push('<a class="mnb fb" href="' + esc(s.fb) + '" target="_blank" rel="noopener"' + hit("fb") + ">เพจ</a>");
+  b.push('<a class="mnb" href="https://www.google.com/maps/dir/?api=1&destination=' + (+s.lat).toFixed(5) + "," + (+s.lon).toFixed(5) + '" target="_blank" rel="noopener"' + hit("map") + ">🧭 นำทาง</a>");
   const now = Date.now(), unpaid = s.paid !== undefined && s.paid < now;
   const tools = manage && (admin || s.mine) ? '<div class="mnadm">'
     + (s.ok === false ? '<span class="mnwait">แอดมินซ่อนไว้</span> ' : "")
     + (s.paid !== undefined ? '<span class="' + (unpaid ? "mnwait" : "mnpaid") + '">' + (unpaid ? "หมดอายุ ไม่ขึ้นให้คนอื่นเห็น" : "ฝากร้านถึง " + mnDate(s.paid)) + "</span> " : "")
-    + (admin && s.code ? '<span class="muted small">รหัส ' + esc(s.code) + "</span> " : "")
+    + (admin && s.code ? '<span class="muted small">รหัส ' + esc(s.code) + "</span> " : "") + (admin ? hitTag("shop:" + s.id) + " " : "")
     + (s.mine && !admin && s.paid !== undefined ? '<button class="lnk" onclick="mnSubSheet()">ต่ออายุ</button> ' : "")
     + '<button class="lnk" onclick="mnEdit(\'' + s.id + '\')">แก้ไข</button>'
     + (admin && s.ok !== false && s.sp && s.until && s.until < now ? ' <span class="muted small">หมดเวลาสปอนเซอร์แล้ว</span>' : "") + "</div>" : "";
@@ -294,6 +295,7 @@ async function shOpen(cat, seg) {
   try { await rpInit(); } catch (e) {}
   await shLoad();
   shRender();
+  if (mnAdmin()) hitsLoad().then(() => shRender());
 }
 function shGo(cat, seg) { show("shop"); shOpen(cat || "", seg || "items"); }
 function shSeg(k) { sh.seg = k; shRender(); if (k === "shops") mnLoad(true); }
@@ -315,8 +317,8 @@ function shRender() {
       + (imgOk(i.img) ? '<img src="' + esc(i.img) + '" alt="" loading="lazy">' : '<div class="shnoimg">🎣</div>')
       + '<b>' + esc(i.title) + "</b>" + (i.price ? '<span class="shprice">' + esc(i.price) + "</span>" : "")
       + (i.note ? "<small>" + esc(i.note) + "</small>" : "")
-      + (mnUrl(i.url) ? '<a class="mnaff" href="' + esc(i.url) + '" target="_blank" rel="noopener sponsored">🛒 ดูสินค้า</a>' : "")
-      + (admin ? '<button class="lnk" onclick="shEdit(\'' + i.id + '\')">แก้ไข</button>' : "") + "</div>").join("") + "</div>"
+      + (mnUrl(i.url) ? '<a class="mnaff" href="' + esc(i.url) + '" target="_blank" rel="noopener sponsored" onclick="mnHit(\'item:' + i.id + '\')">🛒 ดูสินค้า</a>' : "")
+      + (admin ? hitTag("item:" + i.id) + '<button class="lnk" onclick="shEdit(\'' + i.id + '\')">แก้ไข</button>' : "") + "</div>").join("") + "</div>"
     : '<p class="muted">' + (admin ? "ยังไม่มีสินค้า กด “+ เพิ่มสินค้า” ด้านบน" : "ยังไม่มีสินค้าในหมวดนี้") + "</p>";
 }
 function shEdit(id) {
@@ -432,7 +434,8 @@ async function adOpen() {
     + tile("🔓", "ปลดล็อคฝากร้าน", "สมาชิกที่จ่ายอยู่ " + paid + " ร้าน", "mnUnlockSheet()") + "</div>"
     + '<h3 class="mnprov">🛒 สินค้าช้อปปี้</h3><div class="adgrid">'
     + tile("➕", "เพิ่มสินค้า", "ใส่ลิงก์ รูป ราคา", "shEdit()")
-    + tile("📦", "จัดการสินค้า", "มีอยู่ " + sh.items.length + " ชิ้น", "closeSheet();shGo('','items')") + "</div>"
+    + tile("📦", "จัดการสินค้า", "มีอยู่ " + sh.items.length + " ชิ้น", "closeSheet();shGo('','items')")
+    + tile("📊", "คนกดตะกร้า", "ดูว่าลิงก์ไหนคนสนใจ", "adHits()") + "</div>"
     + '<h3 class="mnprov">🏪 ร้านและเรือ</h3><div class="adgrid">'
     + tile("📍", "ลงร้าน / เรือ", "ลงได้ไม่จำกัด ปักหมุดได้", "mnEdit()")
     + tile("🗂️", "จัดการร้าน", "ทั้งหมด " + shops.length + " · ซ่อน/หมดอายุ " + off, "closeSheet();shGo('','shops')") + "</div>"

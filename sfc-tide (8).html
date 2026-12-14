@@ -689,6 +689,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .igi{width:22px;height:22px;vertical-align:-6px;fill:none;stroke:#2563eb;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;background:#eff6ff;border-radius:6px;padding:2px}
 .igi circle{fill:#2563eb;stroke:none}
 .igwarn{margin:10px 0}.igwarn .igsteps li{border-color:#fde68a}.igtip{margin:8px 0;font-size:13px}.igone{margin:6px 0 2px}
+
+.lgshare{display:block;margin:10px 0;padding:10px 12px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff;font-weight:600}
+.lgshare input{width:18px;height:18px;vertical-align:-3px;margin-right:4px}.lgshare small{display:block;font-weight:400;color:#64748b;font-size:12px;margin-top:2px}
+.lgbar{border:1px solid #bfdbfe;background:linear-gradient(90deg,#eff6ff,#ecfeff)}.lgbar p{margin:4px 0 8px}
+.hittag{display:inline-block;background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;margin:4px 4px 0 0}
+.hitrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eef2f7}
+.hitrow small{display:block;color:#64748b;font-size:12px;font-weight:400}.hitrow>span{text-align:right;white-space:nowrap}.hitrow>span b{font-size:20px;color:#0B5E97}
 </style>
 <style>
   /* VOICE  plain, friendly, like a weather app a fisherman checks at 4 am on the pier
@@ -1425,7 +1432,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div class="ustats" id="ustats2" hidden></div>
   <div class="mnrow"><button class="btn mncofb" id="mn-coffee" hidden onclick="mnCoffee()">☕ เลี้ยงกาแฟแอดมิน</button>
     <button class="btn" id="mn-admin" hidden onclick="adOpen()">🛠️ หลังบ้าน (แอดมิน)</button></div>
-  <p class="foot">เวอร์ชัน 2.15.1</p>
+  <p class="foot">เวอร์ชัน 2.16</p>
 </section>
 
 <!-- ===================== ทะเล ===================== -->
@@ -1564,6 +1571,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <button class="btn main full" style="margin:10px 0 12px" onclick="logForm()">
     <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>บันทึกปลาที่ได้</button>
   <div class="card"><div class="stats" id="lg-stats"></div></div>
+  <div id="lg-sharebar"></div>
   <div class="card" id="lg-insight"></div>
   <div class="card"><h2>บันทึกทั้งหมด</h2><div id="lg-list"></div>
     <div class="btns">
@@ -1571,14 +1579,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <label class="btn">กู้คืนสมุด<input type="file" accept=".json,application/json" hidden onchange="importLog(this.files[0]); this.value=''"></label>
     </div>
   </div>
-  <p class="src">สมุดเก็บในเครื่องนี้เท่านั้น ไม่มีใครเห็น สำรองไว้ก่อนเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์</p>
+  <p class="src">สมุดเก็บในเครื่องนี้ ยกเว้นรูปปลาที่กดแชร์ จะขึ้นแท็บชุมชนให้ทุกคนเห็น (ไม่บอกหมายและพิกัด) สำรองไว้ก่อนเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์</p>
 </section>
 
 <!-- ===================== ชุมชน ===================== -->
 <section id="report" class="page">
   <div class="phead"><h1 class="ptitle">รายงานจากทะเล</h1>
     <button class="ibtn bell" onclick="bellOpen()" aria-label="การแจ้งเตือน"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bn" id="bell-n" hidden></span></button></div>
-  <p class="psub">บอกเพื่อนๆ ว่าน้ำ ลม ปลา เป็นยังไง โพสต์อยู่ 7 วันแล้วหายเอง ตำแหน่งปัดหยาบราว 1 กม.</p>
+  <p class="psub">บอกเพื่อนๆ ว่าน้ำ ลม ปลา เป็นยังไง โพสต์เก็บไว้ไม่หาย เลื่อนลงดูของเก่าได้ ตำแหน่งปัดหยาบราว 1 กม.</p>
   <div class="ustats" id="ustats" hidden></div>
   <div class="card" style="margin-top:10px">
     <label class="f"><span>ชื่อของคุณ</span><input class="in" id="rp-name" maxlength="30" autocomplete="nickname"></label>
@@ -3149,6 +3157,7 @@ async function logForm(id) {
     + '<label class="f"><span>ความลึก (ม.)</span><input class="in" id="lf-depth" inputmode="decimal" maxlength="8" value="' + esc(e ? e.depth || "" : "") + '"></label></div>'
     + '<label class="f"><span>โน้ต</span><textarea class="in" id="lf-note" maxlength="400">' + esc(e ? e.note || "" : "") + "</textarea></label>"
     + '<img class="thumb" id="lf-thumb" alt=""' + (logImg ? ' src="' + logImg + '"' : " hidden") + ">"
+    + (e && e.shared ? '<p class="muted small">📣 รูปนี้แชร์ขึ้นชุมชนแล้ว</p>' : '<label class="lgshare"><input type="checkbox" id="lf-share" checked> 📣 แชร์รูปปลาขึ้นชุมชนให้ทุกคนเห็น<small>ขึ้นแค่รูป ชื่อปลา น้ำหนัก เหยื่อ สภาพน้ำ ไม่บอกหมายและพิกัด</small></label>')
     + '<div class="btns"><label class="btn">' + (logImg ? "เปลี่ยนรูป" : "เพิ่มรูป") + '<input type="file" accept="image/*" hidden onchange="logPick(this.files[0])"></label>'
     + '<button class="btn main" id="lf-save" onclick="logSaveForm(\'' + (e ? e.id : "") + '\')">บันทึก</button></div>');
 }
@@ -3162,17 +3171,19 @@ function logPick(file) {
   });
 }
 async function logSaveForm(id) {
-  const fish = $("lf-fish").value.trim();
+  const fish = $("lf-fish").value.trim(), wantShare = !!($("lf-share") && $("lf-share").checked);
   if (!fish) { toast("ใส่ชื่อปลาก่อน", true); $("lf-fish").focus(); return; }
   const t = new Date($("lf-t").value || Date.now()), st = $("lf-st").value;
   const data = { fish, n: Math.max(1, Math.min(999, parseInt($("lf-n").value, 10) || 1)), kg: $("lf-kg").value.trim(), t: t.getTime(), st,
     mark: $("lf-mk").value, bait: $("lf-bait").value.trim(), depth: $("lf-depth").value.trim(), note: $("lf-note").value.trim(), img: logImg,
     tide: tideAt(st, t), moon: moon(new Date(t.getFullYear(), t.getMonth(), t.getDate(), 12)).text };
+  const eid = id || "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   if (id) Object.assign(logs.find(q => q.id === id), data);
-  else logs.push(Object.assign({ id: "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }, data));
+  else logs.push(Object.assign({ id: eid }, data));
   logs.sort((p, q) => q.t - p.t);
   try { await logSave(); } catch (e) { toast("พื้นที่ในเครื่องเต็ม ลองบันทึกโดยไม่มีรูป", true); return; }
   closeSheet(); logRender(); toast("บันทึกแล้ว");
+  if (wantShare && data.img) lgShare(eid);
 }
 async function logRender() {
   await logLoad(); await marksLoad();
@@ -3194,6 +3205,7 @@ async function logRender() {
       + group(e => e.tide.range, ["น้ำเกิด", "น้ำกลาง", "น้ำตาย"]) + '<div style="height:8px"></div>'
       + group(e => /^ขึ้น/.test(e.moon || "") ? "ข้างขึ้น" : "ข้างแรม", ["ข้างขึ้น", "ข้างแรม"]);
   }
+  lgShareBar();
   $("lg-list").innerHTML = logs.length ? logs.map(e => {
     const s = STATIONS.find(q => q.id === e.st), mk = my.list.find(q => q.id === e.mark);
     return '<div class="entry" role="button" tabindex="0" onclick="logSheet(\'' + e.id + '\')"><div class="ph"' + (e.img ? ' style="background-image:url(' + e.img + ')"' : "") + ">"
@@ -3214,6 +3226,7 @@ function logSheet(id) {
     + (mk ? "<p><b>หมาย</b> " + esc(mk.name) + "</p>" : "") + (e.kg ? "<p><b>น้ำหนัก</b> " + esc(e.kg) + " กก.</p>" : "")
     + (e.bait ? "<p><b>เหยื่อ</b> " + esc(e.bait) + "</p>" : "") + (e.depth ? "<p><b>ลึก</b> " + esc(e.depth) + " ม.</p>" : "")
     + (e.note ? '<p style="white-space:pre-wrap">' + esc(e.note) + "</p>" : "")
+    + (e.img && !e.shared ? '<button class="btn main full" style="margin-bottom:8px" onclick="lgShare(\'' + e.id + '\')">📣 แชร์รูปนี้ขึ้นชุมชน</button>' : e.shared ? '<p class="muted small">📣 แชร์ขึ้นชุมชนแล้ว</p>' : "")
     + '<div class="btns"><button class="btn main" onclick="catchCard(\'' + e.id + '\')">ทำรูปแชร์</button><button class="btn" onclick="logForm(\'' + e.id + '\')">แก้ไข</button>' + (mk ? '<button class="btn" onclick="show(\'marks\');setTimeout(()=>markSheet(\'' + mk.id + '\'),300)">ดูหมาย</button>' : "")
     + '<button class="btn danger" onclick="logDel(\'' + e.id + '\')">ลบ</button></div>');
 }
@@ -4308,7 +4321,7 @@ async function rpDelete(id) {
   try {
     const { fs, db } = await rpInit();
     await fs.deleteDoc(fs.doc(db, "posts", id));
-    rp.posts = rp.posts.filter(q => q.id !== id); rpRender(); rpMsg("ลบแล้ว");
+    rp.old = (rp.old || []).filter(q => q.id !== id); rp.live = (rp.live || []).filter(q => q.id !== id); rpMerge(); rpRender(); rpMsg("ลบแล้ว");
   } catch (e) { rpMsg(rpErr(e), true); }
 }
 /* ================= community, live: posts appear by themselves, comments, a notification bell =================
@@ -4413,20 +4426,41 @@ function liveWait(id) { return new Promise(ok => { let k = 0; const t = setInter
 async function rpLoad(force) {
   if (live.postsOff) { if (force) rpRender(); return; }
   try {
-    const { fs, db } = await rpInit(), week = fs.Timestamp.fromMillis(Date.now() - 7 * 86400000);
-    let first = true;
-    live.postsOff = fs.onSnapshot(fs.query(fs.collection(db, "posts"), fs.where("t", ">", week), fs.orderBy("t", "desc"), fs.limit(30)), s => {
-      rp.posts = s.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: "estimate" })));
-      rp.at = Date.now(); rpRender(); comWatch();
+    const { fs, db } = await rpInit();
+    /* from v2.16 posts stay for good: the newest 30 live, older ones a page at a time (rpMore) */
+    live.postsOff = fs.onSnapshot(fs.query(fs.collection(db, "posts"), fs.orderBy("t", "desc"), fs.limit(30)), s => {
+      rp.live = s.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: "estimate" })));
+      if (rp.oldEnd === undefined) rp.oldEnd = rp.live.length < 30;
+      rpMerge(); rp.at = Date.now(); rpRender(); comWatch();
       if ($("rp-msg").textContent === "กำลังโหลด") rpMsg("");
-      if (first) {
-        first = false;
-        fs.getDocs(fs.query(fs.collection(db, "posts"), fs.where("t", "<", fs.Timestamp.fromMillis(Date.now() - 8 * 86400000)), fs.limit(5)))
-          .then(old => old.docs.forEach(d => fs.deleteDoc(d.ref).catch(() => {}))).catch(() => {});
-      }
     }, e => { live.postsOff = null; rpMsg(rpErr(e), true); });
   } catch (e) { rpMsg(rpErr(e), true); }
   store.set("seenFeed", Date.now()); liveBadge();
+}
+function rpMerge() {
+  const ids = new Set((rp.live || []).map(p => p.id));
+  rp.posts = (rp.live || []).concat((rp.old || []).filter(p => !ids.has(p.id)));
+}
+/* older posts, 20 at a time, with their comments (read once, not live) */
+async function rpMore() {
+  if (rp.moreBusy || !rp.posts.length) return;
+  rp.moreBusy = true; const b = $("rp-more"); if (b) { b.disabled = true; b.textContent = "กำลังโหลด…"; }
+  try {
+    const { fs, db } = await rpInit(), last = rp.posts[rp.posts.length - 1];
+    const s = await fs.getDocs(fs.query(fs.collection(db, "posts"), fs.where("t", "<", fs.Timestamp.fromMillis(tms(last.t))), fs.orderBy("t", "desc"), fs.limit(20)));
+    const got = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    rp.old = (rp.old || []).concat(got); rp.oldEnd = got.length < 20;
+    if (got.length) {
+      const c = await fs.getDocs(fs.query(fs.collection(db, "comments"), fs.where("post", "in", got.map(p => p.id))));
+      live.comOld = live.comOld || {};
+      c.docs.forEach(d => { const x = Object.assign({ id: d.id }, d.data()); (live.comOld[x.post] = live.comOld[x.post] || []).push(x); });
+      Object.values(live.comOld).forEach(a => a.sort((x, y) => tms(x.t) - tms(y.t)));
+      Object.assign(live.com, live.comOld);
+    }
+    rpMerge(); rpRender();
+  } catch (e) { toast(rpErr(e), true); }
+  rp.moreBusy = false;
+  const b2 = $("rp-more"); if (b2) { b2.disabled = false; b2.textContent = "ดูโพสต์เก่ากว่านี้"; }
 }
 /* One listener for the comments of every post on screen (Firestore allows 30 values in an "in" query). */
 async function comWatch() {
@@ -4440,12 +4474,12 @@ async function comWatch() {
     const by = {};
     s.docs.forEach(d => { const c = Object.assign({ id: d.id }, d.data({ serverTimestamps: "estimate" })); (by[c.post] = by[c.post] || []).push(c); });
     Object.values(by).forEach(a => a.sort((x, y) => tms(x.t) - tms(y.t)));
-    live.com = by; rpRender();
+    live.com = Object.assign({}, live.comOld || {}, by); rpRender();
   }, () => {});
 }
 function rpRender() {
   const feed = $("rp-feed");
-  if (!rp.posts.length) { feed.innerHTML = '<p class="rp-sub" style="margin-top:18px">ยังไม่มีรายงานในช่วง 7 วันนี้ เป็นคนแรกที่รายงานได้เลย</p>'; return; }
+  if (!rp.posts.length) { feed.innerHTML = '<p class="rp-sub" style="margin-top:18px">ยังไม่มีโพสต์ เป็นคนแรกที่รายงานได้เลย</p>'; return; }
   const keep = {};
   feed.querySelectorAll("input.cin").forEach(i => { if (i.value || document.activeElement === i) keep[i.dataset.p] = { v: i.value, f: document.activeElement === i }; });
   feed.innerHTML = rp.posts.map(p => {
@@ -4455,7 +4489,7 @@ function rpRender() {
     const cs = live.com[p.id] || [], open = live.open[p.id], shown = open ? cs : cs.slice(-2);
     return '<article class="post" id="post-' + p.id + '"><div class="who"><span class="av">' + rpEsc((p.name || "?").slice(0, 1)) + "</span><div><b>" + rpEsc(p.name) + "</b><span>" + rpAgo(ms) + " · " + when + " น.</span></div></div>"
       + (p.place ? '<p class="meta">📍 ' + rpEsc(p.place) + "</p>" : "")
-      + (p.tide ? '<p class="meta">🌊 ตอนโพสต์ ' + rpEsc(p.tide) + "</p>" : "")
+      + (p.tide ? '<p class="meta">🌊 ' + (/ \(ตอนได้ปลา\)$/.test(p.tide) ? "ตอนได้ปลา " + rpEsc(p.tide.replace(/ \(ตอนได้ปลา\)$/, "")) : "ตอนโพสต์ " + rpEsc(p.tide)) + "</p>" : "")
       + (p.text ? '<p class="txt">' + rpEsc(p.text) + "</p>" : "") + img
       + '<div class="re">' + REACTS.map(r => {
           const n = Object.values(rs).filter(v => v === r[0]).length;
@@ -4469,6 +4503,8 @@ function rpRender() {
       + (open || cs.length ? '<div class="cform"><input class="in cin" data-p="' + p.id + '" maxlength="300" placeholder="เขียนความคิดเห็น…" enterkeyhint="send" onkeydown="if(event.key===\'Enter\')comSend(\'' + p.id + '\')"><button onclick="comSend(\'' + p.id + '\')" aria-label="ส่ง">➤</button></div>' : "")
       + "</div></article>";
   }).join("");
+  feed.insertAdjacentHTML("beforeend", rp.oldEnd ? '<p class="rp-sub" style="text-align:center;margin:14px 0">หมดแล้ว ไม่มีโพสต์เก่ากว่านี้</p>'
+    : '<button class="btn full" id="rp-more" style="margin:12px 0" onclick="rpMore()">ดูโพสต์เก่ากว่านี้</button>');
   Object.entries(keep).forEach(([id, k]) => { const i = feed.querySelector('input.cin[data-p="' + id + '"]'); if (i) { i.value = k.v; if (k.f) i.focus(); } });
 }
 function comToggle(id) {
@@ -4556,16 +4592,18 @@ async function cfCall(path, body) {
   return j;
 }
 /* each phone or browser gets its own id and a secret key, made by the server once and kept on the device */
+/* v2.16: one registration at a time. Before, a new phone asked several times at once at start-up, got two ids,
+   and its first posts were refused (the post carried one id, the request the other) */
+let cfDevP = null;
 async function cfDev() {
   if (cfMe) return cfMe;
-  try { cfMe = JSON.parse(localStorage.getItem("cfDev")); } catch (e) {}
-  if (!cfMe || !cfMe.uid || !cfMe.key) {
-    cfMe = null;
-    const r = await cfCall("/reg");
+  try { const s = JSON.parse(localStorage.getItem("cfDev")); if (s && s.uid && s.key) { cfMe = s; return cfMe; } } catch (e) {}
+  if (!cfDevP) cfDevP = cfCall("/reg").then(r => {
     cfMe = { uid: r.uid, key: r.key };
     try { localStorage.setItem("cfDev", JSON.stringify(cfMe)); } catch (e) {}
-  }
-  return cfMe;
+    return cfMe;
+  }).finally(() => { cfDevP = null; });
+  return cfDevP;
 }
 function cfSnap(col, docs, prev) {
   const list = docs.map(x => {
@@ -4855,15 +4893,16 @@ function mnNear(lat, lon, n, km) {
 function mnShopHtml(s, manage) {
   const img = imgOk(s.img) ? '<img src="' + esc(s.img) + '" alt="" loading="lazy">' : '<span class="mnico">' + (s.kind === "boat" ? "🚤" : "🏪") + "</span>";
   const b = [], admin = mnAdmin();
-  if (mnTel(s.phone)) b.push('<a class="mnb" href="tel:' + esc(mnTel(s.phone)) + '">📞 โทร</a>');
-  if (mnLine(s.line)) b.push('<a class="mnb line" href="' + esc(mnLine(s.line)) + '" target="_blank" rel="noopener">LINE</a>');
-  if (mnUrl(s.fb)) b.push('<a class="mnb fb" href="' + esc(s.fb) + '" target="_blank" rel="noopener">เพจ</a>');
-  b.push('<a class="mnb" href="https://www.google.com/maps/dir/?api=1&destination=' + (+s.lat).toFixed(5) + "," + (+s.lon).toFixed(5) + '" target="_blank" rel="noopener">🧭 นำทาง</a>');
+  const hit = w => ' onclick="mnHit(\'shop:' + s.id + ":" + w + '\')"';
+  if (mnTel(s.phone)) b.push('<a class="mnb" href="tel:' + esc(mnTel(s.phone)) + '"' + hit("tel") + ">📞 โทร</a>");
+  if (mnLine(s.line)) b.push('<a class="mnb line" href="' + esc(mnLine(s.line)) + '" target="_blank" rel="noopener"' + hit("line") + ">LINE</a>");
+  if (mnUrl(s.fb)) b.push('<a class="mnb fb" href="' + esc(s.fb) + '" target="_blank" rel="noopener"' + hit("fb") + ">เพจ</a>");
+  b.push('<a class="mnb" href="https://www.google.com/maps/dir/?api=1&destination=' + (+s.lat).toFixed(5) + "," + (+s.lon).toFixed(5) + '" target="_blank" rel="noopener"' + hit("map") + ">🧭 นำทาง</a>");
   const now = Date.now(), unpaid = s.paid !== undefined && s.paid < now;
   const tools = manage && (admin || s.mine) ? '<div class="mnadm">'
     + (s.ok === false ? '<span class="mnwait">แอดมินซ่อนไว้</span> ' : "")
     + (s.paid !== undefined ? '<span class="' + (unpaid ? "mnwait" : "mnpaid") + '">' + (unpaid ? "หมดอายุ ไม่ขึ้นให้คนอื่นเห็น" : "ฝากร้านถึง " + mnDate(s.paid)) + "</span> " : "")
-    + (admin && s.code ? '<span class="muted small">รหัส ' + esc(s.code) + "</span> " : "")
+    + (admin && s.code ? '<span class="muted small">รหัส ' + esc(s.code) + "</span> " : "") + (admin ? hitTag("shop:" + s.id) + " " : "")
     + (s.mine && !admin && s.paid !== undefined ? '<button class="lnk" onclick="mnSubSheet()">ต่ออายุ</button> ' : "")
     + '<button class="lnk" onclick="mnEdit(\'' + s.id + '\')">แก้ไข</button>'
     + (admin && s.ok !== false && s.sp && s.until && s.until < now ? ' <span class="muted small">หมดเวลาสปอนเซอร์แล้ว</span>' : "") + "</div>" : "";
@@ -5109,6 +5148,7 @@ async function shOpen(cat, seg) {
   try { await rpInit(); } catch (e) {}
   await shLoad();
   shRender();
+  if (mnAdmin()) hitsLoad().then(() => shRender());
 }
 function shGo(cat, seg) { show("shop"); shOpen(cat || "", seg || "items"); }
 function shSeg(k) { sh.seg = k; shRender(); if (k === "shops") mnLoad(true); }
@@ -5130,8 +5170,8 @@ function shRender() {
       + (imgOk(i.img) ? '<img src="' + esc(i.img) + '" alt="" loading="lazy">' : '<div class="shnoimg">🎣</div>')
       + '<b>' + esc(i.title) + "</b>" + (i.price ? '<span class="shprice">' + esc(i.price) + "</span>" : "")
       + (i.note ? "<small>" + esc(i.note) + "</small>" : "")
-      + (mnUrl(i.url) ? '<a class="mnaff" href="' + esc(i.url) + '" target="_blank" rel="noopener sponsored">🛒 ดูสินค้า</a>' : "")
-      + (admin ? '<button class="lnk" onclick="shEdit(\'' + i.id + '\')">แก้ไข</button>' : "") + "</div>").join("") + "</div>"
+      + (mnUrl(i.url) ? '<a class="mnaff" href="' + esc(i.url) + '" target="_blank" rel="noopener sponsored" onclick="mnHit(\'item:' + i.id + '\')">🛒 ดูสินค้า</a>' : "")
+      + (admin ? hitTag("item:" + i.id) + '<button class="lnk" onclick="shEdit(\'' + i.id + '\')">แก้ไข</button>' : "") + "</div>").join("") + "</div>"
     : '<p class="muted">' + (admin ? "ยังไม่มีสินค้า กด “+ เพิ่มสินค้า” ด้านบน" : "ยังไม่มีสินค้าในหมวดนี้") + "</p>";
 }
 function shEdit(id) {
@@ -5247,7 +5287,8 @@ async function adOpen() {
     + tile("🔓", "ปลดล็อคฝากร้าน", "สมาชิกที่จ่ายอยู่ " + paid + " ร้าน", "mnUnlockSheet()") + "</div>"
     + '<h3 class="mnprov">🛒 สินค้าช้อปปี้</h3><div class="adgrid">'
     + tile("➕", "เพิ่มสินค้า", "ใส่ลิงก์ รูป ราคา", "shEdit()")
-    + tile("📦", "จัดการสินค้า", "มีอยู่ " + sh.items.length + " ชิ้น", "closeSheet();shGo('','items')") + "</div>"
+    + tile("📦", "จัดการสินค้า", "มีอยู่ " + sh.items.length + " ชิ้น", "closeSheet();shGo('','items')")
+    + tile("📊", "คนกดตะกร้า", "ดูว่าลิงก์ไหนคนสนใจ", "adHits()") + "</div>"
     + '<h3 class="mnprov">🏪 ร้านและเรือ</h3><div class="adgrid">'
     + tile("📍", "ลงร้าน / เรือ", "ลงได้ไม่จำกัด ปักหมุดได้", "mnEdit()")
     + tile("🗂️", "จัดการร้าน", "ทั้งหมด " + shops.length + " · ซ่อน/หมดอายุ " + off, "closeSheet();shGo('','shops')") + "</div>"
@@ -5314,6 +5355,113 @@ function instGuide(os) {
 }
 setTimeout(instBar, 0);
 addEventListener("appinstalled", instBar);
+
+/* ================= v2.16: fish photos from the log go up to the community, and link-tap counts for the admin ================= */
+
+/* --- the log's fish photos, shared as a community post: the photo, the fish, weight, bait and the tide; never the mark or GPS --- */
+function lgFit(img) {
+  if (img.length <= 500000) return Promise.resolve(img);
+  return new Promise(done => {
+    const im = new Image();
+    im.onload = () => {
+      let out = img, side = 1000, q = 0.62;
+      for (let k = 0; k < 6 && out.length > 380000; k++) {
+        const s = Math.min(1, side / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
+        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        out = c.toDataURL("image/jpeg", q); side *= 0.8; q -= 0.06;
+      }
+      done(out.length <= 500000 ? out : "");
+    };
+    im.onerror = () => done("");
+    im.src = img;
+  });
+}
+function lgName() {
+  let n = (typeof rp !== "undefined" && rp.name) || "";
+  try { n = n || localStorage.getItem("rpname") || ""; } catch (e) {}
+  if (!n) n = (prompt("ชื่อที่จะแสดงในชุมชน") || "").trim().slice(0, 30);
+  if (n) { rp.name = n; try { localStorage.setItem("rpname", n); } catch (e) {} }
+  return n;
+}
+async function lgShare(id, quiet, name) {
+  await logLoad();
+  const e = logs.find(q => q.id === id);
+  if (!e || !e.img || e.shared) return false;
+  name = name || lgName(); if (!name) return false;
+  const s = STATIONS.find(q => q.id === e.st);
+  const when = new Date(e.t).toLocaleString("th-TH", { day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }) + " น.";
+  const text = ("🎣 ได้" + e.fish + " " + (e.n || 1) + " ตัว" + (e.kg ? " · " + e.kg + " กก." : "")
+    + (e.bait ? "\nเหยื่อ " + e.bait : "") + (e.depth ? " · ลึก " + e.depth + " ม." : "")
+    + "\nเมื่อ " + when + (e.moon ? " " + e.moon : "")).slice(0, 2000);
+  const tide = e.tide ? (e.tide.dir + (e.tide.dir !== "น้ำนิ่ง" ? " " + Math.abs(e.tide.rt) + " ซม./ชม." : "") + " " + e.tide.range + " (ตอนได้ปลา)").slice(0, 200) : "";
+  try {
+    if (!quiet) toast("กำลังแชร์รูปขึ้นชุมชน");
+    const img = await lgFit(e.img);
+    if (!img) { toast("รูปนี้ใหญ่เกินไป แชร์ไม่ได้", true); return false; }
+    const { fs, db } = await rpInit(), place = s ? "แถว" + stName(s) : "";
+    const ref = await fs.addDoc(fs.collection(db, "posts"), { uid: rp.uid, name, text, img, lat: null, lon: null, place, tide, reacts: {}, t: fs.serverTimestamp() });
+    e.shared = ref.id; await logSave(); feedAdd(ref.id, place);
+    if (!quiet) { toast("แชร์ขึ้นชุมชนแล้ว ทุกคนเห็นได้เลย"); closeSheet(); }
+    if (current === "log") logRender();
+    return true;
+  } catch (err) { toast(rpErr(err), true); return false; }
+}
+async function lgShareAll() {
+  await logLoad();
+  const todo = logs.filter(e => e.img && !e.shared), name = lgName();
+  if (!todo.length || !name) return;
+  const b = $("lg-shareall"); if (b) b.disabled = true;
+  let ok = 0;
+  for (const e of todo) {
+    if (ok) await new Promise(r => setTimeout(r, 4300)); /* the server takes one post per 4 seconds from each phone */
+    toast("กำลังแชร์ " + (ok + 1) + " / " + todo.length + " อย่าเพิ่งปิดแอป"); if (await lgShare(e.id, true, name)) ok++; else break;
+  }
+  toast("แชร์ขึ้นชุมชนแล้ว " + ok + " รูป");
+  if (current === "log") logRender();
+}
+function lgShareBar() {
+  const box = $("lg-sharebar"); if (!box) return;
+  const n = logs.filter(e => e.img && !e.shared).length;
+  box.innerHTML = n && store.get("lgbarOff", 0) !== n ? '<div class="card lgbar"><b>📣 มีรูปปลา ' + n + ' รูปในสมุดที่ยังไม่ได้แชร์</b>'
+    + '<p class="muted small">แชร์ขึ้นแท็บชุมชนให้เพื่อนๆ เห็น ขึ้นแค่รูป ชื่อปลา น้ำหนัก เหยื่อ และสภาพน้ำ ไม่บอกหมายและพิกัด</p>'
+    + '<div class="btns"><button class="btn main" id="lg-shareall" onclick="lgShareAll()">แชร์ทั้งหมด</button><button class="btn" onclick="store.set(\'lgbarOff\',' + n + ');lgShareBar()">ไม่ใช่ตอนนี้</button></div>'
+    + '<p class="muted small" style="margin:6px 0 0">หรือกดที่บันทึก แล้วเลือกแชร์ทีละรูป</p></div>' : "";
+}
+
+/* --- link taps: the app tells the server once per tap; the admin sees how many people tapped each link --- */
+function mnHit(k) { try { cfDev().then(() => cfCall("/hit", { k })).catch(() => {}); } catch (e) {} }
+const HITS = { at: 0, by: {} };
+async function hitsLoad(force) {
+  if (!mnAdmin()) return HITS;
+  if (!force && Date.now() - HITS.at < 60000) return HITS;
+  try { const r = await cfCall("/admin/hits", {}); HITS.by = {}; (r.hits || []).forEach(h => { HITS.by[h.k] = h; }); HITS.at = Date.now(); } catch (e) {}
+  return HITS;
+}
+function hitSum(prefix) {
+  const o = { people: 0, taps: 0, week: 0 };
+  Object.keys(HITS.by).forEach(k => { if (k === prefix || k.startsWith(prefix + ":")) { const h = HITS.by[k]; o.people += h.people; o.taps += h.taps; o.week += h.week; } });
+  return o;
+}
+function hitTag(prefix) {
+  if (!mnAdmin() || !HITS.at) return "";
+  const h = hitSum(prefix);
+  return '<span class="hittag">👆 ' + h.people + " คน · " + h.taps + " ครั้ง" + (h.week ? " · 7 วัน " + h.week + " คน" : "") + "</span>";
+}
+async function adHits() {
+  openSheet('<h2>📊 คนกดลิงก์</h2><p class="muted">กำลังโหลด…</p>');
+  await Promise.all([hitsLoad(true), shLoad(true), mnLoad(true)]).catch(() => {});
+  const items = sh.items.map(i => Object.assign({ h: hitSum("item:" + i.id) }, i)).sort((a, b) => b.h.people - a.h.people || b.h.taps - a.h.taps);
+  const shops = mn.shops.map(s => Object.assign({ h: hitSum("shop:" + s.id) }, s)).sort((a, b) => b.h.people - a.h.people);
+  const all = items.reduce((t, i) => t + i.h.people, 0), wk = items.reduce((t, i) => t + i.h.week, 0);
+  const row = (t, h, sub) => '<div class="hitrow"><div><b>' + esc(t) + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + '</div><span><b>' + h.people + "</b> คน<small>" + h.taps + " ครั้ง · 7 วัน " + h.week + "</small></span></div>";
+  const btn = s => ["tel", "line", "fb", "map"].map(b => { const x = HITS.by["shop:" + s.id + ":" + b]; return x ? { tel: "📞", line: "LINE", fb: "เพจ", map: "🧭" }[b] + " " + x.people : ""; }).filter(Boolean).join(" · ");
+  openSheet('<h2>📊 คนกดลิงก์</h2>'
+    + '<div class="adstats"><div><b>' + all + '</b><small>คนกดตะกร้า (รวม)</small></div><div><b>' + wk + '</b><small>ใน 7 วันนี้</small></div><div><b>' + items.length + "</b><small>สินค้า</small></div></div>"
+    + '<p class="muted small">นับเป็นคน (เครื่อง) ไม่นับซ้ำ ไม่นับเครื่องแอดมิน · “ครั้ง” คือจำนวนกดทั้งหมด · เริ่มนับตั้งแต่เวอร์ชัน 2.16</p>'
+    + '<h3 class="mnprov">🛒 สินค้าช้อปปี้ (กด “ดูสินค้า”)</h3>' + (items.length ? items.map(i => row(i.title, i.h, i.cat)).join("") : '<p class="muted">ยังไม่มีสินค้า</p>')
+    + '<h3 class="mnprov">🏪 ร้านและเรือ (กดโทร ไลน์ เพจ นำทาง)</h3>' + (shops.length ? shops.map(s => row(s.name, s.h, btn(s))).join("") : '<p class="muted">ยังไม่มีร้าน</p>'));
+}
 
 /* ---------- fishing spots on an OpenStreetMap map ---------- */
 const TILES = { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",

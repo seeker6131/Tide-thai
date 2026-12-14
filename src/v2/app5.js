@@ -100,20 +100,41 @@ function liveWait(id) { return new Promise(ok => { let k = 0; const t = setInter
 async function rpLoad(force) {
   if (live.postsOff) { if (force) rpRender(); return; }
   try {
-    const { fs, db } = await rpInit(), week = fs.Timestamp.fromMillis(Date.now() - 7 * 86400000);
-    let first = true;
-    live.postsOff = fs.onSnapshot(fs.query(fs.collection(db, "posts"), fs.where("t", ">", week), fs.orderBy("t", "desc"), fs.limit(30)), s => {
-      rp.posts = s.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: "estimate" })));
-      rp.at = Date.now(); rpRender(); comWatch();
+    const { fs, db } = await rpInit();
+    /* from v2.16 posts stay for good: the newest 30 live, older ones a page at a time (rpMore) */
+    live.postsOff = fs.onSnapshot(fs.query(fs.collection(db, "posts"), fs.orderBy("t", "desc"), fs.limit(30)), s => {
+      rp.live = s.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: "estimate" })));
+      if (rp.oldEnd === undefined) rp.oldEnd = rp.live.length < 30;
+      rpMerge(); rp.at = Date.now(); rpRender(); comWatch();
       if ($("rp-msg").textContent === "กำลังโหลด") rpMsg("");
-      if (first) {
-        first = false;
-        fs.getDocs(fs.query(fs.collection(db, "posts"), fs.where("t", "<", fs.Timestamp.fromMillis(Date.now() - 8 * 86400000)), fs.limit(5)))
-          .then(old => old.docs.forEach(d => fs.deleteDoc(d.ref).catch(() => {}))).catch(() => {});
-      }
     }, e => { live.postsOff = null; rpMsg(rpErr(e), true); });
   } catch (e) { rpMsg(rpErr(e), true); }
   store.set("seenFeed", Date.now()); liveBadge();
+}
+function rpMerge() {
+  const ids = new Set((rp.live || []).map(p => p.id));
+  rp.posts = (rp.live || []).concat((rp.old || []).filter(p => !ids.has(p.id)));
+}
+/* older posts, 20 at a time, with their comments (read once, not live) */
+async function rpMore() {
+  if (rp.moreBusy || !rp.posts.length) return;
+  rp.moreBusy = true; const b = $("rp-more"); if (b) { b.disabled = true; b.textContent = "กำลังโหลด…"; }
+  try {
+    const { fs, db } = await rpInit(), last = rp.posts[rp.posts.length - 1];
+    const s = await fs.getDocs(fs.query(fs.collection(db, "posts"), fs.where("t", "<", fs.Timestamp.fromMillis(tms(last.t))), fs.orderBy("t", "desc"), fs.limit(20)));
+    const got = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    rp.old = (rp.old || []).concat(got); rp.oldEnd = got.length < 20;
+    if (got.length) {
+      const c = await fs.getDocs(fs.query(fs.collection(db, "comments"), fs.where("post", "in", got.map(p => p.id))));
+      live.comOld = live.comOld || {};
+      c.docs.forEach(d => { const x = Object.assign({ id: d.id }, d.data()); (live.comOld[x.post] = live.comOld[x.post] || []).push(x); });
+      Object.values(live.comOld).forEach(a => a.sort((x, y) => tms(x.t) - tms(y.t)));
+      Object.assign(live.com, live.comOld);
+    }
+    rpMerge(); rpRender();
+  } catch (e) { toast(rpErr(e), true); }
+  rp.moreBusy = false;
+  const b2 = $("rp-more"); if (b2) { b2.disabled = false; b2.textContent = "ดูโพสต์เก่ากว่านี้"; }
 }
 /* One listener for the comments of every post on screen (Firestore allows 30 values in an "in" query). */
 async function comWatch() {
@@ -127,12 +148,12 @@ async function comWatch() {
     const by = {};
     s.docs.forEach(d => { const c = Object.assign({ id: d.id }, d.data({ serverTimestamps: "estimate" })); (by[c.post] = by[c.post] || []).push(c); });
     Object.values(by).forEach(a => a.sort((x, y) => tms(x.t) - tms(y.t)));
-    live.com = by; rpRender();
+    live.com = Object.assign({}, live.comOld || {}, by); rpRender();
   }, () => {});
 }
 function rpRender() {
   const feed = $("rp-feed");
-  if (!rp.posts.length) { feed.innerHTML = '<p class="rp-sub" style="margin-top:18px">ยังไม่มีรายงานในช่วง 7 วันนี้ เป็นคนแรกที่รายงานได้เลย</p>'; return; }
+  if (!rp.posts.length) { feed.innerHTML = '<p class="rp-sub" style="margin-top:18px">ยังไม่มีโพสต์ เป็นคนแรกที่รายงานได้เลย</p>'; return; }
   const keep = {};
   feed.querySelectorAll("input.cin").forEach(i => { if (i.value || document.activeElement === i) keep[i.dataset.p] = { v: i.value, f: document.activeElement === i }; });
   feed.innerHTML = rp.posts.map(p => {
@@ -142,7 +163,7 @@ function rpRender() {
     const cs = live.com[p.id] || [], open = live.open[p.id], shown = open ? cs : cs.slice(-2);
     return '<article class="post" id="post-' + p.id + '"><div class="who"><span class="av">' + rpEsc((p.name || "?").slice(0, 1)) + "</span><div><b>" + rpEsc(p.name) + "</b><span>" + rpAgo(ms) + " · " + when + " น.</span></div></div>"
       + (p.place ? '<p class="meta">📍 ' + rpEsc(p.place) + "</p>" : "")
-      + (p.tide ? '<p class="meta">🌊 ตอนโพสต์ ' + rpEsc(p.tide) + "</p>" : "")
+      + (p.tide ? '<p class="meta">🌊 ' + (/ \(ตอนได้ปลา\)$/.test(p.tide) ? "ตอนได้ปลา " + rpEsc(p.tide.replace(/ \(ตอนได้ปลา\)$/, "")) : "ตอนโพสต์ " + rpEsc(p.tide)) + "</p>" : "")
       + (p.text ? '<p class="txt">' + rpEsc(p.text) + "</p>" : "") + img
       + '<div class="re">' + REACTS.map(r => {
           const n = Object.values(rs).filter(v => v === r[0]).length;
@@ -156,6 +177,8 @@ function rpRender() {
       + (open || cs.length ? '<div class="cform"><input class="in cin" data-p="' + p.id + '" maxlength="300" placeholder="เขียนความคิดเห็น…" enterkeyhint="send" onkeydown="if(event.key===\'Enter\')comSend(\'' + p.id + '\')"><button onclick="comSend(\'' + p.id + '\')" aria-label="ส่ง">➤</button></div>' : "")
       + "</div></article>";
   }).join("");
+  feed.insertAdjacentHTML("beforeend", rp.oldEnd ? '<p class="rp-sub" style="text-align:center;margin:14px 0">หมดแล้ว ไม่มีโพสต์เก่ากว่านี้</p>'
+    : '<button class="btn full" id="rp-more" style="margin:12px 0" onclick="rpMore()">ดูโพสต์เก่ากว่านี้</button>');
   Object.entries(keep).forEach(([id, k]) => { const i = feed.querySelector('input.cin[data-p="' + id + '"]'); if (i) { i.value = k.v; if (k.f) i.focus(); } });
 }
 function comToggle(id) {

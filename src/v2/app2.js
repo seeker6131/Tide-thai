@@ -948,6 +948,7 @@ async function logForm(id) {
     + '<label class="f"><span>ความลึก (ม.)</span><input class="in" id="lf-depth" inputmode="decimal" maxlength="8" value="' + esc(e ? e.depth || "" : "") + '"></label></div>'
     + '<label class="f"><span>โน้ต</span><textarea class="in" id="lf-note" maxlength="400">' + esc(e ? e.note || "" : "") + "</textarea></label>"
     + '<img class="thumb" id="lf-thumb" alt=""' + (logImg ? ' src="' + logImg + '"' : " hidden") + ">"
+    + (e && e.shared ? '<p class="muted small">📣 รูปนี้แชร์ขึ้นชุมชนแล้ว</p>' : '<label class="lgshare"><input type="checkbox" id="lf-share" checked> 📣 แชร์รูปปลาขึ้นชุมชนให้ทุกคนเห็น<small>ขึ้นแค่รูป ชื่อปลา น้ำหนัก เหยื่อ สภาพน้ำ ไม่บอกหมายและพิกัด</small></label>')
     + '<div class="btns"><label class="btn">' + (logImg ? "เปลี่ยนรูป" : "เพิ่มรูป") + '<input type="file" accept="image/*" hidden onchange="logPick(this.files[0])"></label>'
     + '<button class="btn main" id="lf-save" onclick="logSaveForm(\'' + (e ? e.id : "") + '\')">บันทึก</button></div>');
 }
@@ -961,17 +962,19 @@ function logPick(file) {
   });
 }
 async function logSaveForm(id) {
-  const fish = $("lf-fish").value.trim();
+  const fish = $("lf-fish").value.trim(), wantShare = !!($("lf-share") && $("lf-share").checked);
   if (!fish) { toast("ใส่ชื่อปลาก่อน", true); $("lf-fish").focus(); return; }
   const t = new Date($("lf-t").value || Date.now()), st = $("lf-st").value;
   const data = { fish, n: Math.max(1, Math.min(999, parseInt($("lf-n").value, 10) || 1)), kg: $("lf-kg").value.trim(), t: t.getTime(), st,
     mark: $("lf-mk").value, bait: $("lf-bait").value.trim(), depth: $("lf-depth").value.trim(), note: $("lf-note").value.trim(), img: logImg,
     tide: tideAt(st, t), moon: moon(new Date(t.getFullYear(), t.getMonth(), t.getDate(), 12)).text };
+  const eid = id || "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   if (id) Object.assign(logs.find(q => q.id === id), data);
-  else logs.push(Object.assign({ id: "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }, data));
+  else logs.push(Object.assign({ id: eid }, data));
   logs.sort((p, q) => q.t - p.t);
   try { await logSave(); } catch (e) { toast("พื้นที่ในเครื่องเต็ม ลองบันทึกโดยไม่มีรูป", true); return; }
   closeSheet(); logRender(); toast("บันทึกแล้ว");
+  if (wantShare && data.img) lgShare(eid);
 }
 async function logRender() {
   await logLoad(); await marksLoad();
@@ -993,6 +996,7 @@ async function logRender() {
       + group(e => e.tide.range, ["น้ำเกิด", "น้ำกลาง", "น้ำตาย"]) + '<div style="height:8px"></div>'
       + group(e => /^ขึ้น/.test(e.moon || "") ? "ข้างขึ้น" : "ข้างแรม", ["ข้างขึ้น", "ข้างแรม"]);
   }
+  lgShareBar();
   $("lg-list").innerHTML = logs.length ? logs.map(e => {
     const s = STATIONS.find(q => q.id === e.st), mk = my.list.find(q => q.id === e.mark);
     return '<div class="entry" role="button" tabindex="0" onclick="logSheet(\'' + e.id + '\')"><div class="ph"' + (e.img ? ' style="background-image:url(' + e.img + ')"' : "") + ">"
@@ -1013,6 +1017,7 @@ function logSheet(id) {
     + (mk ? "<p><b>หมาย</b> " + esc(mk.name) + "</p>" : "") + (e.kg ? "<p><b>น้ำหนัก</b> " + esc(e.kg) + " กก.</p>" : "")
     + (e.bait ? "<p><b>เหยื่อ</b> " + esc(e.bait) + "</p>" : "") + (e.depth ? "<p><b>ลึก</b> " + esc(e.depth) + " ม.</p>" : "")
     + (e.note ? '<p style="white-space:pre-wrap">' + esc(e.note) + "</p>" : "")
+    + (e.img && !e.shared ? '<button class="btn main full" style="margin-bottom:8px" onclick="lgShare(\'' + e.id + '\')">📣 แชร์รูปนี้ขึ้นชุมชน</button>' : e.shared ? '<p class="muted small">📣 แชร์ขึ้นชุมชนแล้ว</p>' : "")
     + '<div class="btns"><button class="btn main" onclick="catchCard(\'' + e.id + '\')">ทำรูปแชร์</button><button class="btn" onclick="logForm(\'' + e.id + '\')">แก้ไข</button>' + (mk ? '<button class="btn" onclick="show(\'marks\');setTimeout(()=>markSheet(\'' + mk.id + '\'),300)">ดูหมาย</button>' : "")
     + '<button class="btn danger" onclick="logDel(\'' + e.id + '\')">ลบ</button></div>');
 }

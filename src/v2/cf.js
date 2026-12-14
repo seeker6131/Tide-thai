@@ -36,16 +36,18 @@ async function cfCall(path, body) {
   return j;
 }
 /* each phone or browser gets its own id and a secret key, made by the server once and kept on the device */
+/* v2.16: one registration at a time. Before, a new phone asked several times at once at start-up, got two ids,
+   and its first posts were refused (the post carried one id, the request the other) */
+let cfDevP = null;
 async function cfDev() {
   if (cfMe) return cfMe;
-  try { cfMe = JSON.parse(localStorage.getItem("cfDev")); } catch (e) {}
-  if (!cfMe || !cfMe.uid || !cfMe.key) {
-    cfMe = null;
-    const r = await cfCall("/reg");
+  try { const s = JSON.parse(localStorage.getItem("cfDev")); if (s && s.uid && s.key) { cfMe = s; return cfMe; } } catch (e) {}
+  if (!cfDevP) cfDevP = cfCall("/reg").then(r => {
     cfMe = { uid: r.uid, key: r.key };
     try { localStorage.setItem("cfDev", JSON.stringify(cfMe)); } catch (e) {}
-  }
-  return cfMe;
+    return cfMe;
+  }).finally(() => { cfDevP = null; });
+  return cfDevP;
 }
 function cfSnap(col, docs, prev) {
   const list = docs.map(x => {

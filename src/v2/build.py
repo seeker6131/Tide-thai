@@ -61,6 +61,8 @@ reports = rep(reports, """  const keep = sel.value;
   try {
     setStation(best.id);""")
 reports = rep(reports, "} finally { sel.value = keep; setStation(); }", "} finally { setStation(keep); }")
+# posts stay for good (v2.16): older pages live in rp.old, drop a deleted post from there too
+reports = rep(reports, "rp.posts = rp.posts.filter(q => q.id !== id); rpRender();", "rp.old = (rp.old || []).filter(q => q.id !== id); rp.live = (rp.live || []).filter(q => q.id !== id); rpMerge(); rpRender();")
 reports = rep(reports, 'try { $("rp-name").value = localStorage.getItem("rpname") || ""; } catch (e) {}\n', "")
 # v2.5 live community: full Firestore SDK (live listeners), optional local emulator for tests, new rpLoad/rpRender in app5.js
 reports = rep(reports, 'import(FBV + "firebase-firestore-lite.js")', 'import(FBV + "firebase-firestore.js")')
@@ -172,7 +174,7 @@ js = "\n".join([
     open(os.path.join(D, "app6.js"), encoding="utf8").read(),
     open(os.path.join(D, "ajimg.js"), encoding="utf8").read(),
     open(os.path.join(D, "aji.js"), encoding="utf8").read(),
-    reports, open(os.path.join(D, "app5.js"), encoding="utf8").read(), open(os.path.join(D, "cf.js"), encoding="utf8").read(), open(os.path.join(D, "money.js"), encoding="utf8").read(), open(os.path.join(D, "install.js"), encoding="utf8").read(), spots, users,
+    reports, open(os.path.join(D, "app5.js"), encoding="utf8").read(), open(os.path.join(D, "cf.js"), encoding="utf8").read(), open(os.path.join(D, "money.js"), encoding="utf8").read(), open(os.path.join(D, "install.js"), encoding="utf8").read(), open(os.path.join(D, "share.js"), encoding="utf8").read(), spots, users,
     open(os.path.join(D, "app3.js"), encoding="utf8").read(),
 ])
 html = (head + body

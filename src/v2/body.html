@@ -92,7 +92,7 @@
   <div class="ustats" id="ustats2" hidden></div>
   <div class="mnrow"><button class="btn mncofb" id="mn-coffee" hidden onclick="mnCoffee()">☕ เลี้ยงกาแฟแอดมิน</button>
     <button class="btn" id="mn-admin" hidden onclick="adOpen()">🛠️ หลังบ้าน (แอดมิน)</button></div>
-  <p class="foot">เวอร์ชัน 2.15.1</p>
+  <p class="foot">เวอร์ชัน 2.16</p>
 </section>
 
 <!-- ===================== ทะเล ===================== -->
@@ -230,6 +230,7 @@
   <button class="btn main full" style="margin:10px 0 12px" onclick="logForm()">
     <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>บันทึกปลาที่ได้</button>
   <div class="card"><div class="stats" id="lg-stats"></div></div>
+  <div id="lg-sharebar"></div>
   <div class="card" id="lg-insight"></div>
   <div class="card"><h2>บันทึกทั้งหมด</h2><div id="lg-list"></div>
     <div class="btns">
@@ -237,14 +238,14 @@
       <label class="btn">กู้คืนสมุด<input type="file" accept=".json,application/json" hidden onchange="importLog(this.files[0]); this.value=''"></label>
     </div>
   </div>
-  <p class="src">สมุดเก็บในเครื่องนี้เท่านั้น ไม่มีใครเห็น สำรองไว้ก่อนเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์</p>
+  <p class="src">สมุดเก็บในเครื่องนี้ ยกเว้นรูปปลาที่กดแชร์ จะขึ้นแท็บชุมชนให้ทุกคนเห็น (ไม่บอกหมายและพิกัด) สำรองไว้ก่อนเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์</p>
 </section>
 
 <!-- ===================== ชุมชน ===================== -->
 <section id="report" class="page">
   <div class="phead"><h1 class="ptitle">รายงานจากทะเล</h1>
     <button class="ibtn bell" onclick="bellOpen()" aria-label="การแจ้งเตือน"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bn" id="bell-n" hidden></span></button></div>
-  <p class="psub">บอกเพื่อนๆ ว่าน้ำ ลม ปลา เป็นยังไง โพสต์อยู่ 7 วันแล้วหายเอง ตำแหน่งปัดหยาบราว 1 กม.</p>
+  <p class="psub">บอกเพื่อนๆ ว่าน้ำ ลม ปลา เป็นยังไง โพสต์เก็บไว้ไม่หาย เลื่อนลงดูของเก่าได้ ตำแหน่งปัดหยาบราว 1 กม.</p>
   <div class="ustats" id="ustats" hidden></div>
   <div class="card" style="margin-top:10px">
     <label class="f"><span>ชื่อของคุณ</span><input class="in" id="rp-name" maxlength="30" autocomplete="nickname"></label>

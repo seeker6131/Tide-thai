@@ -13,6 +13,8 @@
    POST /push/sub       save a push subscription  {sub, posts}
    POST /push/unsub     remove it                 {endpoint}
    POST /admin/import   copy data over from Firebase (header x-admin: ADMIN_CODE)
+   POST /hit            someone tapped a shop link    {k: "item:<id>" | "shop:<id>:<button>"}
+   POST /admin/hits     the admin's click counts, per link
 */
 
 const COLS = ["posts", "spots", "spotimgs", "comments", "notes", "feed", "admins", "visitors", "shops", "cfg", "items", "subs"];
@@ -429,9 +431,7 @@ async function importFirebase(env, b) {
 async function clean(env) {
   const now = Date.now();
   await env.DB.batch([
-    env.DB.prepare("DELETE FROM imgs WHERE k IN (SELECT 'posts-' || id FROM docs WHERE col = 'posts' AND t < ?)").bind(now - 8 * DAY),
-    env.DB.prepare("DELETE FROM docs WHERE col = 'comments' AND json_extract(data, '$.post') IN (SELECT id FROM docs WHERE col = 'posts' AND t < ?)").bind(now - 8 * DAY),
-    env.DB.prepare("DELETE FROM docs WHERE col = 'posts' AND t < ?").bind(now - 8 * DAY),
+    /* community posts, their photos and comments are kept for good (v2.16): nothing deleted here */
     env.DB.prepare("DELETE FROM docs WHERE col = 'feed' AND t < ?").bind(now - 3 * DAY),
     env.DB.prepare("DELETE FROM docs WHERE col = 'notes' AND t < ?").bind(now - 30 * DAY),
   ]);
@@ -489,6 +489,21 @@ export default {
         await env.DB.prepare("INSERT OR REPLACE INTO docs (col, id, uid, t, data) VALUES ('subs', ?, ?, ?, ?)").bind(uid, uid, now, JSON.stringify({ until, code })).run();
         ctx.waitUntil(hub(env).fetch("https://hub/notify", { method: "POST", body: JSON.stringify({ changed: ["shops"] }) }).catch(() => {}));
         return json({ until, code });
+      }
+      /* clicks on shop links: one row per link and device, so the admin sees how many people, not only taps */
+      if (p === "/hit") {
+        if (!me) return json({ ok: false });
+        const k = String(b.k || "");
+        if (!/^(item|shop):[A-Za-z0-9_-]{1,40}(:[a-z]{2,8})?$/.test(k)) throw new Bad("invalid-argument", "k");
+        const now = Date.now();
+        await env.DB.prepare("INSERT INTO hits (k, uid, n, t, t0) VALUES (?, ?, 1, ?, ?) ON CONFLICT (k, uid) DO UPDATE SET n = n + 1, t = excluded.t").bind(k, me.uid, now, now).run();
+        return json({ ok: true });
+      }
+      if (p === "/admin/hits") {
+        if (!me || !me.admin) deny("admin");
+        const wk = Date.now() - 7 * DAY;
+        const r = await env.DB.prepare("SELECT k, COUNT(*) AS people, SUM(n) AS taps, SUM(CASE WHEN t > ? THEN 1 ELSE 0 END) AS week FROM hits WHERE uid NOT IN (SELECT id FROM docs WHERE col = 'admins') GROUP BY k").bind(wk).all();
+        return json({ hits: r.results });
       }
       if (p === "/count") {
         if (b.col !== "visitors") deny("count");
