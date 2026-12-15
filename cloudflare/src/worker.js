@@ -437,15 +437,22 @@ async function clean(env) {
   ]);
 }
 
-/* real numbers for the app: devices ever, installed on the home screen, used today, online now */
+/* real numbers for the app (v2.18): no carried-over Firebase count (those people were counted again here).
+   regular = devices that came back on another day (last open at least a day after the first), the number that is really used;
+   total = every device that opened the app; week / today = opened in the last 7 days / 24 hours. Cached a minute per isolate. */
+let statsMemo = { at: 0, v: null };
 async function stats(env) {
   const now = Date.now();
-  const [r, base, online] = await Promise.all([
-    env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN json_extract(data, '$.app') = 1 THEN 1 ELSE 0 END) AS app, SUM(CASE WHEN t > ? THEN 1 ELSE 0 END) AS today FROM docs WHERE col = 'visitors'").bind(now - DAY).first(),
-    env.DB.prepare("SELECT v FROM meta WHERE k = 'visitorsBase'").first(),
-    hub(env).fetch("https://hub/online").then(x => x.text()).catch(() => "0"),
-  ]);
-  return { total: (r.total || 0) + (base ? +base.v : 0), app: r.app || 0, today: r.today || 0, online: Math.max(1, +online || 0) };
+  if (!statsMemo.v || now - statsMemo.at > 60000) {
+    const r = await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN json_extract(v.data, '$.app') = 1 THEN 1 ELSE 0 END) AS app,"
+      + " SUM(CASE WHEN v.t > ? THEN 1 ELSE 0 END) AS today, SUM(CASE WHEN v.t > ? THEN 1 ELSE 0 END) AS week,"
+      + " SUM(CASE WHEN u.t IS NOT NULL AND v.t - u.t > ? THEN 1 ELSE 0 END) AS regular,"
+      + " SUM(CASE WHEN u.t IS NOT NULL AND v.t - u.t > ? AND v.t > ? THEN 1 ELSE 0 END) AS regular7"
+      + " FROM docs v LEFT JOIN users u ON u.uid = v.id WHERE v.col = 'visitors'").bind(now - DAY, now - 7 * DAY, DAY, DAY, now - 7 * DAY).first();
+    statsMemo = { at: now, v: { total: r.total || 0, app: r.app || 0, today: r.today || 0, week: r.week || 0, regular: r.regular || 0, regular7: r.regular7 || 0 } };
+  }
+  const online = await hub(env).fetch("https://hub/online").then(x => x.text()).catch(() => "0");
+  return Object.assign({}, statsMemo.v, { online: Math.max(1, +online || 0) });
 }
 
 export default {
@@ -508,8 +515,7 @@ export default {
       if (p === "/count") {
         if (b.col !== "visitors") deny("count");
         const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM docs WHERE col = 'visitors'").first();
-        const base = await env.DB.prepare("SELECT v FROM meta WHERE k = 'visitorsBase'").first();
-        return json({ count: r.n + (base ? +base.v : 0) });
+        return json({ count: r.n });
       }
       if (!me) throw new Bad("unauthenticated", "device");
       if (p === "/w") {

@@ -427,8 +427,11 @@ async function adOpen() {
   let st = {}; try { st = JSON.parse(localStorage.getItem("ustats")) || {}; } catch (e) {}
   const tile = (ico, t, sub, fn) => '<button class="adt" onclick="' + fn + '"><span>' + ico + "</span><b>" + t + "</b><small>" + sub + "</small></button>";
   openSheet('<h2>🛠️ หลังบ้าน (แอดมิน)</h2>'
-    + '<div class="adstats"><div><b>' + (st.total || "–") + "</b><small>ผู้ใช้ทั้งหมด</small></div><div><b>" + (st.today || "–") + "</b><small>ใช้วันนี้</small></div><div><b>"
-    + (st.online || "–") + "</b><small>ออนไลน์</small></div></div>"
+    + '<div class="adstats"><div><b>' + (st.regular ?? "–") + "</b><small>ใช้ประจำ<br>(กลับมาซ้ำ)</small></div><div><b>" + (st.week ?? "–") + "</b><small>ใช้ใน 7 วัน</small></div><div><b>"
+    + (st.today ?? "–") + "</b><small>ใช้วันนี้</small></div></div>"
+    + '<div class="adstats"><div><b>' + (st.app ?? "–") + "</b><small>ติดตั้งแอป</small></div><div><b>" + (st.total ?? "–") + "</b><small>เคยเปิด (เครื่อง)</small></div><div><b>"
+    + (st.online ?? "–") + "</b><small>ออนไลน์</small></div></div>"
+    + '<p class="muted small">ใช้ประจำ = เครื่องที่กลับมาเปิดอีกวัน · เคยเปิด = ทุกเครื่องที่เคยเปิด รวมคนเปิดลิงก์ครั้งเดียว · นับเป็นเครื่อง คนเดียวมีได้หลายเครื่อง (เช่น Safari กับแอปที่ติดตั้ง)</p>'
     + '<h3 class="mnprov">💰 รายได้</h3><div class="adgrid">'
     + tile("☕", "ค่ากาแฟ / พร้อมเพย์", c.pp || imgOk(c.img) ? "ตั้งค่าแล้ว ✓" : "⚠️ ยังไม่ได้ใส่คิวอาร์", "mnSettings()")
     + tile("🔓", "ปลดล็อคฝากร้าน", "สมาชิกที่จ่ายอยู่ " + paid + " ร้าน", "mnUnlockSheet()") + "</div>"

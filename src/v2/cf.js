@@ -204,9 +204,10 @@ setTimeout(pushOpenFromHash, 1200);
 
 /* ---------- real numbers: devices that use the app, installed on the home screen, used today, online now ---------- */
 function statsShow(s) {
-  if (!s || !(s.total > 0)) return;
+  if (!s || !(s.total > 0) || s.regular === undefined) return;
   const f = n => Number(n || 0).toLocaleString("th-TH");
-  const h = '<div><b>' + f(s.total) + '</b><small>ผู้ใช้ทั้งหมด<br>(เครื่อง)</small></div>'
+  /* v2.18: real use only. "ใช้ประจำ" = devices that came back on another day, not everyone who once opened a link */
+  const h = '<div><b>' + f(s.regular) + '</b><small>ผู้ใช้ประจำ<br>(กลับมาใช้ซ้ำ)</small></div>'
     + '<div><b>' + f(s.app) + '</b><small>ติดตั้งแอป<br>ในเครื่อง</small></div>'
     + '<div><b>' + f(s.today) + '</b><small>ใช้งาน<br>วันนี้</small></div>'
     + '<div class="on"><b>' + f(s.online) + '</b><small>ออนไลน์<br>ตอนนี้</small></div>';
