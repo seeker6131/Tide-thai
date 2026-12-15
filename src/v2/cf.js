@@ -234,6 +234,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) setT
 /* ---------- what's new: shown once after every update (rule from the owner: every update gets this popup) ----------
    Add the newest version at the top of NEW_LOG. A user who skipped versions sees everything since the last one they saw. */
 const NEW_LOG = [
+  ["2.17", [
+    ["🎣", "ตำราหน้าดินมาแล้ว", "แท็บ “ตำรา” มีปุ่มใหม่ “หน้าดิน” ตะกั่ววิ่งกับตะกั่วล่าง ใช้แบบไหนกับหมายทรายหรือหมายหิน ดูภาพใต้น้ำขยับได้ วิธีผูกทีละขั้น และตัวช่วยเลือกชุดกับน้ำหนักตะกั่วตามน้ำวันนี้"],
+  ]],
   ["2.15", [
     ["📲", "วิธีติดตั้งแอปแบบละเอียด", "ปุ่มใหม่ด้านบนหน้ากราฟน้ำ สอนติดตั้งลงมือถือทีละขั้น ทั้ง iPhone และ Android มีรูปปุ่มให้ดู เปิดจากไลน์หรือเฟซก็มีวิธีบอก ติดตั้งแล้วเปิดเร็ว ใช้ได้แม้ไม่มีเน็ต ส่งลิงก์ให้เพื่อนได้ด้วย"],
   ]],

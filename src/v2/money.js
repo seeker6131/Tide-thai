@@ -270,7 +270,7 @@ setTimeout(() => { mnLoad(); rpInit().then(() => { mn.st = ""; mnRender(); }).ca
 
 /* ---------- the shop tab: products the admin posts (picture, note, shop link) ---------- */
 const sh = { items: [], at: 0, cat: "", busy: null, seg: "", kind: "" };
-const SH_CATS = ["อาจิ", "หมึก", "สาย", "เหยื่อ", "คัน รอก", "อุปกรณ์"];
+const SH_CATS = ["อาจิ", "หมึก", "หน้าดิน", "สาย", "เหยื่อ", "คัน รอก", "อุปกรณ์"];
 async function shLoad(force) {
   if (sh.busy) return sh.busy;
   if (!force && sh.at && Date.now() - sh.at < 300000) return;

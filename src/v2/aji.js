@@ -145,11 +145,11 @@ function ajOpen() {
 }
 /* the guide tab holds both books: squid and aji */
 function guideTab(k) {
-  k = k === "aj" ? "aj" : "sq";
+  k = ["aj", "nd"].includes(k) ? k : "sq";
   store.set("guide", k);
-  $("g-sq").classList.toggle("on", k === "sq"); $("g-aj").classList.toggle("on", k === "aj");
-  $("sq-root").hidden = k !== "sq"; $("aj-root").hidden = k !== "aj";
-  $("g-sub").textContent = k === "sq" ? "รวมทุกเรื่องตกหมึก วิชาหมึกหอม หมึกกระดอง หมึกบนเรือ สีโย การจม และเครื่องมือช่วยตก"
-    : "ตกปลาเล็กด้วยจิ๊กหัวกับหนอนยาง ฉบับญี่ปุ่น และฉบับไทยไมโครเกมตามสะพาน ท่าเรือ เน้นตกกลางวัน";
-  if (k === "sq") sqOpen(); else ajOpen();
+  ["sq", "aj", "nd"].forEach(x => { $("g-" + x).classList.toggle("on", k === x); $(x + "-root").hidden = k !== x; });
+  $("g-sub").textContent = { sq: "รวมทุกเรื่องตกหมึก วิชาหมึกหอม หมึกกระดอง หมึกบนเรือ สีโย การจม และเครื่องมือช่วยตก",
+    aj: "ตกปลาเล็กด้วยจิ๊กหัวกับหนอนยาง ฉบับญี่ปุ่น และฉบับไทยไมโครเกมตามสะพาน ท่าเรือ เน้นตกกลางวัน",
+    nd: "ตกหน้าดินอ่าวไทย ตะกั่ววิ่งหรือตะกั่วล่าง ดูภาพใต้น้ำ เลือกชุด เลือกตะกั่ว และวิธีผูกทีละขั้น" }[k];
+  if (k === "sq") sqOpen(); else if (k === "aj") ajOpen(); else ndOpen();
 }
