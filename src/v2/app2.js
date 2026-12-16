@@ -706,7 +706,7 @@ function markForm(p, id) {
     + '<div class="types" id="mf-types">' + MTYPES.map(t => '<button type="button" class="' + (t[0] === cur.type ? "on" : "") + '" onclick="mfType(\'' + t[0] + '\')"><i style="background:' + t[2] + '"></i>' + t[1] + "</button>").join("") + "</div>"
     + '<div class="two"><label class="f"><span>ปลาที่เจอ</span><input class="in" id="mf-fish" maxlength="60" value="' + esc(cur.fish) + '" placeholder="อินทรี เก๋า"></label>'
     + '<label class="f"><span>ความลึก (ม.)</span><input class="in" id="mf-depth" inputmode="decimal" maxlength="8" value="' + esc(cur.depth) + '"></label></div>'
-    + '<label class="f"><span>โน้ต</span><textarea class="in" id="mf-note" maxlength="300" placeholder="ช่วงน้ำที่กินดี เหยื่อ จุดทอดสมอ">' + esc(cur.note) + "</textarea></label>"
+    + '<label class="f"><span>โน้ต</span><textarea class="in" id="mf-note" maxlength="300" placeholder="ช่วงน้ำที่เคยได้ปลา เหยื่อ จุดทอดสมอ">' + esc(cur.note) + "</textarea></label>"
     + '<div class="btns"><button class="btn main" onclick="markSave()">บันทึกหมาย</button></div>');
 }
 function mfType(t) { my.editing.type = t; document.querySelectorAll("#mf-types button").forEach((b, i) => b.classList.toggle("on", MTYPES[i][0] === t)); }

@@ -288,14 +288,14 @@ function drawTide() {
     if (fish) {
       const s = fish.slack.find(z => t.x >= z.from - 1e-6 && t.x <= z.to + 1e-6);
       const at = x => (x < x0 ? "เมื่อวาน " : x >= x0 + 24 ? "พรุ่งนี้ " : "") + hhmm(x - x0);
-      if (s) sub = "น้ำตายปลาเงียบ " + at(s.from) + " ถึง " + at(s.to);
+      if (s) sub = "น้ำตาย น้ำนิ่ง " + at(s.from) + " ถึง " + at(s.to);
     }
     return { x: t.x, ic: t.high ? "hi" : "lo", sym: t.high ? "▲" : "▼", label: t.high ? "น้ำขึ้นสุด" : "น้ำลงสุด", sub, subCls: "dead", h: t.h };
   });
   if (fish) fish.marks.forEach(m => {
     if (m.x < x0 || m.x >= x0 + 24) return;
     items.push({ x: m.x, ic: "fish " + (m.rising ? "up" : "dn") + (m.tail ? " tail" : ""), sym: m.rising ? "↑" : "↓", label: (m.tail ? "ท้ายน้ำ" : "หัวน้ำ") + (m.rising ? "ขึ้น" : "ลง"),
-      sub: m.tail ? "ปลากินดี" : "ปลากินดุ", subCls: "good", h: m.h });
+      sub: "มีโอกาสปลากินเหยื่อ", subCls: "good", h: m.h });
   });
   items.sort((p, q) => p.x - q.x);
   $("rows").innerHTML = items.length ? items.map(i => '<li><span class="ic ' + i.ic + '">' + i.sym + "</span><span>" + i.label

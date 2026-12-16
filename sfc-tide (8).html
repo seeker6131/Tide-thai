@@ -1392,14 +1392,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <p class="muted small" style="margin:6px 0 0">ลากบนกราฟเพื่อดูระดับน้ำเวลาอื่น พื้นสีเหลืองคือกลางวัน</p>
     <p class="note blue" id="pred" hidden></p>
     <button class="switch" id="fishsw" role="switch" aria-checked="false" onclick="toggleFish()">
-      <span><b>เช็คช่วงปลากิน</b><br><span class="muted small">หัวน้ำ ท้ายน้ำ และช่วงน้ำตาย</span></span><i></i></button>
+      <span><b>เช็คช่วงน้ำ</b><br><span class="muted small">หัวน้ำ ท้ายน้ำ และช่วงน้ำตาย</span></span><i></i></button>
     <div class="legend" id="legend" hidden>
-      <span><svg width="22" height="16" viewBox="0 0 22 16"><path d="M5 14V5" stroke="#0E9A57" stroke-width="2.2" stroke-linecap="round"/><path d="M1.5 6.5L5 1.5l3.5 5z" fill="#0E9A57" stroke="#0E9A57" stroke-linejoin="round"/><path d="M16 2v9" stroke="#DC3F3F" stroke-width="2.2" stroke-linecap="round"/><path d="M12.5 9.5L16 14.5l3.5-5z" fill="#DC3F3F" stroke="#DC3F3F" stroke-linejoin="round"/></svg>หัวน้ำขึ้น / ลง ปลากินดุ</span>
-      <span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V2M1.5 6L5 1.5 8.5 6" stroke="#0E9A57"/><path d="M16 2v12M12.5 10l3.5 4.5 3.5-4.5" stroke="#DC3F3F"/></svg>ท้ายน้ำขึ้น / ลง ปลากินดี</span>
-      <span><svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="3" width="12" height="8" rx="2" fill="rgba(220,63,63,.18)"/></svg>น้ำตาย ปลาเงียบ</span>
+      <span><svg width="22" height="16" viewBox="0 0 22 16"><path d="M5 14V5" stroke="#0E9A57" stroke-width="2.2" stroke-linecap="round"/><path d="M1.5 6.5L5 1.5l3.5 5z" fill="#0E9A57" stroke="#0E9A57" stroke-linejoin="round"/><path d="M16 2v9" stroke="#DC3F3F" stroke-width="2.2" stroke-linecap="round"/><path d="M12.5 9.5L16 14.5l3.5-5z" fill="#DC3F3F" stroke="#DC3F3F" stroke-linejoin="round"/></svg>หัวน้ำขึ้น / ลง มีโอกาสปลากินเหยื่อ</span>
+      <span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V2M1.5 6L5 1.5 8.5 6" stroke="#0E9A57"/><path d="M16 2v12M12.5 10l3.5 4.5 3.5-4.5" stroke="#DC3F3F"/></svg>ท้ายน้ำขึ้น / ลง มีโอกาสปลากินเหยื่อ</span>
+      <span><svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="3" width="12" height="8" rx="2" fill="rgba(220,63,63,.18)"/></svg>น้ำตาย น้ำนิ่ง</span>
     </div>
-    <p class="note green" id="fishnote" hidden>ช่วงปลากินที่แสดงเป็นเพียงการคาดคะเนจากจังหวะน้ำขึ้นน้ำลงเท่านั้น
-      ปลาจะกินดีหรือไม่ยังขึ้นกับปัจจัยอื่นอีกมาก เช่น ลม คลื่น ความขุ่นของน้ำ อุณหภูมิ เหยื่อ และหมายที่ลง
+    <p class="note green" id="fishnote" hidden>ช่วงที่แสดงเป็นเพียงการคาดคะเนจากจังหวะน้ำขึ้นน้ำลงเท่านั้น ไม่ได้รับประกันว่าจะได้ปลา
+      ปลาจะกินเหยื่อหรือไม่ยังขึ้นกับปัจจัยอื่นอีกมาก เช่น ลม คลื่น ความขุ่นของน้ำ อุณหภูมิ เหยื่อ และหมายที่ลง
       ใช้เป็นแนวทางประกอบการวางแผนเท่านั้น</p>
   </div>
 
@@ -1441,7 +1441,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div class="ustats" id="ustats2" hidden></div>
   <div class="mnrow"><button class="btn mncofb" id="mn-coffee" hidden onclick="mnCoffee()">☕ เลี้ยงกาแฟแอดมิน</button>
     <button class="btn" id="mn-admin" hidden onclick="adOpen()">🛠️ หลังบ้าน (แอดมิน)</button></div>
-  <p class="foot">เวอร์ชัน 2.18</p>
+  <p class="foot">เวอร์ชัน 2.19</p>
 </section>
 
 <!-- ===================== ทะเล ===================== -->
@@ -1559,7 +1559,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <label class="f"><span>ชื่อของคุณ</span><input class="in" id="sp-by" maxlength="30" autocomplete="nickname"></label>
       <label class="f"><span>ชื่อหมาย</span><input class="in" id="sp-title" maxlength="60" placeholder="เช่น กองหินหน้าเกาะ"></label>
       <label class="f"><span>ปลาที่ได้ (เว้นวรรคคั่น)</span><input class="in" id="sp-fish" maxlength="80" placeholder="อินทรี สาก หมึก"></label>
-      <label class="f"><span>โน้ต</span><textarea class="in" id="sp-note" maxlength="300" placeholder="ความลึก ช่วงน้ำที่กินดี วิธีไป"></textarea></label>
+      <label class="f"><span>โน้ต</span><textarea class="in" id="sp-note" maxlength="300" placeholder="ความลึก ช่วงน้ำที่เคยได้ปลา วิธีไป"></textarea></label>
       <img class="thumb" id="sp-thumb" alt="" hidden>
       <div class="btns">
         <label class="btn">เพิ่มรูป<input type="file" id="sp-file" accept="image/*" hidden onchange="spPick(this.files[0])"></label>
@@ -1965,14 +1965,14 @@ function drawTide() {
     if (fish) {
       const s = fish.slack.find(z => t.x >= z.from - 1e-6 && t.x <= z.to + 1e-6);
       const at = x => (x < x0 ? "เมื่อวาน " : x >= x0 + 24 ? "พรุ่งนี้ " : "") + hhmm(x - x0);
-      if (s) sub = "น้ำตายปลาเงียบ " + at(s.from) + " ถึง " + at(s.to);
+      if (s) sub = "น้ำตาย น้ำนิ่ง " + at(s.from) + " ถึง " + at(s.to);
     }
     return { x: t.x, ic: t.high ? "hi" : "lo", sym: t.high ? "▲" : "▼", label: t.high ? "น้ำขึ้นสุด" : "น้ำลงสุด", sub, subCls: "dead", h: t.h };
   });
   if (fish) fish.marks.forEach(m => {
     if (m.x < x0 || m.x >= x0 + 24) return;
     items.push({ x: m.x, ic: "fish " + (m.rising ? "up" : "dn") + (m.tail ? " tail" : ""), sym: m.rising ? "↑" : "↓", label: (m.tail ? "ท้ายน้ำ" : "หัวน้ำ") + (m.rising ? "ขึ้น" : "ลง"),
-      sub: m.tail ? "ปลากินดี" : "ปลากินดุ", subCls: "good", h: m.h });
+      sub: "มีโอกาสปลากินเหยื่อ", subCls: "good", h: m.h });
   });
   items.sort((p, q) => p.x - q.x);
   $("rows").innerHTML = items.length ? items.map(i => '<li><span class="ic ' + i.ic + '">' + i.sym + "</span><span>" + i.label
@@ -2925,7 +2925,7 @@ function markForm(p, id) {
     + '<div class="types" id="mf-types">' + MTYPES.map(t => '<button type="button" class="' + (t[0] === cur.type ? "on" : "") + '" onclick="mfType(\'' + t[0] + '\')"><i style="background:' + t[2] + '"></i>' + t[1] + "</button>").join("") + "</div>"
     + '<div class="two"><label class="f"><span>ปลาที่เจอ</span><input class="in" id="mf-fish" maxlength="60" value="' + esc(cur.fish) + '" placeholder="อินทรี เก๋า"></label>'
     + '<label class="f"><span>ความลึก (ม.)</span><input class="in" id="mf-depth" inputmode="decimal" maxlength="8" value="' + esc(cur.depth) + '"></label></div>'
-    + '<label class="f"><span>โน้ต</span><textarea class="in" id="mf-note" maxlength="300" placeholder="ช่วงน้ำที่กินดี เหยื่อ จุดทอดสมอ">' + esc(cur.note) + "</textarea></label>"
+    + '<label class="f"><span>โน้ต</span><textarea class="in" id="mf-note" maxlength="300" placeholder="ช่วงน้ำที่เคยได้ปลา เหยื่อ จุดทอดสมอ">' + esc(cur.note) + "</textarea></label>"
     + '<div class="btns"><button class="btn main" onclick="markSave()">บันทึกหมาย</button></div>');
 }
 function mfType(t) { my.editing.type = t; document.querySelectorAll("#mf-types button").forEach((b, i) => b.classList.toggle("on", MTYPES[i][0] === t)); }
@@ -3853,7 +3853,7 @@ function sqNight(off) {
   const m = moon(new Date(day.getTime() + 22 * 3600000));
   return { day, start, end, slots, score, best, m, hasWx };
 }
-const sqLabel = s => s >= 80 ? ["ดีมาก", "#0E9A57", "🦑🦑🦑"] : s >= 62 ? ["ดี", "#3BA55C", "🦑🦑"] : s >= 45 ? ["พอใช้", "#E0A21B", "🦑"] : ["ไม่ค่อยดี", "#D2543C", "·"];
+const sqLabel = s => s >= 80 ? ["โอกาสสูง", "#0E9A57", "🦑🦑🦑"] : s >= 62 ? ["มีโอกาส", "#3BA55C", "🦑🦑"] : s >= 45 ? ["โอกาสปานกลาง", "#E0A21B", "🦑"] : ["โอกาสน้อย", "#D2543C", "·"];
 const sqHm = d => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
 let sqOff = 0;
 function sqScoreHtml() {
@@ -3875,7 +3875,7 @@ function sqScoreHtml() {
   else why.push("🌬️ ยังไม่มีพยากรณ์ลมของคืนนี้ เปิดหน้าลมคลื่นเพื่อโหลด (ได้ล่วงหน้า 7 วัน)");
   return '<div class="sqchips">' + chips + '</div><div class="sqscore"><div class="sqring" style="--p:' + n.score + ';--c:' + lb[1] + '"><b>' + n.score + '</b><small>/100</small></div>'
     + '<div><b style="color:' + lb[1] + ';font-size:22px">' + lb[0] + " " + lb[2] + '</b><p class="muted small">' + stName(station) + "</p>"
-    + (n.best ? '<p class="sqbest">⏰ ช่วงทอง ' + sqHm(n.slots[n.best.a].d) + "–" + sqHm(new Date(n.slots[n.best.b].d.getTime() + 1800000)) + " น.</p>" : "") + "</div></div>"
+    + (n.best ? '<p class="sqbest">⏰ ช่วงมีโอกาสได้หมึก ' + sqHm(n.slots[n.best.a].d) + "–" + sqHm(new Date(n.slots[n.best.b].d.getTime() + 1800000)) + " น.</p>" : "") + "</div></div>"
     + '<div class="sqbar">' + bar + '</div><div class="sqbarlbl"><span>' + sqHm(n.start) + ' ตะวันตก</span><span>เส้นขีด = ดวงจันทร์อยู่บนฟ้า</span><span>' + sqHm(n.end) + " ใกล้สว่าง</span></div>"
     + '<ul class="sqwhy">' + why.map(t => "<li>" + t + "</li>").join("") + "</ul>"
     + '<p class="muted small">คะแนนคาดคะเนจากความมืด (ไฟล่อหมึกได้ผลดีคืนเดือนมืด) กระแสน้ำ และลมฝน ไม่ได้บอกว่าหมึกเข้าหรือไม่</p>';
@@ -3906,7 +3906,7 @@ function sqReset() { if (!confirm("ล้างจำนวนหมึกคื
 function sqShare() {
   const t = sqTally(), tot = Object.values(t.n).reduce((a, b) => a + b, 0), n = sqNight(0);
   const text = "🦑 คืนนี้ได้หมึก " + tot + " ตัว\n" + SQ_KINDS.filter(k => t.n[k[0]]).map(k => "• " + k[1] + " " + t.n[k[0]] + " ตัว").join("\n")
-    + "\n🌙 " + n.m.text + " · คะแนนตกหมึก " + n.score + "/100\nจากแอป เช็คน้ำ เช็คลม";
+    + "\n🌙 " + n.m.text + " · คะแนนโอกาสตกหมึก " + n.score + "/100\nจากแอป เช็คน้ำ เช็คลม";
   if (navigator.share) navigator.share({ text }).catch(() => {});
   else { try { navigator.clipboard.writeText(text); toast("คัดลอกแล้ว ไปวางในไลน์หรือเฟซได้เลย"); } catch (e) { toast(text); } }
 }
@@ -3994,9 +3994,9 @@ function sqOpen() {
   if (!root) return;
   if (!root.dataset.done) {
     root.innerHTML = '<div class="note yellow sqwarn"><b>⚠️ ไกด์สำหรับมือใหม่เท่านั้น</b> ข้อมูลรวบรวมจากเทคนิคของโปรและผู้ผลิตญี่ปุ่น (Yamashita, Daiwa, Shimano) และเว็บไซต์ตกปลาญี่ปุ่น แต่ละที่แต่ละคนสอนต่างกันไป ทะเลไทยก็ไม่เหมือนญี่ปุ่น ผิดถูกประการใดขออภัย ลองแล้วปรับให้เข้ากับหมายของตัวเองนะครับ</div>'
-      + '<div class="sqtools"><button onclick="document.getElementById(\'sq-score\').scrollIntoView({behavior:\'smooth\',block:\'center\'})"><span>🌙</span>คืนนี้<br>ตกหมึกดีไหม</button>'
+      + '<div class="sqtools"><button onclick="document.getElementById(\'sq-score\').scrollIntoView({behavior:\'smooth\',block:\'center\'})"><span>🌙</span>คืนนี้<br>มีโอกาสไหม</button>'
       + '<button onclick="sqCounter()"><span>🔢</span>นับหมึก</button><button onclick="sqTimer()"><span>⏱️</span>นับจมโย</button><button onclick="sqColor()"><span>🎨</span>เลือกสีโย</button></div>'
-      + '<div class="card"><h2>คืนนี้ตกหมึกดีไหม 🦑</h2><div id="sq-score"></div></div>'
+      + '<div class="card"><h2>คืนนี้มีโอกาสได้หมึกไหม 🦑</h2><div id="sq-score"></div></div>'
       + '<h2 class="sqsec">ตำรา</h2>'
       + SQ_LESSONS.map((l, i) => '<details class="card sqles"' + (i === 0 ? " open" : "") + ' data-k="' + l[0] + '"><summary>' + l[1] + '</summary><div class="sqbody"></div></details>').join("")
       + '<p class="muted small sqsrc">อ้างอิงแนวทางจาก: เว็บไซต์ Yamashita (โยรุ่น Egi-Oh), Daiwa (Emeraldas), Shimano (คู่มือเอกิงและทิปรันสำหรับมือใหม่) และเว็บไซต์ตกปลาญี่ปุ่น ตัวเลขน้ำหนักและความเร็วจมเป็นค่าประมาณจากผู้ขาย ภาพทั้งหมดวาดประกอบโดยแอป</p>';
@@ -4064,7 +4064,7 @@ const AJ_LESSONS = [
       + '<ul class="sqp"><li>ตะกั่วถ่วงร้อยบนสายหลัก ต่อลูกหมุนกับสายหน้ายาว เหยื่อไปได้ลึกและไกล เหมาะกับปลาที่อยู่ลึกหรือติดพื้น</li><li>ใช้สาย PE จะตีได้ไกลกว่า</li></ul>' + ajShop("ดูทุ่นและตะกั่วในร้านค้า")],
     ["where", "ที่ไหน เมื่อไร", () => '<ul class="sqp"><li><b>เงาใต้ท่าเรือ ใต้สะพาน ข้างเรือที่จอด</b> กลางวันปลาหลบแดดอยู่ในเงา ส่งเหยื่อเข้าไปให้ใกล้เงาที่สุด</li>'
       + '<li><b>แนวหิน เขื่อนกันคลื่น ปากร่องน้ำ</b> ที่น้ำไหลผ่าน มีเหยื่อเล็กถูกพัดมา</li>'
-      + '<li><b>ช่วงเช้าและบ่ายแก่ๆ</b> ปลากินดีกว่าเที่ยงแดดเปรี้ยง ถ้าตกตอนเที่ยงให้เน้นเงาและน้ำลึก</li>'
+      + '<li><b>ช่วงเช้าและบ่ายแก่ๆ</b> มีโอกาสปลากินเหยื่อมากกว่าเที่ยงแดดเปรี้ยง ถ้าตกตอนเที่ยงให้เน้นเงาและน้ำลึก</li>'
       + '<li><b>น้ำกำลังไหล</b> (น้ำเริ่มขึ้นหรือเริ่มลง) ดีกว่าน้ำนิ่ง ดูกราฟน้ำในแอปได้เลย</li>'
       + '<li>วันฟ้าครึ้ม น้ำขุ่นนิดๆ ปลากล้าออกจากเงา กินง่ายกว่าวันแดดจ้าน้ำใส</li></ul>'
       + '<button class="btn main full" onclick="ajFlow()">🌊 ดูช่วงน้ำไหลวันนี้</button>'],
@@ -4087,7 +4087,7 @@ const AJ_LESSONS = [
       + '<li>หย่อนลงข้างตอม่อจนตะกั่วถึงพื้น <b>สายตึง แล้วสั่นปลายคันเบาๆ</b> หนอนจะดิ้นอยู่กับที่</li>'
       + '<li>ข้อดี: เหยื่อ<b>ค้างอยู่ระดับเดิมได้นาน</b> แม้น้ำไหล และไม่ค่อยติดพื้น เหมาะกับเก๋า กะพง ปลาที่อยู่ติดตอม่อ</li>'
       + '<li>ตะกั่วดรอปช็อต 3–7 กรัม หนักขึ้นเมื่อน้ำไหลแรง</li></ul>'],
-    ["tide", "ช่วงน้ำ ตกตอนไหนดี", () => '<ul class="sqp"><li><b>น้ำเริ่มไหล</b> หลังน้ำนิ่ง 1–2 ชั่วโมง ปลาเริ่มกินดี</li>'
+    ["tide", "ช่วงน้ำ ตกตอนไหนดี", () => '<ul class="sqp"><li><b>น้ำเริ่มไหล</b> หลังน้ำนิ่ง 1–2 ชั่วโมง มีโอกาสปลากินเหยื่อ</li>'
       + '<li>น้ำไหลแรงสุดตามสะพานปากแม่น้ำ อาจแรงจนคุมเหยื่อไม่ได้ ให้เพิ่มน้ำหนัก หรือย้ายไปฝั่งน้ำวน</li>'
       + '<li>น้ำนิ่งสนิท ปลามักเลิกกิน ใช้เวลานี้เปลี่ยนสายหน้า พักกินข้าว</li>'
       + '<li>ช่วงน้ำเกิด (ข้างขึ้น ข้างแรม 15 ค่ำ) น้ำไหลแรง ช่วงน้ำตายไหลเบา ตกสะพานง่ายกว่า</li></ul>'
@@ -4131,12 +4131,12 @@ function ajFlow() {
     if (t) rows.push([d, t]);
   }
   const max = Math.max(1, ...rows.map(r => Math.abs(r[1].rt)));
-  openSheet('<h2>ช่วงน้ำไหล' + (tmr ? "พรุ่งนี้" : "วันนี้") + ' 🌊</h2><p class="muted small">สถานี' + esc(stName(station)) + ' 6 โมงเช้าถึง 1 ทุ่ม แถบยาว = น้ำไหลแรง ปลามักกินดีตอนน้ำเริ่มไหลถึงไหลปานกลาง</p>'
+  openSheet('<h2>ช่วงน้ำไหล' + (tmr ? "พรุ่งนี้" : "วันนี้") + ' 🌊</h2><p class="muted small">สถานี' + esc(stName(station)) + ' 6 โมงเช้าถึง 1 ทุ่ม แถบยาว = น้ำไหลแรง มีโอกาสปลากินเหยื่อตอนน้ำเริ่มไหลถึงไหลปานกลาง</p>'
     + (rows.length ? '<div class="ajflow">' + rows.map(r => {
       const a = Math.abs(r[1].rt), w = Math.round(a / max * 100), good = r[1].dir !== "น้ำนิ่ง" && a / max > 0.25;
       return '<div class="' + (good ? "good" : "") + '"><span>' + String(r[0].getHours()).padStart(2, "0") + ':00</span><i style="width:' + Math.max(3, w) + '%;background:' + (r[1].dir === "น้ำขึ้น" ? "var(--good)" : r[1].dir === "น้ำลง" ? "var(--bad)" : "#B8C6D3") + '"></i><small>' + r[1].dir + (good ? " ✓" : "") + "</small></div>";
     }).join("") + "</div>" : '<p class="muted">ไม่มีข้อมูลน้ำช่วงนี้</p>')
-    + '<p class="muted small">✓ = ช่วงน่าตก · เขียว น้ำขึ้น · แดง น้ำลง · เปลี่ยนสถานีได้ที่หน้าน้ำ</p>');
+    + '<p class="muted small">✓ = ช่วงมีโอกาสปลากินเหยื่อ · เขียว น้ำขึ้น · แดง น้ำลง · เปลี่ยนสถานีได้ที่หน้าน้ำ</p>');
 }
 
 /* ---------- the page ---------- */
@@ -4304,7 +4304,7 @@ const ND_LESSONS = [
     + '<li>แขนล่างสุดควรอยู่<b>สูงกว่าตะกั่ว</b> พอให้เหยื่อพ้นกองหิน</li></ol>' + ndShop("ดูลูกหมุน ตาเบ็ด ตะกั่วในร้านค้า")],
   ["how", "เหยื่อ จังหวะ และน้ำ", () => '<ul class="sqp"><li><b>เหยื่อ:</b> กุ้งเป็น กุ้งตาย ปลาหมึกหั่นเส้น ปลาหลังเขียวหั่นชิ้น เสียบให้ปลายตาเบ็ดโผล่นิดๆ</li>'
     + '<li><b>ปล่อยถึงพื้นแล้วเก็บสายให้ตึง</b> ยกตะกั่วขึ้นจากพื้นนิดหน่อยแล้ววางใหม่เป็นระยะ ให้เหยื่อขยับเรียกปลา</li>'
-    + '<li><b>ช่วงน้ำเริ่มไหล</b> หลังน้ำนิ่ง ปลาหน้าดินกินดีที่สุด ตอนน้ำไหลแรงสุดให้เพิ่มน้ำหนักตะกั่ว</li>'
+    + '<li><b>ช่วงน้ำเริ่มไหล</b> หลังน้ำนิ่ง มีโอกาสปลาหน้าดินกินเหยื่อ ตอนน้ำไหลแรงสุดให้เพิ่มน้ำหนักตะกั่ว</li>'
     + '<li><b>น้ำเกิด</b> น้ำไหลแรง ตะกั่วต้องหนัก · <b>น้ำตาย</b> น้ำนิ่ง ใช้ตะกั่วเบาได้ ปลาบางชนิดกินช้าลง</li>'
     + '<li>ได้เก๋าหรือปลาหิน <b>ยกให้พ้นพื้นทันที</b> อย่าปล่อยให้มุดเข้าซอกหิน</li></ul>'
     + '<div class="btns"><button class="btn main" onclick="ajFlow()">🌊 ช่วงน้ำไหลวันนี้</button><button class="btn" onclick="ndLead()">⚖️ ตะกั่วหนักเท่าไร</button></div>'],

@@ -43,14 +43,14 @@
     <p class="muted small" style="margin:6px 0 0">ลากบนกราฟเพื่อดูระดับน้ำเวลาอื่น พื้นสีเหลืองคือกลางวัน</p>
     <p class="note blue" id="pred" hidden></p>
     <button class="switch" id="fishsw" role="switch" aria-checked="false" onclick="toggleFish()">
-      <span><b>เช็คช่วงปลากิน</b><br><span class="muted small">หัวน้ำ ท้ายน้ำ และช่วงน้ำตาย</span></span><i></i></button>
+      <span><b>เช็คช่วงน้ำ</b><br><span class="muted small">หัวน้ำ ท้ายน้ำ และช่วงน้ำตาย</span></span><i></i></button>
     <div class="legend" id="legend" hidden>
-      <span><svg width="22" height="16" viewBox="0 0 22 16"><path d="M5 14V5" stroke="#0E9A57" stroke-width="2.2" stroke-linecap="round"/><path d="M1.5 6.5L5 1.5l3.5 5z" fill="#0E9A57" stroke="#0E9A57" stroke-linejoin="round"/><path d="M16 2v9" stroke="#DC3F3F" stroke-width="2.2" stroke-linecap="round"/><path d="M12.5 9.5L16 14.5l3.5-5z" fill="#DC3F3F" stroke="#DC3F3F" stroke-linejoin="round"/></svg>หัวน้ำขึ้น / ลง ปลากินดุ</span>
-      <span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V2M1.5 6L5 1.5 8.5 6" stroke="#0E9A57"/><path d="M16 2v12M12.5 10l3.5 4.5 3.5-4.5" stroke="#DC3F3F"/></svg>ท้ายน้ำขึ้น / ลง ปลากินดี</span>
-      <span><svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="3" width="12" height="8" rx="2" fill="rgba(220,63,63,.18)"/></svg>น้ำตาย ปลาเงียบ</span>
+      <span><svg width="22" height="16" viewBox="0 0 22 16"><path d="M5 14V5" stroke="#0E9A57" stroke-width="2.2" stroke-linecap="round"/><path d="M1.5 6.5L5 1.5l3.5 5z" fill="#0E9A57" stroke="#0E9A57" stroke-linejoin="round"/><path d="M16 2v9" stroke="#DC3F3F" stroke-width="2.2" stroke-linecap="round"/><path d="M12.5 9.5L16 14.5l3.5-5z" fill="#DC3F3F" stroke="#DC3F3F" stroke-linejoin="round"/></svg>หัวน้ำขึ้น / ลง มีโอกาสปลากินเหยื่อ</span>
+      <span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V2M1.5 6L5 1.5 8.5 6" stroke="#0E9A57"/><path d="M16 2v12M12.5 10l3.5 4.5 3.5-4.5" stroke="#DC3F3F"/></svg>ท้ายน้ำขึ้น / ลง มีโอกาสปลากินเหยื่อ</span>
+      <span><svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="3" width="12" height="8" rx="2" fill="rgba(220,63,63,.18)"/></svg>น้ำตาย น้ำนิ่ง</span>
     </div>
-    <p class="note green" id="fishnote" hidden>ช่วงปลากินที่แสดงเป็นเพียงการคาดคะเนจากจังหวะน้ำขึ้นน้ำลงเท่านั้น
-      ปลาจะกินดีหรือไม่ยังขึ้นกับปัจจัยอื่นอีกมาก เช่น ลม คลื่น ความขุ่นของน้ำ อุณหภูมิ เหยื่อ และหมายที่ลง
+    <p class="note green" id="fishnote" hidden>ช่วงที่แสดงเป็นเพียงการคาดคะเนจากจังหวะน้ำขึ้นน้ำลงเท่านั้น ไม่ได้รับประกันว่าจะได้ปลา
+      ปลาจะกินเหยื่อหรือไม่ยังขึ้นกับปัจจัยอื่นอีกมาก เช่น ลม คลื่น ความขุ่นของน้ำ อุณหภูมิ เหยื่อ และหมายที่ลง
       ใช้เป็นแนวทางประกอบการวางแผนเท่านั้น</p>
   </div>
 
@@ -92,7 +92,7 @@
   <div class="ustats" id="ustats2" hidden></div>
   <div class="mnrow"><button class="btn mncofb" id="mn-coffee" hidden onclick="mnCoffee()">☕ เลี้ยงกาแฟแอดมิน</button>
     <button class="btn" id="mn-admin" hidden onclick="adOpen()">🛠️ หลังบ้าน (แอดมิน)</button></div>
-  <p class="foot">เวอร์ชัน 2.18</p>
+  <p class="foot">เวอร์ชัน 2.19</p>
 </section>
 
 <!-- ===================== ทะเล ===================== -->
@@ -209,7 +209,7 @@
       <label class="f"><span>ชื่อของคุณ</span><input class="in" id="sp-by" maxlength="30" autocomplete="nickname"></label>
       <label class="f"><span>ชื่อหมาย</span><input class="in" id="sp-title" maxlength="60" placeholder="เช่น กองหินหน้าเกาะ"></label>
       <label class="f"><span>ปลาที่ได้ (เว้นวรรคคั่น)</span><input class="in" id="sp-fish" maxlength="80" placeholder="อินทรี สาก หมึก"></label>
-      <label class="f"><span>โน้ต</span><textarea class="in" id="sp-note" maxlength="300" placeholder="ความลึก ช่วงน้ำที่กินดี วิธีไป"></textarea></label>
+      <label class="f"><span>โน้ต</span><textarea class="in" id="sp-note" maxlength="300" placeholder="ความลึก ช่วงน้ำที่เคยได้ปลา วิธีไป"></textarea></label>
       <img class="thumb" id="sp-thumb" alt="" hidden>
       <div class="btns">
         <label class="btn">เพิ่มรูป<input type="file" id="sp-file" accept="image/*" hidden onchange="spPick(this.files[0])"></label>

@@ -229,7 +229,7 @@ function sqNight(off) {
   const m = moon(new Date(day.getTime() + 22 * 3600000));
   return { day, start, end, slots, score, best, m, hasWx };
 }
-const sqLabel = s => s >= 80 ? ["ดีมาก", "#0E9A57", "🦑🦑🦑"] : s >= 62 ? ["ดี", "#3BA55C", "🦑🦑"] : s >= 45 ? ["พอใช้", "#E0A21B", "🦑"] : ["ไม่ค่อยดี", "#D2543C", "·"];
+const sqLabel = s => s >= 80 ? ["โอกาสสูง", "#0E9A57", "🦑🦑🦑"] : s >= 62 ? ["มีโอกาส", "#3BA55C", "🦑🦑"] : s >= 45 ? ["โอกาสปานกลาง", "#E0A21B", "🦑"] : ["โอกาสน้อย", "#D2543C", "·"];
 const sqHm = d => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
 let sqOff = 0;
 function sqScoreHtml() {
@@ -251,7 +251,7 @@ function sqScoreHtml() {
   else why.push("🌬️ ยังไม่มีพยากรณ์ลมของคืนนี้ เปิดหน้าลมคลื่นเพื่อโหลด (ได้ล่วงหน้า 7 วัน)");
   return '<div class="sqchips">' + chips + '</div><div class="sqscore"><div class="sqring" style="--p:' + n.score + ';--c:' + lb[1] + '"><b>' + n.score + '</b><small>/100</small></div>'
     + '<div><b style="color:' + lb[1] + ';font-size:22px">' + lb[0] + " " + lb[2] + '</b><p class="muted small">' + stName(station) + "</p>"
-    + (n.best ? '<p class="sqbest">⏰ ช่วงทอง ' + sqHm(n.slots[n.best.a].d) + "–" + sqHm(new Date(n.slots[n.best.b].d.getTime() + 1800000)) + " น.</p>" : "") + "</div></div>"
+    + (n.best ? '<p class="sqbest">⏰ ช่วงมีโอกาสได้หมึก ' + sqHm(n.slots[n.best.a].d) + "–" + sqHm(new Date(n.slots[n.best.b].d.getTime() + 1800000)) + " น.</p>" : "") + "</div></div>"
     + '<div class="sqbar">' + bar + '</div><div class="sqbarlbl"><span>' + sqHm(n.start) + ' ตะวันตก</span><span>เส้นขีด = ดวงจันทร์อยู่บนฟ้า</span><span>' + sqHm(n.end) + " ใกล้สว่าง</span></div>"
     + '<ul class="sqwhy">' + why.map(t => "<li>" + t + "</li>").join("") + "</ul>"
     + '<p class="muted small">คะแนนคาดคะเนจากความมืด (ไฟล่อหมึกได้ผลดีคืนเดือนมืด) กระแสน้ำ และลมฝน ไม่ได้บอกว่าหมึกเข้าหรือไม่</p>';
@@ -282,7 +282,7 @@ function sqReset() { if (!confirm("ล้างจำนวนหมึกคื
 function sqShare() {
   const t = sqTally(), tot = Object.values(t.n).reduce((a, b) => a + b, 0), n = sqNight(0);
   const text = "🦑 คืนนี้ได้หมึก " + tot + " ตัว\n" + SQ_KINDS.filter(k => t.n[k[0]]).map(k => "• " + k[1] + " " + t.n[k[0]] + " ตัว").join("\n")
-    + "\n🌙 " + n.m.text + " · คะแนนตกหมึก " + n.score + "/100\nจากแอป เช็คน้ำ เช็คลม";
+    + "\n🌙 " + n.m.text + " · คะแนนโอกาสตกหมึก " + n.score + "/100\nจากแอป เช็คน้ำ เช็คลม";
   if (navigator.share) navigator.share({ text }).catch(() => {});
   else { try { navigator.clipboard.writeText(text); toast("คัดลอกแล้ว ไปวางในไลน์หรือเฟซได้เลย"); } catch (e) { toast(text); } }
 }
@@ -370,9 +370,9 @@ function sqOpen() {
   if (!root) return;
   if (!root.dataset.done) {
     root.innerHTML = '<div class="note yellow sqwarn"><b>⚠️ ไกด์สำหรับมือใหม่เท่านั้น</b> ข้อมูลรวบรวมจากเทคนิคของโปรและผู้ผลิตญี่ปุ่น (Yamashita, Daiwa, Shimano) และเว็บไซต์ตกปลาญี่ปุ่น แต่ละที่แต่ละคนสอนต่างกันไป ทะเลไทยก็ไม่เหมือนญี่ปุ่น ผิดถูกประการใดขออภัย ลองแล้วปรับให้เข้ากับหมายของตัวเองนะครับ</div>'
-      + '<div class="sqtools"><button onclick="document.getElementById(\'sq-score\').scrollIntoView({behavior:\'smooth\',block:\'center\'})"><span>🌙</span>คืนนี้<br>ตกหมึกดีไหม</button>'
+      + '<div class="sqtools"><button onclick="document.getElementById(\'sq-score\').scrollIntoView({behavior:\'smooth\',block:\'center\'})"><span>🌙</span>คืนนี้<br>มีโอกาสไหม</button>'
       + '<button onclick="sqCounter()"><span>🔢</span>นับหมึก</button><button onclick="sqTimer()"><span>⏱️</span>นับจมโย</button><button onclick="sqColor()"><span>🎨</span>เลือกสีโย</button></div>'
-      + '<div class="card"><h2>คืนนี้ตกหมึกดีไหม 🦑</h2><div id="sq-score"></div></div>'
+      + '<div class="card"><h2>คืนนี้มีโอกาสได้หมึกไหม 🦑</h2><div id="sq-score"></div></div>'
       + '<h2 class="sqsec">ตำรา</h2>'
       + SQ_LESSONS.map((l, i) => '<details class="card sqles"' + (i === 0 ? " open" : "") + ' data-k="' + l[0] + '"><summary>' + l[1] + '</summary><div class="sqbody"></div></details>').join("")
       + '<p class="muted small sqsrc">อ้างอิงแนวทางจาก: เว็บไซต์ Yamashita (โยรุ่น Egi-Oh), Daiwa (Emeraldas), Shimano (คู่มือเอกิงและทิปรันสำหรับมือใหม่) และเว็บไซต์ตกปลาญี่ปุ่น ตัวเลขน้ำหนักและความเร็วจมเป็นค่าประมาณจากผู้ขาย ภาพทั้งหมดวาดประกอบโดยแอป</p>';
